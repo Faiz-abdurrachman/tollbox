@@ -115,7 +115,7 @@ export const STACK_BENCHMARK = {
 export const COMPETITIVE_MATRIX = [
   {
     name: "Stellar-Paymaster/xlm-paymaster",
-    status: "Nov 2026 (5★)",
+    status: "Nov 2026 (5 stars)",
     has: "Rust/Axum + TS SDK gas abstraction, Horizon failover, live Testnet node.",
     delta: "Tollbox adds on-chain Reflector SEP-40 metering, CAP-84 W... tenant daily caps, and OZ#1080 live repro.",
   },
