@@ -28,6 +28,8 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Unit tests
         run: cargo test --workspace
+      - name: Verify 16 KiB Wasm stack benchmark
+        run: python3 scripts/benchmark-stack.py
 
   web:
     runs-on: ubuntu-latest
@@ -46,3 +48,14 @@ jobs:
         run: pnpm --filter tollbox-web typecheck
       - name: Build Next.js app
         run: pnpm --filter tollbox-web build
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -7,12 +7,14 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "lint": "next lint"
+    "check": "tsc --noEmit"
   },
   "dependencies": {
     "@noble/post-quantum": "0.8.1",
     "@stellar/stellar-sdk": "17.5.0",
     "@stellar/varial-sdk": "7.0.0",
+    "lucide-react": "^1.96.0",
+    "motion": "^15.0.3",
     "next": "^16.1.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"
