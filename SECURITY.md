@@ -31,3 +31,9 @@ Following the December 6, 2026 Ethereum Foundation advisory warning that `BN254`
 - **No `Contract::self` privilege rule:** Operators must never assign privileged roles (e.g., SAC admin, `Ownable` owner) to the paymaster contract address.
 - **Serverless rate limits are best-effort:** Per-IP counters reset on cold starts; economic protection relies on on-chain cooldowns, caps, and the `0.005 USDC` floor.
 - **Classic `G...` reserve:** Classic accounts cannot hold `0.00 XLM` (Stellar requires `1.5 XLM` for base + USDC trustline reserve).
+
+## 5. Automated Security Scans (`2026-12-30`)
+- **`gitleaks`:** `0` leaks detected across git history.
+- **`semgrep` (`p/typescript`, `p/rust`):** `0` findings.
+- **`osv-scanner` (`Cargo.lock`):** `0` Critical/High/Medium/Low findings. Flags `crypto-bigint v0.5.5` (`RUSTSEC-2026-0387`) and `paste v1.0.15` (`RUSTSEC-2024-0436`) strictly as **host-side transitive dependencies** pulled by `soroban-env-host v30.0.1` (used only in local tests, never compiled into our `wasm32v1-none` contracts).
+

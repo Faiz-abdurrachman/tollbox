@@ -44,6 +44,15 @@ External Testnet dependencies (verified live):
 | **`CAP-84 W...`** muxed deposit (`mux_id = 202601`) + Tenant `#1` sponsored call | `CLEARED` | `6511803` | `0.0293209 XLM` | [`e5e122e086...`](https://stellar.expert/explorer/testnet/tx/e5e122e08669d08b97306a7b301119c0eb1ba6ad41b418c965a79879036c7e96) |
 | **`OZ#1080` V1 `preimage 9` replay** on unpatched `oz1080-repro` (`victimB` drained `0.005 USDC`) | `EXPLOITED` | `6511812` | `0.0016841 XLM` | [`3c3f0e4b6b...`](https://stellar.expert/explorer/testnet/tx/3c3f0e4b6b77d3ac5cf21ac2c8830a7388bcca31378a9954ce21fdc3ac7727d9) |
 | Same V1 `preimage 9` swap against **`tollbox-paymaster`** | `REJECTED` | Live RPC | — | `HostError: Error(Auth, InvalidAction)` |
+| **Live Browser E2E (`tollbox-two.vercel.app`) — `ML-DSA-65 C...`** (`0.00 XLM`, `0.005 USDC` charged, `allowance = 0`) | `CLEARED` | `6512035` | `0.0314608 XLM` | [`bf5f9271b0...`](https://stellar.expert/explorer/testnet/tx/bf5f9271b0b99383899c4e06b8e780743ed1e2fdda9eb6cd4e01f9db797be734) |
+
+---
+
+## Live UI Preview
+
+| Desktop (Cleared `ML-DSA-65` Receipt) | Mobile (`390px`) |
+|---|---|
+| ![Tollbox live ML-DSA-65 cleared thermal receipt](./docs/screenshots/mldsa-cleared.png) | ![Tollbox responsive mobile view](./docs/screenshots/mobile.png) |
 
 ---
 
