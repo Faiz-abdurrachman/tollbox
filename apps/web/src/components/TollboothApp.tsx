@@ -487,26 +487,26 @@ export function TollboothApp() {
         />
 
         {/* Explicit clearance below detached floating dock */}
-        <div className="h-[82px] sm:h-[90px] shrink-0" aria-hidden="true" />
+        <div className="h-[74px] sm:h-[82px] shrink-0" aria-hidden="true" />
 
         <main id="top" className="max-w-[1160px] mx-auto px-4 sm:px-6 flex-1 w-full pb-24 md:pb-12">
           {/* Hero + Primary Interactive Counter */}
-          <section id="counter" className="pt-4 sm:pt-8 pb-8 scroll-mt-24">
-            <div className="max-w-3xl mb-8">
+          <section id="counter" className="pt-2 sm:pt-4 pb-8 scroll-mt-24">
+            <div className="max-w-3xl mb-6">
               <span className="jelly-badge-accent inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold">
                 <Sparkles className="w-3.5 h-3.5" strokeWidth={2} />
                 Stellar Protocol 30 fee paymaster
               </span>
-              <h1 className="text-[36px] sm:text-[50px] font-semibold tracking-[-0.04em] leading-[1.06] text-[#0F172A] mt-4">
+              <h1 className="text-[34px] sm:text-[46px] font-semibold tracking-[-0.04em] leading-[1.06] text-[#0F172A] mt-3">
                 Pay Stellar fees in USDC with zero XLM.
               </h1>
-              <p className="text-[15.5px] sm:text-[17px] text-[#475569] mt-3.5 leading-relaxed max-w-2xl">
+              <p className="text-[15px] sm:text-[16.5px] text-[#475569] mt-2.5 leading-relaxed max-w-2xl">
                 Tollbox routes smart-account fees through live Reflector CEX pricing, meters CAP-84
                 tenant budgets, and blocks OZ #1080 cross-account replays on-chain.
               </p>
 
               {/* Max 3 quiet hairline-divided KPIs */}
-              <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-3 text-[13px]">
+              <div className="mt-4 flex flex-wrap items-center gap-x-7 gap-y-2.5 text-[13px]">
                 <div className="flex flex-col">
                   <span className="text-[#64748B] font-medium">User gas needed</span>
                   <span className="font-mono-num text-[17px] font-semibold text-[#0F172A]">
@@ -543,7 +543,7 @@ export function TollboothApp() {
 
             <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] items-start">
               {/* Left: Luminous Optical Porcelain Interactive Counter */}
-              <LiquidCard className="p-5 sm:p-7 space-y-5">
+              <LiquidCard className="p-5 sm:p-6" innerClassName="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <LiquidTabBar
                     tabs={[
