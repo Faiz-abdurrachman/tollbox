@@ -84,7 +84,10 @@ def main():
         env["CARGO_TARGET_DIR"] = tmp
         env["STELLAR_CLI_VERSION"] = "30.1.0"
         env["SOROBAN_SDK_BUILD_SYSTEM_SUPPORTS_SPEC_SHAKING_V2"] = "1"
-        env["CARGO_TARGET_WASM32V1_NONE_RUSTFLAGS"] = "-C link-arg=-zstack-size=1048576 --remap-path-prefix=/home/faiz/.cargo/registry/src="
+        cargo_reg = pathlib.Path.home() / ".cargo" / "registry" / "src"
+        env["CARGO_TARGET_WASM32V1_NONE_RUSTFLAGS"] = (
+            f"-C link-arg=-zstack-size=1048576 --remap-path-prefix={cargo_reg}="
+        )
         env.pop("CARGO_BUILD_RUSTFLAGS", None)
         subprocess.run(
             [
