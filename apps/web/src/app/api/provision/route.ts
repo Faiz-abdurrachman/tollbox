@@ -75,7 +75,7 @@ export async function POST(request: Request) {
       });
       const acct = await server.getAccount(relayerKp.publicKey());
       const tx = new TransactionBuilder(acct, {
-        fee: String(PROTOCOL_PARAMS.maxRelayerFeeStroops),
+        fee: String(PROTOCOL_PARAMS.maxDeployFeeStroops),
         networkPassphrase: NETWORK_PASSPHRASE,
       })
         .addOperation(op)
@@ -86,7 +86,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: sim.error }, { status: 502 });
       }
       const assembled = rpc.assembleTransaction(tx, sim).build();
-      if (BigInt(assembled.fee) > BigInt(PROTOCOL_PARAMS.maxRelayerFeeStroops)) {
+      if (BigInt(assembled.fee) > BigInt(PROTOCOL_PARAMS.maxDeployFeeStroops)) {
         return NextResponse.json(
           { error: `Deploy fee (${assembled.fee} stroops) exceeded relayer safety cap.` },
           { status: 400 },
