@@ -11,7 +11,6 @@ import {
   STACK_BENCHMARK,
 } from "@/lib/constants";
 import { LiquidCard, LiquidTabBar } from "./glass/LiquidPrimitives";
-import { JELLY_GENTLE } from "./glass/jelly";
 
 type AuditTab = "proofs" | "compare" | "sdk" | "honesty";
 
@@ -83,7 +82,7 @@ export function IntegrateBand() {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={JELLY_GENTLE}
+              transition={{ duration: 0.14, ease: "easeOut" }}
               className="max-w-full overflow-x-auto"
             >
               <table className="w-full text-left text-[13px] border-collapse min-w-[620px]">
@@ -137,7 +136,7 @@ export function IntegrateBand() {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={JELLY_GENTLE}
+              transition={{ duration: 0.14, ease: "easeOut" }}
               className="max-w-full overflow-x-auto"
             >
               <table className="w-full text-left text-[13px] border-collapse min-w-[640px]">
@@ -167,7 +166,7 @@ export function IntegrateBand() {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={JELLY_GENTLE}
+              transition={{ duration: 0.14, ease: "easeOut" }}
               className="space-y-4"
             >
               <div className="flex items-center justify-between gap-3">
@@ -231,7 +230,7 @@ export function IntegrateBand() {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
-              transition={JELLY_GENTLE}
+              transition={{ duration: 0.14, ease: "easeOut" }}
               className="space-y-2.5 text-[13.5px] text-[#475569]"
             >
               {HONESTY_ROWS.map((row) => (

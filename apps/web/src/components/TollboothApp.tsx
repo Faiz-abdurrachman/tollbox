@@ -480,10 +480,10 @@ export function TollboothApp() {
             {view === "counter" ? (
               <motion.section
                 key="counter"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={JELLY_GENTLE}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.14, ease: "easeOut" }}
                 className="space-y-7 pt-2 sm:pt-4"
               >
                 {/* Crisp 12-word hero */}
@@ -748,20 +748,20 @@ export function TollboothApp() {
             ) : view === "proof-lab" ? (
               <motion.div
                 key="proof-lab"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={JELLY_GENTLE}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.14, ease: "easeOut" }}
               >
                 <ProofLab activeAccountId={provisioned?.accountId ?? walletAddr} />
               </motion.div>
             ) : (
               <motion.div
                 key="audit"
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={JELLY_GENTLE}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.14, ease: "easeOut" }}
               >
                 <IntegrateBand />
               </motion.div>
