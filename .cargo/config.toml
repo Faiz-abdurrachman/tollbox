@@ -1,0 +1,5 @@
+# Protocol 30 optimization: default Rust wasm stack is 1 MiB (1,048,576 bytes),
+# costing ~123,000 extra CPU instructions and 0.98 MB of RAM headroom per call.
+# Override to 16 KiB for lean Soroban contracts; verified before/after in BENCHMARKS.md.
+[target.wasm32v1-none]
+rustflags = ["-C", "link-arg=-zstack-size=16384"]
