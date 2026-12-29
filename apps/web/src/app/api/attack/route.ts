@@ -17,7 +17,7 @@ import {
   NETWORK_PASSPHRASE,
   PROTOCOL_PARAMS,
 } from "@/lib/constants";
-import { checkOrigin, checkRateLimit, getRpc } from "@/lib/stellar-server";
+import { checkOrigin, checkRateLimit, getRpc, isValidAddress, simulateRead } from "@/lib/stellar-server";
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
@@ -79,12 +79,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
   }
 
-  const server = getRpc();
-  const acct = await server.getAccount(CONTRACTS.relayerPublic);
-  const latest = await server.getLatestLedger();
-  const expLedger = latest.sequence + 100;
+  if (body.attack !== "oz1080" && body.attack !== "nonce" && body.attack !== "oracle") {
+    return NextResponse.json(
+      { error: 'attack must be "oz1080", "nonce", or "oracle".' },
+      { status: 400 },
+    );
+  }
 
   try {
+    const server = getRpc();
+    const acct = await server.getAccount(CONTRACTS.relayerPublic);
+    const latest = await server.getLatestLedger();
+    const expLedger = latest.sequence + 100;
     if (body.attack === "oz1080") {
       // Live simulation against patched `tollbox-paymaster` with swapped V1 preimage-9 auth!
       const sharedSigner = Keypair.random();
@@ -186,10 +192,17 @@ export async function POST(request: Request) {
     }
 
     if (body.attack === "nonce") {
-      // Canonical Ed25519 account CAOISX... already spent nonce 0 on ledger 6511796!
-      const targetAcct = body.accountId?.startsWith("C")
-        ? body.accountId
-        : "CAOISXHUMNII2XFQB7XMRQKU2DZD3JPDUSZYATPVZMPPL6DAW6HDPULG";
+      // Canonical Ed25519 account CAOISX... already spent nonce 0 on ledger 6511796.
+      const canonicalAcct = "CAOISXHUMNII2XFQB7XMRQKU2DZD3JPDUSZYATPVZMPPL6DAW6HDPULG";
+      let targetAcct = canonicalAcct;
+      if (body.accountId && isValidAddress(body.accountId, "C")) {
+        const acctNonce = await simulateRead<bigint>(CONTRACTS.tollboxPaymaster, "next_nonce", [
+          new Address(body.accountId).toScVal(),
+        ]).catch(() => 0n);
+        if (acctNonce > 0n) {
+          targetAcct = body.accountId;
+        }
+      }
       const op = new Contract(CONTRACTS.tollboxPaymaster).call(
         "relay_with_fee",
         new Address(targetAcct).toScVal(),
