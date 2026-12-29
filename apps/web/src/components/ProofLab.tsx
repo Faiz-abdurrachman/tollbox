@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowUpRight, CheckCircle2, ClockAlert, RotateCcw, ShieldAlert } from "lucide-react";
 import { CANONICAL_RECEIPTS } from "@/lib/constants";
+import { JellyButton, LiquidCard } from "./glass/LiquidPrimitives";
+import { JELLY_GENTLE } from "./glass/jelly";
 
 interface AttackResult {
   attack: string;
@@ -49,160 +53,233 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
   const ozBaseline = CANONICAL_RECEIPTS.find((r) => r.id === "oz1080-repro");
 
   return (
-    <section id="proof-lab" className="py-12 border-t border-[var(--border-hairline)]">
-      <div className="max-w-2xl mb-8">
-        <h2 className="font-display text-3xl font-medium tracking-tight">
-          Try to Break Tollbox
+    <section id="proof-lab" className="py-12 scroll-mt-24">
+      <div className="max-w-2xl mb-7">
+        <span className="jelly-badge-rose inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold">
+          <ShieldAlert className="w-3.5 h-3.5" strokeWidth={2} />
+          Live Testnet Proof Lab
+        </span>
+        <h2 className="text-[26px] sm:text-[32px] font-semibold tracking-[-0.03em] text-[#0F172A] mt-3">
+          Try to break Tollbox
         </h2>
-        <p className="text-[var(--ink-muted)] mt-2 leading-relaxed">
-          Three live Testnet checks you can fire right now. Every rejection executes directly
-          against the deployed Protocol 30 contract via{" "}
-          <span className="font-mono-tabular text-[var(--ink-primary)]">simulateTransaction</span>.
+        <p className="text-[15px] text-[#475569] mt-2 leading-relaxed">
+          Fire three real exploits against our deployed Protocol 30 contract. Each check runs
+          directly on Soroban RPC simulation with zero mock flags.
         </p>
       </div>
 
-      {errMsg ? (
-        <div
-          className="mb-6 p-3 border text-sm font-mono-tabular"
-          style={{
-            borderColor: "var(--status-rejected)",
-            backgroundColor: "var(--status-rejected-bg)",
-            color: "var(--status-rejected)",
-          }}
-        >
-          {errMsg}
-        </div>
-      ) : null}
+      <AnimatePresence>
+        {errMsg ? (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={JELLY_GENTLE}
+            role="alert"
+            className="mb-6 rounded-[20px] px-4 py-3 text-[13px] font-medium bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C]"
+          >
+            {errMsg}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
-      <div className="grid gap-8 md:grid-cols-3">
-        {/* Attack 1: OZ #1080 */}
-        <article className="border-t-2 border-[var(--status-rejected)] pt-4 flex flex-col">
-          <p className="font-mono-tabular text-xs uppercase tracking-[0.08em] text-[var(--status-rejected)]">
-            Attack 01 · OZ #1080
-          </p>
-          <h3 className="font-display text-xl font-medium mt-1">
-            Cross-Account V1 Replay
+      <div className="grid gap-5 md:grid-cols-3">
+        {/* Attack 01: OZ #1080 */}
+        <LiquidCard className="p-5 sm:p-6 flex flex-col">
+          <div className="flex items-center justify-between gap-2">
+            <span className="w-10 h-10 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] inline-flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-5 h-5" strokeWidth={1.75} />
+            </span>
+            <span className="font-mono-num text-[12px] font-semibold text-[#B91C1C]">
+              Attack 01
+            </span>
+          </div>
+          <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#0F172A] mt-4">
+            OZ #1080 V1 replay
           </h3>
-          <p className="text-sm text-[var(--ink-muted)] mt-2 leading-relaxed flex-1">
-            Crafts a legacy <span className="font-mono-tabular">preimage 9</span> signature for{" "}
-            <span className="font-mono-tabular">victimA</span> and swaps the account to{" "}
-            <span className="font-mono-tabular">victimB</span>. Hits classic shared-signer{" "}
-            <span className="font-mono-tabular">G...</span> accounts using{" "}
-            <span className="font-mono-tabular">Lazy</span> approval;{" "}
-            <span className="font-mono-tabular">stellar-accounts</span> is unaffected.
+          <p className="text-[13.5px] text-[#475569] mt-2 leading-relaxed flex-1">
+            Signs a legacy preimage 9 ticket for victim A and swaps the account to victim B.
+            Affects shared-signer classic G... accounts using Lazy approval; stellar-accounts is
+            unaffected.
           </p>
-          <button
-            type="button"
+
+          <JellyButton
+            variant="danger"
             onClick={() => runAttack("oz1080")}
             disabled={busy !== null}
-            className="btn-danger mt-4 w-full"
+            className="mt-5 w-full"
           >
-            {busy === "oz1080" ? "Simulating replay..." : "Replay V1 Ticket"}
-          </button>
+            {busy === "oz1080" ? "Simulating replay..." : "Replay V1 ticket"}
+          </JellyButton>
 
-          {results.oz1080 ? (
-            <div className="mt-3 p-3 text-xs border border-[var(--border-hairline)] bg-[var(--bg-paper)] space-y-1.5">
-              <p className="font-mono-tabular font-semibold text-[var(--status-rejected)]">
-                Baseline oz1080-repro: ACCEPTED (drained 0.005 USDC)
-              </p>
-              <p className="font-mono-tabular font-semibold text-[var(--status-cleared)]">
-                Tollbox: {results.oz1080.tollboxBlocked ? "REJECTED" : "UNEXPECTED"}
-              </p>
-              <p className="font-mono-tabular break-key text-[var(--ink-muted)]">
-                {results.oz1080.tollboxError.slice(0, 140)}
-              </p>
-              {ozBaseline ? (
-                <a
-                  href={ozBaseline.explorerUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block underline underline-offset-4 text-[var(--accent-brass)] font-mono-tabular"
-                >
-                  View live drain tx
-                </a>
-              ) : null}
-            </div>
-          ) : ozBaseline ? (
-            <a
-              href={ozBaseline.explorerUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 text-xs font-mono-tabular underline underline-offset-4 text-[var(--ink-muted)]"
-            >
-              Inspect baseline exploit tx (ledger {ozBaseline.ledger.toLocaleString("en-US")})
-            </a>
-          ) : null}
-        </article>
+          <AnimatePresence>
+            {results.oz1080 ? (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={JELLY_GENTLE}
+                className="liquid-subcard mt-4 p-3.5 text-[12px] space-y-2"
+              >
+                <p className="font-semibold text-[#B91C1C]">
+                  {results.oz1080.baselineDetail ??
+                    "Baseline oz1080-repro accepted the swapped ticket."}
+                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#0B746A]">
+                    <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2} />
+                    Tollbox: {results.oz1080.tollboxBlocked ? "Rejected" : "Unexpected"}
+                  </span>
+                  {results.oz1080.checkedLedger ? (
+                    <span className="font-mono-num text-[#64748B]">
+                      Ledger {results.oz1080.checkedLedger.toLocaleString("en-US")}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="font-mono-num text-[11.5px] text-[#475569] break-key">
+                  {results.oz1080.tollboxError.slice(0, 140)}
+                </p>
+                {ozBaseline ? (
+                  <a
+                    href={ozBaseline.explorerUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] hover:underline underline-offset-4"
+                  >
+                    Inspect baseline drain tx
+                    <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
+                  </a>
+                ) : null}
+              </motion.div>
+            ) : ozBaseline ? (
+              <a
+                href={ozBaseline.explorerUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3.5 inline-flex items-center gap-1 text-[12px] font-medium text-[#475569] hover:text-[#1D4ED8] transition-colors"
+              >
+                Baseline exploit tx (ledger {ozBaseline.ledger.toLocaleString("en-US")})
+                <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+              </a>
+            ) : null}
+          </AnimatePresence>
+        </LiquidCard>
 
-        {/* Attack 2: Spent Nonce */}
-        <article className="border-t-2 border-[var(--status-rejected)] pt-4 flex flex-col">
-          <p className="font-mono-tabular text-xs uppercase tracking-[0.08em] text-[var(--status-rejected)]">
-            Attack 02 · Replay Nonce
-          </p>
-          <h3 className="font-display text-xl font-medium mt-1">
-            Reuse Spent Nonce 0
+        {/* Attack 02: Spent Nonce */}
+        <LiquidCard className="p-5 sm:p-6 flex flex-col">
+          <div className="flex items-center justify-between gap-2">
+            <span className="w-10 h-10 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] inline-flex items-center justify-center shrink-0">
+              <RotateCcw className="w-5 h-5" strokeWidth={1.75} />
+            </span>
+            <span className="font-mono-num text-[12px] font-semibold text-[#B91C1C]">
+              Attack 02
+            </span>
+          </div>
+          <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#0F172A] mt-4">
+            Reuse spent nonce 0
           </h3>
-          <p className="text-sm text-[var(--ink-muted)] mt-2 leading-relaxed flex-1">
-            Re-submits <span className="font-mono-tabular">nonce = 0</span> against a live smart
-            account whose monotonic in-place{" "}
-            <span className="font-mono-tabular">Persistent NextNonce</span> has already advanced.
+          <p className="text-[13.5px] text-[#475569] mt-2 leading-relaxed flex-1">
+            Submits nonce 0 again against a live smart account whose monotonic Persistent NextNonce
+            has already advanced on-chain.
           </p>
-          <button
-            type="button"
+
+          <JellyButton
+            variant="danger"
             onClick={() => runAttack("nonce")}
             disabled={busy !== null}
-            className="btn-danger mt-4 w-full"
+            className="mt-5 w-full"
           >
-            {busy === "nonce" ? "Checking nonce..." : "Test Spent Nonce"}
-          </button>
+            {busy === "nonce" ? "Checking nonce..." : "Test spent nonce"}
+          </JellyButton>
 
-          {results.nonce ? (
-            <div className="mt-3 p-3 text-xs border border-[var(--border-hairline)] bg-[var(--bg-paper)] space-y-1.5">
-              <p className="font-mono-tabular font-semibold text-[var(--status-cleared)]">
-                Tollbox: {results.nonce.tollboxBlocked ? "REJECTED" : "UNEXPECTED"}
-              </p>
-              <p className="font-mono-tabular break-key text-[var(--ink-muted)]">
-                {results.nonce.tollboxError.slice(0, 140)}
-              </p>
-              <p className="text-[var(--ink-muted)]">{results.nonce.errorMeaning}</p>
-            </div>
-          ) : null}
-        </article>
+          <AnimatePresence>
+            {results.nonce ? (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={JELLY_GENTLE}
+                className="liquid-subcard mt-4 p-3.5 text-[12px] space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#0B746A]">
+                    <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2} />
+                    Tollbox: {results.nonce.tollboxBlocked ? "Rejected" : "Unexpected"}
+                  </span>
+                  {results.nonce.checkedLedger ? (
+                    <span className="font-mono-num text-[#64748B]">
+                      Ledger {results.nonce.checkedLedger.toLocaleString("en-US")}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="font-mono-num text-[11.5px] text-[#475569] break-key">
+                  {results.nonce.tollboxError.slice(0, 140)}
+                </p>
+                {results.nonce.errorMeaning ? (
+                  <p className="text-[#475569] leading-relaxed">{results.nonce.errorMeaning}</p>
+                ) : null}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </LiquidCard>
 
-        {/* Attack 3: Stale Oracle */}
-        <article className="border-t-2 border-[var(--status-rejected)] pt-4 flex flex-col">
-          <p className="font-mono-tabular text-xs uppercase tracking-[0.08em] text-[var(--status-rejected)]">
-            Attack 03 · Oracle Guard
-          </p>
-          <h3 className="font-display text-xl font-medium mt-1">
-            Reject Stale Price Feed
+        {/* Attack 03: Stale Oracle */}
+        <LiquidCard className="p-5 sm:p-6 flex flex-col">
+          <div className="flex items-center justify-between gap-2">
+            <span className="w-10 h-10 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] inline-flex items-center justify-center shrink-0">
+              <ClockAlert className="w-5 h-5" strokeWidth={1.75} />
+            </span>
+            <span className="font-mono-num text-[12px] font-semibold text-[#B91C1C]">
+              Attack 03
+            </span>
+          </div>
+          <h3 className="text-[18px] font-semibold tracking-[-0.02em] text-[#0F172A] mt-4">
+            Reject stale price feed
           </h3>
-          <p className="text-sm text-[var(--ink-muted)] mt-2 leading-relaxed flex-1">
-            Passes a tightened <span className="font-mono-tabular">max_oracle_age_secs = 1</span>{" "}
-            to <span className="font-mono-tabular">quote_fee</span> against Reflector CEX (300s
-            cadence). Callers may tighten freshness, never loosen the global 900s guard.
+          <p className="text-[13.5px] text-[#475569] mt-2 leading-relaxed flex-1">
+            Requests a tightened 1-second freshness bound against Reflector CEX (300s cadence).
+            Callers may tighten age limits, never loosen the global 900s guard.
           </p>
-          <button
-            type="button"
+
+          <JellyButton
+            variant="danger"
             onClick={() => runAttack("oracle")}
             disabled={busy !== null}
-            className="btn-danger mt-4 w-full"
+            className="mt-5 w-full"
           >
-            {busy === "oracle" ? "Probing Reflector..." : "Test Stale Oracle"}
-          </button>
+            {busy === "oracle" ? "Probing Reflector..." : "Test stale oracle"}
+          </JellyButton>
 
-          {results.oracle ? (
-            <div className="mt-3 p-3 text-xs border border-[var(--border-hairline)] bg-[var(--bg-paper)] space-y-1.5">
-              <p className="font-mono-tabular font-semibold text-[var(--status-cleared)]">
-                Tollbox: {results.oracle.tollboxBlocked ? "REJECTED" : "UNEXPECTED"}
-              </p>
-              <p className="font-mono-tabular break-key text-[var(--ink-muted)]">
-                {results.oracle.tollboxError.slice(0, 140)}
-              </p>
-              <p className="text-[var(--ink-muted)]">{results.oracle.errorMeaning}</p>
-            </div>
-          ) : null}
-        </article>
+          <AnimatePresence>
+            {results.oracle ? (
+              <motion.div
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={JELLY_GENTLE}
+                className="liquid-subcard mt-4 p-3.5 text-[12px] space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1 font-semibold text-[#0B746A]">
+                    <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2} />
+                    Tollbox: {results.oracle.tollboxBlocked ? "Rejected" : "Unexpected"}
+                  </span>
+                  {results.oracle.checkedLedger ? (
+                    <span className="font-mono-num text-[#64748B]">
+                      Ledger {results.oracle.checkedLedger.toLocaleString("en-US")}
+                    </span>
+                  ) : null}
+                </div>
+                <p className="font-mono-num text-[11.5px] text-[#475569] break-key">
+                  {results.oracle.tollboxError.slice(0, 140)}
+                </p>
+                {results.oracle.errorMeaning ? (
+                  <p className="text-[#475569] leading-relaxed">{results.oracle.errorMeaning}</p>
+                ) : null}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </LiquidCard>
       </div>
     </section>
   );
