@@ -48,11 +48,11 @@ External Testnet dependencies (verified live):
 
 ---
 
-## Live UI Preview (Liquid Glass v2.0)
+## Live UI Preview (Liquid Glass v2.0 — Focused 3-Tab UX)
 
-| Desktop (`1440x900`) — Optical Porcelain + Obsidian Receipt | Proof Lab (`1440x900`) — Live Testnet Attacks | Mobile (`390x844`) — Floating Thumb Dock |
-|---|---|---|
-| ![Tollbox Liquid Glass desktop view](./docs/screenshots/desktop.png) | ![Tollbox Proof Lab aligned attack cards](./docs/screenshots/prooflab.png) | ![Tollbox responsive mobile view](./docs/screenshots/mobile.png) |
+| Counter (`1440x900`, `88` words) | Proof Lab (`1440x900`) | Audit (`1440x900`, `83` words) | Mobile (`390x844`) |
+|---|---|---|---|
+| ![Tollbox Counter desktop view](./docs/screenshots/desktop.png) | ![Tollbox Proof Lab view](./docs/screenshots/prooflab.png) | ![Tollbox tabbed Audit view](./docs/screenshots/audit.png) | ![Tollbox mobile thumb dock view](./docs/screenshots/mobile.png) |
 
 ---
 
