@@ -85,7 +85,7 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
 
       <div className="grid gap-5 md:grid-cols-3">
         {/* Attack 01: OZ #1080 */}
-        <LiquidCard className="p-5 sm:p-6 flex flex-col">
+        <LiquidCard className="p-5 sm:p-6 h-full" innerClassName="flex flex-col">
           <div className="flex items-center justify-between gap-2">
             <span className="w-10 h-10 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] inline-flex items-center justify-center shrink-0">
               <ShieldAlert className="w-5 h-5" strokeWidth={1.75} />
@@ -166,7 +166,7 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
         </LiquidCard>
 
         {/* Attack 02: Spent Nonce */}
-        <LiquidCard className="p-5 sm:p-6 flex flex-col">
+        <LiquidCard className="p-5 sm:p-6 h-full" innerClassName="flex flex-col">
           <div className="flex items-center justify-between gap-2">
             <span className="w-10 h-10 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] inline-flex items-center justify-center shrink-0">
               <RotateCcw className="w-5 h-5" strokeWidth={1.75} />
@@ -219,12 +219,16 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
                   <p className="text-[#475569] leading-relaxed">{results.nonce.errorMeaning}</p>
                 ) : null}
               </motion.div>
-            ) : null}
+            ) : (
+              <span className="mt-3.5 text-[12px] text-[#64748B]">
+                Canonical spent account CAOISX...
+              </span>
+            )}
           </AnimatePresence>
         </LiquidCard>
 
         {/* Attack 03: Stale Oracle */}
-        <LiquidCard className="p-5 sm:p-6 flex flex-col">
+        <LiquidCard className="p-5 sm:p-6 h-full" innerClassName="flex flex-col">
           <div className="flex items-center justify-between gap-2">
             <span className="w-10 h-10 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] inline-flex items-center justify-center shrink-0">
               <ClockAlert className="w-5 h-5" strokeWidth={1.75} />
@@ -277,7 +281,11 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
                   <p className="text-[#475569] leading-relaxed">{results.oracle.errorMeaning}</p>
                 ) : null}
               </motion.div>
-            ) : null}
+            ) : (
+              <span className="mt-3.5 text-[12px] text-[#64748B]">
+                Live Reflector CEX (300s cadence)
+              </span>
+            )}
           </AnimatePresence>
         </LiquidCard>
       </div>
