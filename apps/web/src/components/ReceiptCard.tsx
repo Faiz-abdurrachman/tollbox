@@ -211,7 +211,7 @@ export function ReceiptCard({
               />
               <Row
                 label="Wasm min memory"
-                value={`64 KiB vs 1,088 KiB (${STACK_BENCHMARK.ramSavedPct} less)`}
+                value={`64 vs 1,088 KiB (-${STACK_BENCHMARK.ramSavedPct})`}
                 highlight="sky"
               />
             </dl>
