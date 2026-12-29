@@ -191,7 +191,7 @@ export async function POST(request: Request) {
       auth: assembledAuths,
     });
     const tx2 = new TransactionBuilder(acct, {
-      fee: String(PROTOCOL_PARAMS.maxRelayerFeeStroops),
+      fee: PROTOCOL_PARAMS.baseFeeStroops,
       networkPassphrase: NETWORK_PASSPHRASE,
     })
       .addOperation(op2)
@@ -205,7 +205,7 @@ export async function POST(request: Request) {
     const assembled = rpc.assembleTransaction(tx2, sim2).build();
     if (BigInt(assembled.fee) > BigInt(PROTOCOL_PARAMS.maxRelayerFeeStroops)) {
       return NextResponse.json(
-        { error: `Transaction fee bid (${assembled.fee} stroops) exceeds 1.0 XLM relayer safety cap.` },
+        { error: `Transaction fee bid (${assembled.fee} stroops) exceeds 0.5 XLM relayer safety cap.` },
         { status: 400 },
       );
     }

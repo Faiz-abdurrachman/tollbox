@@ -102,7 +102,7 @@ export async function POST(request: Request) {
 
     const acct = await server.getAccount(CONTRACTS.relayerPublic);
     const tx = new TransactionBuilder(acct, {
-      fee: String(PROTOCOL_PARAMS.maxRelayerFeeStroops),
+      fee: PROTOCOL_PARAMS.baseFeeStroops,
       networkPassphrase: NETWORK_PASSPHRASE,
     })
       .addOperation(op)

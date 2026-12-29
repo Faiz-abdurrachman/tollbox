@@ -26,8 +26,8 @@ export const PROTOCOL_PARAMS = {
   minFeeUsdcUnits: 50_000,
   defaultXlmStroops: 20_000,
   demoDripUsdcUnits: 200_000, // 0.02 Circle Testnet USDC (recycles fees back to treasury!)
-  maxRelayerFeeStroops: 10_000_000, // 1.0 XLM max bid for relay/drip (actual ML-DSA-65 charged ~0.028 XLM)
-  maxDeployFeeStroops: 25_000_000, // 2.5 XLM max bid for 2 KB ML-DSA-65 smart-account deploy (actual ~0.05 XLM)
+  baseFeeStroops: "100",
+  maxRelayerFeeStroops: 5_000_000, // 0.5 XLM max total fee bid (actual ML-DSA-65 charged ~0.028 XLM)
 } as const;
 
 export interface CanonicalReceipt {

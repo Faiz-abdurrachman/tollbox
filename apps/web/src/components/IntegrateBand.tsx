@@ -162,7 +162,7 @@ export function IntegrateBand() {
             <li className="py-2.5">
               <span className="font-semibold text-[var(--status-warn)]">Testnet-only: </span>
               Single server-side Testnet relayer pays XLM envelope fees (allowlisted strictly to{" "}
-              <span className="font-mono-tabular">tollbox-paymaster</span>, capped at 1.0 XLM max bid/tx; actual ~0.028 XLM).
+              <span className="font-mono-tabular">tollbox-paymaster</span>, capped at 0.5 XLM max bid/tx; actual ~0.028 XLM).
               Classic <span className="font-mono-tabular">G...</span> accounts still carry a 1.5 XLM
               reserve.
             </li>
