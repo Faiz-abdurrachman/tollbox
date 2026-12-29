@@ -202,10 +202,17 @@ export function isValidAddress(str: string, prefix: "C" | "G"): boolean {
   return typeof str === "string" && str.startsWith(prefix) && str.length === 56 && /^[A-Z2-7]+$/.test(str);
 }
 
+export class BadRequestError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "BadRequestError";
+  }
+}
+
 export function hexToBytes(hex: string): Uint8Array {
   const clean = hex.startsWith("0x") ? hex.slice(2) : hex;
   if (!/^[0-9a-fA-F]*$/.test(clean) || clean.length % 2 !== 0) {
-    throw new Error("Invalid hex payload");
+    throw new BadRequestError("Invalid hex payload.");
   }
   const out = new Uint8Array(clean.length / 2);
   for (let i = 0; i < out.length; i++) {

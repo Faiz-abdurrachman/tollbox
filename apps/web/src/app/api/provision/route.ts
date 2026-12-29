@@ -17,6 +17,7 @@ import {
   PROTOCOL_PARAMS,
 } from "@/lib/constants";
 import {
+  BadRequestError,
   checkOrigin,
   checkRateLimit,
   getRelayerKeypair,
@@ -174,6 +175,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ error: 'step must be "deploy" or "drip".' }, { status: 400 });
   } catch (err) {
+    if (err instanceof BadRequestError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
     const msg = err instanceof Error ? err.message : "Provisioning error";
     return NextResponse.json({ error: msg }, { status: 500 });
   }

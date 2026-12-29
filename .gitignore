@@ -24,3 +24,5 @@ apps/web/out/
 .DS_Store
 Thumbs.db
 .playwright-mcp/
+*.tsbuildinfo
+apps/web/next-env.d.ts

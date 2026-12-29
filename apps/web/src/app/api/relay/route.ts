@@ -16,6 +16,7 @@ import {
   PROTOCOL_PARAMS,
 } from "@/lib/constants";
 import {
+  BadRequestError,
   checkOrigin,
   checkRateLimit,
   getRelayerKeypair,
@@ -77,8 +78,13 @@ export async function POST(request: Request) {
     const relayerKp = getRelayerKeypair();
 
     // Build allowlisted relay_with_fee call ONLY (server refuses arbitrary contracts/functions).
-    const nonce = BigInt(body.nonce ?? "0");
-    const maxFeeUnits = BigInt(body.maxFeeUnits ?? "100000");
+    const rawNonce = body.nonce ?? "0";
+    const rawMaxFee = body.maxFeeUnits ?? "100000";
+    if (!/^\d+$/.test(String(rawNonce)) || !/^\d+$/.test(String(rawMaxFee))) {
+      throw new BadRequestError("nonce and maxFeeUnits must be non-negative integer strings.");
+    }
+    const nonce = BigInt(rawNonce);
+    const maxFeeUnits = BigInt(rawMaxFee);
     const stampArgs = xdr.ScVal.scvVec([
       new Address(accountId).toScVal(),
       xdr.ScVal.scvSymbol(safeNote),
@@ -102,10 +108,15 @@ export async function POST(request: Request) {
     const assembledAuths: xdr.SorobanAuthorizationEntry[] = [];
     for (const item of body.signedAuths) {
       if (item.scheme === "wallet" && item.signedAuthEntryBase64) {
-        const walletEntry = xdr.SorobanAuthorizationEntry.fromXDR(
-          item.signedAuthEntryBase64,
-          "base64",
-        );
+        let walletEntry: xdr.SorobanAuthorizationEntry;
+        try {
+          walletEntry = xdr.SorobanAuthorizationEntry.fromXDR(
+            item.signedAuthEntryBase64,
+            "base64",
+          );
+        } catch {
+          throw new BadRequestError("Invalid signedAuthEntryBase64 XDR payload.");
+        }
         const wType = walletEntry.credentials.type;
         if (
           wType !== "sorobanCredentialsAddress" &&
@@ -126,7 +137,12 @@ export async function POST(request: Request) {
       if (!item.entryBase64 || !item.signatureHex) {
         return NextResponse.json({ error: "Missing entryBase64 or signatureHex." }, { status: 400 });
       }
-      const rawEntry = xdr.SorobanAuthorizationEntry.fromXDR(item.entryBase64, "base64");
+      let rawEntry: xdr.SorobanAuthorizationEntry;
+      try {
+        rawEntry = xdr.SorobanAuthorizationEntry.fromXDR(item.entryBase64, "base64");
+      } catch {
+        throw new BadRequestError("Invalid entryBase64 XDR payload.");
+      }
       const credType = rawEntry.credentials.type;
       if (
         credType !== "sorobanCredentialsAddress" &&
@@ -258,6 +274,9 @@ export async function POST(request: Request) {
       stampCount: stampCount.toString(),
     });
   } catch (err) {
+    if (err instanceof BadRequestError) {
+      return NextResponse.json({ error: err.message }, { status: 400 });
+    }
     const msg = err instanceof Error ? err.message : "Relay failed";
     return NextResponse.json({ error: msg }, { status: 500 });
   }
