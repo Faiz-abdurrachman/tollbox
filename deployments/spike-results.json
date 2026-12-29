@@ -1,0 +1,77 @@
+{
+  "ed25519ZeroXlm": {
+    "hash": "80378fdd93b9c337f184d09dfea6944fd17e8db8a90b33c207e25f45a6ff3b93",
+    "account": "CAOISXHUMNII2XFQB7XMRQKU2DZD3JPDUSZYATPVZMPPL6DAW6HDPULG",
+    "cpuInsns": 4705551,
+    "txBytes": 2588,
+    "residualAllowanceOz875": "0",
+    "usdcLeft": "150000",
+    "successful": true,
+    "ledger": 6511796,
+    "createdAt": "2026-12-29T22:17:22Z",
+    "feeChargedStroops": "269707",
+    "feeChargedXlm": "0.0269707",
+    "explorerUrl": "https://stellar.expert/explorer/testnet/tx/80378fdd93b9c337f184d09dfea6944fd17e8db8a90b33c207e25f45a6ff3b93"
+  },
+  "mldsa65ZeroXlm": {
+    "hash": "f2ff8b7aecc2ad2e6c651253770eeee8b1fcc56d5fa89106e8c8ccb20bd3460c",
+    "account": "CCVIKH3L3ZVD24HPHOM7JTANES2GXLYB5G66P2O6AFTMVT5OKUG5G4FL",
+    "context": "stellar-soroban-auth/v1",
+    "cpuInsns": 6748927,
+    "txBytes": 5836,
+    "emptyContextRejected": true,
+    "successful": true,
+    "ledger": 6511800,
+    "createdAt": "2026-12-29T22:17:42Z",
+    "feeChargedStroops": "277399",
+    "feeChargedXlm": "0.0277399",
+    "explorerUrl": "https://stellar.expert/explorer/testnet/tx/f2ff8b7aecc2ad2e6c651253770eeee8b1fcc56d5fa89106e8c8ccb20bd3460c"
+  },
+  "cap84Sponsored": {
+    "hash": "e5e122e08669d08b97306a7b301119c0eb1ba6ad41b418c965a79879036c7e96",
+    "muxedAddress": "WBKC45NYHNWHNYVETKTNPC65S52UTOGCRIW6R2MDNZSG56GWIV3UQAAAAAAAAAYXNEP2Y",
+    "muxId": "202601",
+    "tenantBalanceAfter": "450000",
+    "tenantDaySpent": "50000",
+    "successful": true,
+    "ledger": 6511803,
+    "createdAt": "2026-12-29T22:17:57Z",
+    "feeChargedStroops": "293209",
+    "feeChargedXlm": "0.0293209",
+    "explorerUrl": "https://stellar.expert/explorer/testnet/tx/e5e122e08669d08b97306a7b301119c0eb1ba6ad41b418c965a79879036c7e96"
+  },
+  "oz1080ExploitOnRepro": {
+    "hash": "3c3f0e4b6b77d3ac5cf21ac2c8830a7388bcca31378a9954ce21fdc3ac7727d9",
+    "victimBUsdcBefore": "500000",
+    "victimBUsdcAfter": "450000",
+    "victimBDrained": "50000",
+    "successful": true,
+    "ledger": 6511812,
+    "createdAt": "2026-12-29T22:18:42Z",
+    "feeChargedStroops": "16841",
+    "feeChargedXlm": "0.0016841",
+    "explorerUrl": "https://stellar.expert/explorer/testnet/tx/3c3f0e4b6b77d3ac5cf21ac2c8830a7388bcca31378a9954ce21fdc3ac7727d9"
+  },
+  "oz1080DefenseOnTollbox": {
+    "blocked": true,
+    "error": "HostError: Error(Auth, InvalidAction)"
+  },
+  "attack2_spentNonce": {
+    "blocked": true,
+    "error": "HostError: Error(Contract, #10)"
+  },
+  "attack3_staleOracle": {
+    "blocked": true,
+    "error": "HostError: Error(Contract, #14)"
+  },
+  "stackBenchmark": {
+    "default1MiBWasmBytes": 35212,
+    "default1MiBMemMinPages": 17,
+    "default1MiBMemMinBytes": 1114112,
+    "tollbox16KiBWasmBytes": 29593,
+    "tollbox16KiBMemMinPages": 1,
+    "tollbox16KiBMemMinBytes": 65536,
+    "ramHeadroomSavedBytes": 1048576,
+    "wasmSizeSavedBytes": 5619
+  }
+}

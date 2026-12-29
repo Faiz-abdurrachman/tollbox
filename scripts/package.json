@@ -1,0 +1,14 @@
+{
+  "name": "tollbox-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "spike": "node spike-testnet.mjs",
+    "deploy": "node deploy-testnet.mjs",
+    "bench": "node benchmark-testnet.mjs"
+  },
+  "dependencies": {
+    "@noble/post-quantum": "0.8.1",
+    "@stellar/stellar-sdk": "17.5.0"
+  }
+}

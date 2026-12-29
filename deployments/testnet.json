@@ -1,0 +1,52 @@
+{
+  "network": "testnet",
+  "networkPassphrase": "Test SDF Network ; September 2015",
+  "protocolVersion": 30,
+  "deployedAt": "2026-12-29T22:13:56.596Z",
+  "deployedLedger": 6511754,
+  "rpcUrl": "https://soroban-testnet.stellar.org",
+  "explorerBase": "https://stellar.expert/explorer/testnet",
+  "deployerAddress": "GBPMUMW5Z5Z2EBMTRAZ5B43YJHE5Q2RFFTPHZGMBAGXXSP2M3YX7XP76",
+  "relayerAddress": "GDTPGUANR2KIFIM6ABSL4LAZSCXYT376GX6PKJZ3UVCXKJWTAAXD3SFG",
+  "stackSizeBytes": 16384,
+  "externalContracts": {
+    "reflectorCex": "CCYOZJCOPG34LLQQ7N24YXBM7LL62R7ONMZ3G6WZAAYPB5OYKOMJRN63",
+    "circleUsdcSac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    "xlmSac": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC"
+  },
+  "contracts": {
+    "tollboxPaymaster": {
+      "id": "CBKC45NYHNWHNYVETKTNPC65S52UTOGCRIW6R2MDNZSG56GWIV3UQJ7A",
+      "wasmHash": "ab8859606930d887d4e9d89978467d7e00aaf9098f24eaf3158fba2fe260099f",
+      "wasmSizeBytes": 29593,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CBKC45NYHNWHNYVETKTNPC65S52UTOGCRIW6R2MDNZSG56GWIV3UQJ7A"
+    },
+    "tollboxAccount": {
+      "wasmHash": "bc5e3ba833613c82043eab57492833c59f1841599ca57d53749a21053286ef07",
+      "wasmSizeBytes": 5730,
+      "mldsaContext": "stellar-soroban-auth/v1",
+      "note": "Shared Wasm deployed per user C... smart account (Ed25519 or ML-DSA-65)."
+    },
+    "oz1080Repro": {
+      "id": "CBXR3V2IAXYIRG322IU3KB46P6IPSG7UR6ABAFHZ7X564HGTMMH7GCZU",
+      "wasmHash": "46ee78339c038b5e434109b46ce500d9f1532c3a14fcb278d1606f902e20fc2a",
+      "wasmSizeBytes": 2747,
+      "testnetOnly": true,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CBXR3V2IAXYIRG322IU3KB46P6IPSG7UR6ABAFHZ7X564HGTMMH7GCZU"
+    },
+    "demoTarget": {
+      "id": "CD4U3KGU4DC6RWGJIUL4OXU6A3Q6AAGSEC4S5ZJRDK3NH5V7UEHLJIPD",
+      "wasmHash": "15d43a6d7be582c4e4932ab8eea1db55946965b2b3e15f4f3aa0627b9beb6b14",
+      "wasmSizeBytes": 2639,
+      "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CD4U3KGU4DC6RWGJIUL4OXU6A3Q6AAGSEC4S5ZJRDK3NH5V7UEHLJIPD"
+    }
+  },
+  "config": {
+    "maxOracleAgeSecs": 900,
+    "fxBufferBps": 200,
+    "userCooldownLedgers": 2,
+    "minFeeUsdcUnits": "50000",
+    "minFeeUsdcDisplay": "0.005 USDC",
+    "demoTenantId": 1
+  }
+}
