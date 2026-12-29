@@ -87,7 +87,10 @@ export async function POST(request: Request) {
       }
       const assembled = rpc.assembleTransaction(tx, sim).build();
       if (BigInt(assembled.fee) > BigInt(PROTOCOL_PARAMS.maxRelayerFeeStroops)) {
-        return NextResponse.json({ error: "Deploy fee exceeded relayer safety cap." }, { status: 400 });
+        return NextResponse.json(
+          { error: `Deploy fee (${assembled.fee} stroops) exceeded relayer safety cap.` },
+          { status: 400 },
+        );
       }
       assembled.sign(relayerKp);
       const sent = await server.sendTransaction(assembled);

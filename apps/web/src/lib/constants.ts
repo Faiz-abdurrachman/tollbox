@@ -26,7 +26,7 @@ export const PROTOCOL_PARAMS = {
   minFeeUsdcUnits: 50_000,
   defaultXlmStroops: 20_000,
   demoDripUsdcUnits: 200_000, // 0.02 Circle Testnet USDC (recycles fees back to treasury!)
-  maxRelayerFeeStroops: 5_000_000, // 0.5 XLM server-side hard cap
+  maxRelayerFeeStroops: 10_000_000, // 1.0 XLM max bid headroom (actual ML-DSA-65 charged ~0.028 XLM)
 } as const;
 
 export interface CanonicalReceipt {
@@ -150,6 +150,7 @@ export function formatUnits(units: string | number | bigint, decimals = 7): stri
   const abs = neg ? -raw : raw;
   const base = 10n ** BigInt(decimals);
   const whole = abs / base;
-  const frac = (abs % base).toString().padStart(decimals, "0").replace(/0+$/, "");
-  return `${neg ? "-" : ""}${whole}${frac ? `.${frac}` : ".00"}`;
+  const trimmed = (abs % base).toString().padStart(decimals, "0").replace(/0+$/, "");
+  const frac = trimmed.length < 2 ? trimmed.padEnd(2, "0") : trimmed;
+  return `${neg ? "-" : ""}${whole}.${frac}`;
 }

@@ -1,0 +1,12 @@
+target/
+node_modules/
+apps/web/node_modules/
+apps/web/.next/
+scripts/node_modules/
+.git/
+contracts/
+*.wasm
+*.log
+.env
+.env.*
+!.env.example

@@ -2,7 +2,7 @@
 
 A neutral, MIT/Apache-2.0 paymaster for **Stellar Protocol 30 ("Bell")** that lets zero-XLM `C...` smart accounts (**Ed25519** and **FIPS 204 ML-DSA-65**) pay transaction fees in **Circle Testnet USDC** quoted live from **Reflector SEP-40**, while enforcing per-user cooldowns, **`CAP-84 W...` multi-tenant daily budgets**, and **`OpenZeppelin/stellar-contracts#1080` cross-account replay blocking**.
 
-**Live Demo (Testnet):** `[LIVE_URL_UPDATED_AFTER_DEPLOY]`
+**Live Demo (Testnet):** https://tollbox-two.vercel.app
 **Network:** Stellar Testnet · Protocol `30` (`soroban-sdk 30.1.0`, `stellar-cli 30.1.0`, `@stellar/stellar-sdk 17.5.0`)
 **License:** MIT / Apache-2.0 · **Tokenless** (no governance/utility token)
 
@@ -78,7 +78,7 @@ Environment variable (Testnet ONLY — see `apps/web/.env.example`, zero secrets
 | Oracle Prices | **Real (Testnet)** | Live Reflector SEP-40 CEX (`CCYOZ...`), `resolution=300s`, `max_oracle_age_secs=900`, `fx_buffer_bps=200`. |
 | `Ed25519` & `ML-DSA-65` Smart Accounts | **Real (Testnet)** | True `0.0000000 XLM` `C...` accounts; client generates keys & signs locally in browser memory (`@noble/post-quantum 0.8.1`). |
 | `EURC` Fee Token | **Quote-only in UI** | Live Reflector CEX EURC quote shown; EURC transfers verified in Rust unit tests (`test.rs`), not funded on live Testnet UI. |
-| Relayer Operator | **Single Testnet Relayer** | One Next.js API route pays outer XLM envelope fees (allowlisted strictly to `tollbox-paymaster`, capped at `0.5 XLM/tx`). Decentralized relayer staking is out of scope for v1. |
+| Relayer Operator | **Single Testnet Relayer** | One Next.js API route pays outer XLM envelope fees (allowlisted strictly to `tollbox-paymaster`, capped at `1.0 XLM` max bid/tx; actual `~0.028 XLM`). Decentralized relayer staking is out of scope for v1. |
 | Classic `G...` Zero-XLM | **Not Possible on Stellar** | Classic `G...` accounts carry a `1.5 XLM` base + USDC trustline reserve. Only `C...` contract accounts run at true `0.0000000 XLM`. |
 | `OZ#1080` Scope | **Scoped Accurately** | Affects shared-signer `G...` accounts on `FeeAbstractionApproval::Lazy` with legacy V1 `SOROBAN_CREDENTIALS_ADDRESS` and zero-auth target calls. Smart accounts built with `stellar-accounts` are **not** affected. OpenZeppelin PR `#1081` is open (unmerged as of Dec 30, 2026). |
 | OZ Channels Note | **Corrected** | `channels.openzeppelin.com` returns `HTTP 401` (alive, gated). Only `status.channels.openzeppelin.com` failed DNS on Dec 29, 2026. Launchtube is what was discontinued. |
