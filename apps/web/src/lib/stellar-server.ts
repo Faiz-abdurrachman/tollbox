@@ -1,0 +1,279 @@
+import {
+  Address,
+  Contract,
+  Keypair,
+  TransactionBuilder,
+  nativeToScVal,
+  rpc,
+  scValToNative,
+  xdr,
+} from "@stellar/stellar-sdk";
+import { CONTRACTS, NETWORK_PASSPHRASE, PROTOCOL_PARAMS, RPC_URL } from "./constants";
+
+let rpcServer: rpc.Server | null = null;
+const ipHits = new Map<string, { count: number; resetAt: number }>();
+
+export function getRpc(): rpc.Server {
+  if (!rpcServer) {
+    rpcServer = new rpc.Server(RPC_URL);
+  }
+  return rpcServer;
+}
+
+/**
+ * Loads the Testnet-only fee-payer relayer keypair strictly from server env.
+ * Never logs or returns the secret key.
+ */
+export function getRelayerKeypair(): Keypair {
+  const secret = process.env.RELAYER_SECRET_KEY?.trim();
+  if (!secret) {
+    throw new Error("Server relayer key not configured (RELAYER_SECRET_KEY).");
+  }
+  return Keypair.fromSecret(secret);
+}
+
+/**
+ * Best-effort sliding-window limiter for serverless instances.
+ * Real economic abuse protection lives on-chain (cooldowns, daily cap, fee floor).
+ */
+export function checkRateLimit(request: Request, maxPerMinute = 15): boolean {
+  const fwd = request.headers.get("x-forwarded-for") || "local";
+  const ip = fwd.split(",")[0].trim() || "local";
+  const now = Date.now();
+  const entry = ipHits.get(ip);
+  if (!entry || now > entry.resetAt) {
+    ipHits.set(ip, { count: 1, resetAt: now + 60_000 });
+    return true;
+  }
+  if (entry.count >= maxPerMinute) return false;
+  entry.count += 1;
+  return true;
+}
+
+export function checkOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return true; // direct curl / CLI verification allowed
+  const host = request.headers.get("host");
+  if (!host) return false;
+  try {
+    const parsed = new URL(origin);
+    if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") return true;
+    return parsed.host === host;
+  } catch {
+    return false;
+  }
+}
+
+export async function waitForTx(txHash: string, timeoutMs = 45_000) {
+  const server = getRpc();
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const res = await server.getTransaction(txHash);
+    if (
+      res.status === rpc.Api.GetTransactionStatus.SUCCESS ||
+      res.status === rpc.Api.GetTransactionStatus.FAILED
+    ) {
+      return res;
+    }
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  throw new Error(`Timed out confirming transaction ${txHash}`);
+}
+
+export async function simulateRead<T = unknown>(
+  contractId: string,
+  fn: string,
+  args: xdr.ScVal[] = [],
+  sourcePub = CONTRACTS.relayerPublic,
+): Promise<T> {
+  const server = getRpc();
+  const acct = await server.getAccount(sourcePub);
+  const tx = new TransactionBuilder(acct, {
+    fee: "100000",
+    networkPassphrase: NETWORK_PASSPHRASE,
+  })
+    .addOperation(new Contract(contractId).call(fn, ...args))
+    .setTimeout(30)
+    .build();
+  const sim = await server.simulateTransaction(tx);
+  if (rpc.Api.isSimulationError(sim)) {
+    throw new Error(sim.error);
+  }
+  if (!sim.result?.retval) {
+    throw new Error(`Missing retval for ${fn}`);
+  }
+  return scValToNative(sim.result.retval) as T;
+}
+
+export async function fetchReflectorPrice(symbol: "XLM" | "USDC" | "EURC") {
+  const data = await simulateRead<{ price: bigint; timestamp: bigint } | null>(
+    CONTRACTS.reflectorCex,
+    "lastprice",
+    [xdr.ScVal.scvVec([xdr.ScVal.scvSymbol("Other"), xdr.ScVal.scvSymbol(symbol)])],
+  );
+  if (!data) return null;
+  return {
+    symbol,
+    rawPrice: data.price.toString(),
+    usd: Number(data.price) / 1e14,
+    timestamp: Number(data.timestamp),
+  };
+}
+
+export async function fetchLiveStatus() {
+  const server = getRpc();
+  const [latest, xlm, usdc, eurc, usdcQuote, treasuryUsdc, tenantBal, tenantSpent] =
+    await Promise.all([
+      server.getLatestLedger(),
+      fetchReflectorPrice("XLM"),
+      fetchReflectorPrice("USDC"),
+      fetchReflectorPrice("EURC"),
+      simulateRead<{
+        raw_fee_units: bigint;
+        buffered_fee_units: bigint;
+        final_fee_units: bigint;
+        oracle_timestamp: bigint;
+        min_floor_applied: boolean;
+      }>(CONTRACTS.tollboxPaymaster, "quote_fee", [
+        new Address(CONTRACTS.circleUsdcSac).toScVal(),
+        nativeToScVal(BigInt(PROTOCOL_PARAMS.defaultXlmStroops), { type: "i128" }),
+        nativeToScVal(BigInt(PROTOCOL_PARAMS.maxOracleAgeSecs), { type: "u64" }),
+      ]),
+      simulateRead<bigint>(CONTRACTS.circleUsdcSac, "balance", [
+        new Address(CONTRACTS.relayerPublic).toScVal(),
+      ]),
+      simulateRead<bigint>(CONTRACTS.tollboxPaymaster, "tenant_balance", [
+        nativeToScVal(BigInt(CONTRACTS.demoTenantId), { type: "u64" }),
+        new Address(CONTRACTS.circleUsdcSac).toScVal(),
+      ]),
+      simulateRead<bigint>(CONTRACTS.tollboxPaymaster, "tenant_day_spent", [
+        nativeToScVal(BigInt(CONTRACTS.demoTenantId), { type: "u64" }),
+        new Address(CONTRACTS.circleUsdcSac).toScVal(),
+      ]),
+    ]);
+
+  const eurcEstimatedUnits =
+    xlm && eurc
+      ? Math.ceil(
+          ((PROTOCOL_PARAMS.defaultXlmStroops * xlm.usd) / eurc.usd) *
+            (1 + PROTOCOL_PARAMS.fxBufferBps / 10_000),
+        )
+      : null;
+
+  return {
+    ledger: latest.sequence,
+    protocolVersion: latest.protocolVersion,
+    checkedAt: new Date().toISOString(),
+    oracle: {
+      contract: CONTRACTS.reflectorCex,
+      xlm,
+      usdc,
+      eurc,
+      ageSecs:
+        xlm && latest.closeTime ? Math.max(0, Number(latest.closeTime) - xlm.timestamp) : null,
+      maxAgeSecs: PROTOCOL_PARAMS.maxOracleAgeSecs,
+      fxBufferBps: PROTOCOL_PARAMS.fxBufferBps,
+    },
+    quote: {
+      xlmStroops: PROTOCOL_PARAMS.defaultXlmStroops,
+      rawFeeUnits: usdcQuote.raw_fee_units.toString(),
+      bufferedFeeUnits: usdcQuote.buffered_fee_units.toString(),
+      finalFeeUnits: usdcQuote.final_fee_units.toString(),
+      minFloorApplied: usdcQuote.min_floor_applied,
+      eurcEstimatedRawUnits: eurcEstimatedUnits,
+    },
+    treasury: {
+      relayerPublic: CONTRACTS.relayerPublic,
+      circleUsdcUnits: treasuryUsdc.toString(),
+      sessionsRemaining: Math.floor(Number(treasuryUsdc) / PROTOCOL_PARAMS.demoDripUsdcUnits),
+      lowBalance: treasuryUsdc < 5_000_000n,
+    },
+    tenant: {
+      id: CONTRACTS.demoTenantId,
+      muxedDeposit: CONTRACTS.demoMuxedDeposit,
+      balanceUnits: tenantBal.toString(),
+      daySpentUnits: tenantSpent.toString(),
+      dailyCapUnits: "1000000",
+    },
+  };
+}
+
+export function isValidAddress(str: string, prefix: "C" | "G"): boolean {
+  return typeof str === "string" && str.startsWith(prefix) && str.length === 56 && /^[A-Z2-7]+$/.test(str);
+}
+
+export function hexToBytes(hex: string): Uint8Array {
+  const clean = hex.startsWith("0x") ? hex.slice(2) : hex;
+  if (!/^[0-9a-fA-F]*$/.test(clean) || clean.length % 2 !== 0) {
+    throw new Error("Invalid hex payload");
+  }
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < out.length; i++) {
+    out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+export function bytesToHex(bytes: Uint8Array): string {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function extractAuthSignaturePayload(
+  authEntry: xdr.SorobanAuthorizationEntry,
+  expirationLedger: number,
+  networkPassphrase = NETWORK_PASSPHRASE,
+): {
+  credType: "sorobanCredentialsAddress" | "sorobanCredentialsAddressV2";
+  payloadHex: string;
+  address: string;
+  nonce: string;
+} | null {
+  const credType = authEntry.credentials.type;
+  if (
+    credType !== "sorobanCredentialsAddress" &&
+    credType !== "sorobanCredentialsAddressV2"
+  ) {
+    return null;
+  }
+  const addrCreds =
+    credType === "sorobanCredentialsAddressV2"
+      ? authEntry.credentials.addressV2
+      : authEntry.credentials.address;
+  const networkId = new Uint8Array(
+    // Compute SHA-256 via stellar-sdk hash
+    xdrHash(networkPassphrase),
+  );
+  const preimage =
+    credType === "sorobanCredentialsAddressV2"
+      ? xdr.HashIdPreimage.envelopeTypeSorobanAuthorizationWithAddress(
+          new xdr.HashIdPreimageSorobanAuthorizationWithAddress({
+            networkId,
+            nonce: addrCreds.nonce,
+            signatureExpirationLedger: expirationLedger,
+            invocation: authEntry.rootInvocation,
+            address: addrCreds.address,
+          }),
+        )
+      : xdr.HashIdPreimage.envelopeTypeSorobanAuthorization(
+          new xdr.HashIdPreimageSorobanAuthorization({
+            networkId,
+            nonce: addrCreds.nonce,
+            signatureExpirationLedger: expirationLedger,
+            invocation: authEntry.rootInvocation,
+          }),
+        );
+  return {
+    credType,
+    payloadHex: bytesToHex(new Uint8Array(xdrHashBytes(preimage.toXDR()))),
+    address: Address.fromScAddress(addrCreds.address).toString(),
+    nonce: addrCreds.nonce.toString(),
+  };
+}
+
+import { hash as sdkHash } from "@stellar/stellar-sdk";
+function xdrHash(passphrase: string): Uint8Array {
+  return sdkHash(Buffer.from(passphrase));
+}
+function xdrHashBytes(bytes: Uint8Array): Uint8Array {
+  return sdkHash(Buffer.from(bytes));
+}
