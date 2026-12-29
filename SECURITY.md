@@ -37,3 +37,14 @@ Following the December 6, 2026 Ethereum Foundation advisory warning that `BN254`
 - **`semgrep` (`p/typescript`, `p/rust`):** `0` findings.
 - **`osv-scanner` (`Cargo.lock`):** `0` Critical/High/Medium/Low findings. Flags `crypto-bigint v0.5.5` (`RUSTSEC-2026-0387`) and `paste v1.0.15` (`RUSTSEC-2024-0436`) strictly as **host-side transitive dependencies** pulled by `soroban-env-host v30.0.1` (used only in local tests, never compiled into our `wasm32v1-none` contracts).
 
+## 6. Full-Stack Audit Findings (`2026-12-30`)
+| ID | Layer & Severity | Finding | Status |
+|---|---|---|---|
+| `SC-01` | Contract (`Low-Med`) | `configure_tenant` updates `TenantPolicy` without clearing previously approved `TenantRelayer` keys. Operators rotating relayers must explicitly revoke old keys via `set_tenant_relayer(..., false)`. | Documented (preserves deployed Testnet hash) |
+| `SC-02` | Contract (`Low-Med`) | In `relay_sponsored`, `user_auth_args` binds `tenant_id` and `mux_id` but not `fee_token`/`xlm_stroops`. Mitigated by `TenantRelayer` allowlist, `per_tx_cap_xlm_stroops`, `daily_cap_units`, and sponsor-set `fee_recipient` (user never pays on sponsored path). | Documented |
+| `SC-03` | Contract (`Info`) | Strict Checks-Effects-Interactions verified across `withdraw_tenant`, `relay_with_fee`, and `relay_sponsored` (nonce, cooldown, spend, and balance updated before external calls). Zero BN254; zero `timestamp_ms()`. | Verified |
+| `API-01` | API (`Medium`) | `POST /api/attack` previously ran `getAccount` / `getLatestLedger` outside `try/catch` and returned `500` on invalid input. | Fixed (guarded + validated before RPC; `BadRequestError` maps malformed hex/numeric/XDR to `HTTP 400`) |
+| `API-02` | API (`Medium`) | `POST /api/attack` (`nonce`) checked `startsWith("C")` without full address validation or verifying `next_nonce > 0` before overriding canonical `CAOISX...`. | Fixed (`isValidAddress` + live `next_nonce` check) |
+| `UI-01` | CSS (`High`) | `overflow-x: hidden` on `html, body` can interfere with Chromium sticky/scroll compositing. | Fixed (moved to `overflow-x-clip` on root wrapper) |
+| `CI-01` | CI (`Low`) | Workflow lacked stack benchmark assertion and secret scan; `package.json` kept removed Next.js 16 `next lint`. | Fixed (`ci.yml` + `package.json`) |
+
