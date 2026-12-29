@@ -44,12 +44,14 @@ export function LiquidBackdrop() {
 
 interface LiquidCardProps extends HTMLMotionProps<"div"> {
   hoverLift?: boolean;
+  innerClassName?: string;
   children: React.ReactNode;
 }
 
 export function LiquidCard({
   hoverLift = false,
   className = "",
+  innerClassName = "",
   children,
   ...rest
 }: LiquidCardProps) {
@@ -60,7 +62,7 @@ export function LiquidCard({
       className={`liquid-glass ${className}`}
       {...rest}
     >
-      <div className="relative z-10">{children}</div>
+      <div className={`relative z-10 h-full ${innerClassName}`}>{children}</div>
     </motion.div>
   );
 }
