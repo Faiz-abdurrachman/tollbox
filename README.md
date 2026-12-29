@@ -48,11 +48,11 @@ External Testnet dependencies (verified live):
 
 ---
 
-## Live UI Preview
+## Live UI Preview (Liquid Glass v2.0)
 
-| Desktop (Cleared `ML-DSA-65` Receipt) | Mobile (`390px`) |
-|---|---|
-| ![Tollbox live ML-DSA-65 cleared thermal receipt](./docs/screenshots/mldsa-cleared.png) | ![Tollbox responsive mobile view](./docs/screenshots/mobile.png) |
+| Desktop (`1440x900`) — Optical Porcelain + Obsidian Receipt | Proof Lab (`1440x900`) — Live Testnet Attacks | Mobile (`390x844`) — Floating Thumb Dock |
+|---|---|---|
+| ![Tollbox Liquid Glass desktop view](./docs/screenshots/desktop.png) | ![Tollbox Proof Lab aligned attack cards](./docs/screenshots/prooflab.png) | ![Tollbox responsive mobile view](./docs/screenshots/mobile.png) |
 
 ---
 
