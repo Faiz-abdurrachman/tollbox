@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
 import {
   CANONICAL_RECEIPTS,
   COMPETITIVE_MATRIX,
@@ -5,6 +9,7 @@ import {
   EXPLORER_BASE,
   STACK_BENCHMARK,
 } from "@/lib/constants";
+import { LiquidCard } from "./glass/LiquidPrimitives";
 
 const SDK_SNIPPET = `// 1. Quote live fee from Reflector SEP-40 inside tollbox-paymaster
 const quote = await paymaster.quote_fee({
@@ -13,7 +18,7 @@ const quote = await paymaster.quote_fee({
   user_max_oracle_age_secs: 900n,
 });
 
-// 2. User signs relay_with_fee with user FIRST + xlm_stroops bound
+// 2. User signs relay_with_fee with user FIRST and xlm_stroops bound
 // Direct token.transfer leaves zero lingering allowance (no OZ#875).
 await paymaster.relay_with_fee({
   user, fee_token, fee_recipient: relayer,
@@ -23,63 +28,80 @@ await paymaster.relay_with_fee({
 });`;
 
 export function IntegrateBand() {
-  return (
-    <section
-      id="integrate"
-      className="py-12 border-t border-[var(--border-hairline)] space-y-12 min-w-0 overflow-x-hidden"
-    >
-      {/* Verified Canonical Receipts */}
-      <div className="min-w-0">
-        <h2 className="font-display text-3xl font-medium tracking-tight">
-          Verified Testnet Proofs
-        </h2>
-        <p className="text-sm text-[var(--ink-muted)] mt-2 max-w-2xl">
-          Confirmed live on Stellar Testnet Protocol 30 (Bell) using genuine Circle Testnet USDC (
-          <span className="font-mono-tabular break-key">{CONTRACTS.circleUsdcSac}</span>).
-        </p>
+  const [copied, setCopied] = useState(false);
 
-        <div className="mt-6 max-w-full overflow-x-auto">
-          <table className="w-full text-left text-sm border-collapse min-w-[680px]">
+  async function copySnippet() {
+    try {
+      await navigator.clipboard.writeText(SDK_SNIPPET);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <section id="integrate" className="py-12 space-y-8 min-w-0 scroll-mt-24">
+      {/* Verified Canonical Receipts */}
+      <LiquidCard className="p-5 sm:p-7 min-w-0">
+        <div className="max-w-2xl">
+          <p className="text-[12px] font-semibold text-[#2563EB] uppercase tracking-wide">
+            On-chain evidence
+          </p>
+          <h2 className="text-[24px] sm:text-[28px] font-semibold tracking-[-0.03em] text-[#0F172A] mt-1">
+            Verified Testnet proofs
+          </h2>
+          <p className="text-[14px] text-[#475569] mt-1.5 leading-relaxed">
+            Confirmed on Stellar Testnet Protocol 30 using genuine Circle Testnet USDC{" "}
+            <span className="font-mono-num text-[12.5px] text-[#0F172A] break-key">
+              ({CONTRACTS.circleUsdcSac})
+            </span>
+            .
+          </p>
+        </div>
+
+        <div className="mt-5 max-w-full overflow-x-auto">
+          <table className="w-full text-left text-[13px] border-collapse min-w-[680px]">
             <thead>
-              <tr className="border-b border-[var(--border-strong)] text-xs uppercase tracking-[0.06em] text-[var(--ink-muted)]">
-                <th className="py-2.5 pr-4 font-medium">Proof</th>
-                <th className="py-2.5 pr-4 font-medium">Status</th>
-                <th className="py-2.5 pr-4 font-medium">Ledger / Fee</th>
-                <th className="py-2.5 pr-4 font-medium">Measured Detail</th>
-                <th className="py-2.5 font-medium">Explorer</th>
+              <tr className="border-b border-[#CBD5E1]/70 text-[12px] text-[#64748B]">
+                <th className="py-2.5 pr-4 font-semibold">Proof</th>
+                <th className="py-2.5 pr-4 font-semibold">Status</th>
+                <th className="py-2.5 pr-4 font-semibold">Ledger and fee</th>
+                <th className="py-2.5 pr-4 font-semibold">Measured detail</th>
+                <th className="py-2.5 font-semibold">Explorer</th>
               </tr>
             </thead>
             <tbody>
               {CANONICAL_RECEIPTS.map((item) => (
-                <tr key={item.id} className="border-b border-[var(--border-hairline)] align-top">
-                  <td className="py-3 pr-4 font-medium">{item.label}</td>
-                  <td className="py-3 pr-4">
+                <tr
+                  key={item.id}
+                  className="border-b border-[#E2E8F0]/80 last:border-b-0 align-top"
+                >
+                  <td className="py-3.5 pr-4 font-semibold text-[#0F172A]">{item.label}</td>
+                  <td className="py-3.5 pr-4">
                     <span
-                      className="font-mono-tabular text-xs font-semibold"
-                      style={{
-                        color:
-                          item.status === "CLEARED"
-                            ? "var(--status-cleared)"
-                            : "var(--status-rejected)",
-                      }}
+                      className={`inline-flex px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold ${
+                        item.status === "CLEARED" ? "jelly-badge-mint" : "jelly-badge-rose"
+                      }`}
                     >
-                      {item.status}
+                      {item.status === "CLEARED" ? "Cleared" : "Exploited"}
                     </span>
                   </td>
-                  <td className="py-3 pr-4 font-mono-tabular text-xs whitespace-nowrap">
-                    {item.ledger.toLocaleString("en-US")} · {item.feeChargedXlm} XLM
+                  <td className="py-3.5 pr-4 font-mono-num text-[12.5px] text-[#334155] whitespace-nowrap">
+                    {item.ledger.toLocaleString("en-US")} / {item.feeChargedXlm} XLM
                   </td>
-                  <td className="py-3 pr-4 text-xs text-[var(--ink-muted)] max-w-xs">
+                  <td className="py-3.5 pr-4 text-[12.5px] text-[#475569] max-w-xs leading-relaxed">
                     {item.detail}
                   </td>
-                  <td className="py-3 font-mono-tabular text-xs whitespace-nowrap">
+                  <td className="py-3.5 font-mono-num text-[12.5px] whitespace-nowrap">
                     <a
                       href={item.explorerUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline underline-offset-4 text-[var(--accent-brass)]"
+                      className="inline-flex items-center gap-1 font-semibold text-[#1D4ED8] hover:underline underline-offset-4"
                     >
                       {item.hash.slice(0, 10)}...
+                      <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
                     </a>
                   </td>
                 </tr>
@@ -87,126 +109,177 @@ export function IntegrateBand() {
             </tbody>
           </table>
         </div>
-      </div>
+      </LiquidCard>
 
       {/* Integration + Real vs Mocked */}
-      <div className="grid gap-10 lg:grid-cols-2 min-w-0">
-        <div className="min-w-0">
-          <h3 className="font-display text-2xl font-medium">Drop-In Call Pattern</h3>
-          <p className="text-sm text-[var(--ink-muted)] mt-1.5">
-            Works with any Soroban Wasm target. Self-host MIT-licensed with 0% protocol fee, or run
-            a managed relayer covering first-tx Persistent rent.
-          </p>
-          <pre className="mt-4 p-4 text-xs leading-relaxed max-w-full overflow-x-auto bg-[var(--bg-paper)] border border-[var(--border-hairline)] font-mono-tabular">
+      <div className="grid gap-6 lg:grid-cols-2 min-w-0">
+        <LiquidCard className="p-5 sm:p-7 min-w-0 flex flex-col">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h3 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.03em] text-[#0F172A]">
+                Drop-in call pattern
+              </h3>
+              <p className="text-[13.5px] text-[#475569] mt-1">
+                Works with any Soroban Wasm target. Self-host MIT licensed with zero protocol fee.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={copySnippet}
+              className="jelly-btn-glass inline-flex items-center gap-1.5 min-h-[38px] px-3 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[#0D9488]" strokeWidth={2} />
+                  Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" strokeWidth={1.75} />
+                  Copy
+                </>
+              )}
+            </button>
+          </div>
+
+          <pre className="mt-4 p-4 rounded-[20px] text-[12px] leading-relaxed max-w-full overflow-x-auto bg-[#F1F5F9]/90 border border-[#CBD5E1]/70 text-[#0F172A]">
             <code>{SDK_SNIPPET}</code>
           </pre>
-          <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs font-mono-tabular">
+
+          <div className="mt-5 flex flex-wrap gap-2">
             <a
               href={`${EXPLORER_BASE}/contract/${CONTRACTS.tollboxPaymaster}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-4 text-[var(--accent-brass)]"
+              className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3 rounded-full text-[12px] font-semibold text-[#1D4ED8]"
             >
-              Paymaster Contract
+              Paymaster contract
+              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
             </a>
             <a
               href={`${EXPLORER_BASE}/contract/${CONTRACTS.oz1080Repro}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-4 text-[var(--accent-brass)]"
+              className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3 rounded-full text-[12px] font-semibold text-[#B45309]"
             >
-              OZ#1080 Baseline (Testnet only)
+              OZ #1080 baseline
+              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
             </a>
             <a
               href={`${EXPLORER_BASE}/contract/${CONTRACTS.demoTarget}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-4 text-[var(--accent-brass)]"
+              className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3 rounded-full text-[12px] font-semibold text-[#0F172A]"
             >
-              Demo Target
+              Demo target
+              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
             </a>
           </div>
-        </div>
+        </LiquidCard>
 
-        <div className="min-w-0">
-          <h3 className="font-display text-2xl font-medium">What&apos;s Real vs Mocked</h3>
-          <ul className="mt-4 divide-y divide-[var(--border-hairline)] text-sm">
-            <li className="py-2.5">
-              <span className="font-semibold text-[var(--status-cleared)]">Real: </span>
-              All 4 contracts deployed on Stellar Testnet Protocol 30 with genuine Circle Testnet
-              USDC SAC and live Reflector SEP-40 CEX feeds.
-            </li>
-            <li className="py-2.5">
-              <span className="font-semibold text-[var(--status-cleared)]">Real: </span>
-              Both Ed25519 and FIPS 204 ML-DSA-65 (<span className="font-mono-tabular">CAP-87</span>
-              ) smart accounts hold <span className="font-mono-tabular">0.0000000 XLM</span> and
-              sign locally in your browser via 2-pass simulation.
-            </li>
-            <li className="py-2.5">
-              <span className="font-semibold text-[var(--status-cleared)]">Real: </span>
-              Measured <span className="font-mono-tabular">-zstack-size=16384</span> cuts min Wasm
-              linear memory from{" "}
-              <span className="font-mono-tabular">
-                {STACK_BENCHMARK.defaultMemPages} pages (1,088 KiB)
-              </span>{" "}
-              to{" "}
-              <span className="font-mono-tabular">
-                {STACK_BENCHMARK.tollboxMemPages} page (64 KiB)
-              </span>{" "}
-              and shrinks Wasm by{" "}
-              <span className="font-mono-tabular">
-                {STACK_BENCHMARK.wasmSavedBytes.toLocaleString("en-US")} B
+        <LiquidCard className="p-5 sm:p-7 min-w-0">
+          <h3 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.03em] text-[#0F172A]">
+            What is real vs mocked
+          </h3>
+          <ul className="mt-4 space-y-3 text-[13.5px] text-[#475569] leading-relaxed">
+            <li className="liquid-subcard px-4 py-3 flex items-start gap-3">
+              <span className="jelly-badge-mint px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 mt-0.5">
+                Real
               </span>
-              .
+              <span>
+                All 4 contracts deployed on Stellar Testnet Protocol 30 with genuine Circle Testnet
+                USDC SAC and live Reflector SEP-40 CEX feeds.
+              </span>
             </li>
-            <li className="py-2.5">
-              <span className="font-semibold text-[var(--status-warn)]">Testnet-only: </span>
-              Single server-side Testnet relayer pays XLM envelope fees (allowlisted strictly to{" "}
-              <span className="font-mono-tabular">tollbox-paymaster</span>, capped at 0.5 XLM max bid/tx; actual ~0.028 XLM).
-              Classic <span className="font-mono-tabular">G...</span> accounts still carry a 1.5 XLM
-              reserve.
+            <li className="liquid-subcard px-4 py-3 flex items-start gap-3">
+              <span className="jelly-badge-mint px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 mt-0.5">
+                Real
+              </span>
+              <span>
+                Ed25519 and FIPS 204 ML-DSA-65 (CAP-87) smart accounts hold 0.0000000 XLM and sign
+                locally in your browser via 2-pass simulation.
+              </span>
             </li>
-            <li className="py-2.5">
-              <span className="font-semibold text-[var(--status-warn)]">Quote-only: </span>
-              EURC shows live Reflector CEX pricing; unit tests cover EURC transfers, while the live
-              Testnet demo settles in Circle USDC.
+            <li className="liquid-subcard px-4 py-3 flex items-start gap-3">
+              <span className="jelly-badge-mint px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 mt-0.5">
+                Real
+              </span>
+              <span>
+                Measured 16 KiB stack cuts min Wasm linear memory from{" "}
+                {STACK_BENCHMARK.defaultMemPages} pages (1,088 KiB) to{" "}
+                {STACK_BENCHMARK.tollboxMemPages} page (64 KiB) and trims{" "}
+                {STACK_BENCHMARK.wasmSavedBytes.toLocaleString("en-US")} B.
+              </span>
+            </li>
+            <li className="liquid-subcard px-4 py-3 flex items-start gap-3">
+              <span className="jelly-badge-amber px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 mt-0.5">
+                Scoped
+              </span>
+              <span>
+                One server-side Testnet relayer pays XLM envelope fees (allowlisted strictly to
+                tollbox-paymaster, 0.5 XLM max bid cap, ~0.028 XLM actual). Classic G... accounts
+                still need a 1.5 XLM reserve.
+              </span>
+            </li>
+            <li className="liquid-subcard px-4 py-3 flex items-start gap-3">
+              <span className="jelly-badge-amber px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 mt-0.5">
+                Quote
+              </span>
+              <span>
+                EURC shows live Reflector CEX pricing. Unit tests cover EURC transfers, while the
+                live Testnet demo settles in Circle USDC.
+              </span>
             </li>
           </ul>
-        </div>
+        </LiquidCard>
       </div>
 
       {/* Honest Prior-Art Matrix */}
-      <div className="min-w-0">
-        <h3 className="font-display text-2xl font-medium">Prior Art &amp; Honest Comparison</h3>
-        <p className="text-sm text-[var(--ink-muted)] mt-1.5 max-w-2xl">
-          Tollbox is not the first Stellar gas-abstraction repo. Here is how it stands next to live
-          prior art we checked on December 30, 2026.
-        </p>
-        <div className="mt-4 max-w-full overflow-x-auto">
-          <table className="w-full text-left text-sm border-collapse min-w-[680px]">
+      <LiquidCard className="p-5 sm:p-7 min-w-0">
+        <div className="max-w-2xl">
+          <h3 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.03em] text-[#0F172A]">
+            Prior art and honest comparison
+          </h3>
+          <p className="text-[13.5px] text-[#475569] mt-1">
+            Tollbox is not the first Stellar gas-abstraction repo. Checked live on December 30,
+            2026.
+          </p>
+        </div>
+
+        <div className="mt-5 max-w-full overflow-x-auto">
+          <table className="w-full text-left text-[13px] border-collapse min-w-[680px]">
             <thead>
-              <tr className="border-b border-[var(--border-strong)] text-xs uppercase tracking-[0.06em] text-[var(--ink-muted)]">
-                <th className="py-2 pr-4 font-medium">Project</th>
-                <th className="py-2 pr-4 font-medium">Status</th>
-                <th className="py-2 pr-4 font-medium">Already Covers</th>
-                <th className="py-2 font-medium">Tollbox Delta</th>
+              <tr className="border-b border-[#CBD5E1]/70 text-[12px] text-[#64748B]">
+                <th className="py-2.5 pr-4 font-semibold">Project</th>
+                <th className="py-2.5 pr-4 font-semibold">Status</th>
+                <th className="py-2.5 pr-4 font-semibold">Already covers</th>
+                <th className="py-2.5 font-semibold">Tollbox delta</th>
               </tr>
             </thead>
             <tbody>
               {COMPETITIVE_MATRIX.map((row) => (
-                <tr key={row.name} className="border-b border-[var(--border-hairline)] align-top">
-                  <td className="py-3 pr-4 font-mono-tabular text-xs font-medium">{row.name}</td>
-                  <td className="py-3 pr-4 text-xs text-[var(--ink-muted)] whitespace-nowrap">
+                <tr
+                  key={row.name}
+                  className="border-b border-[#E2E8F0]/80 last:border-b-0 align-top"
+                >
+                  <td className="py-3.5 pr-4 font-mono-num text-[12.5px] font-semibold text-[#0F172A]">
+                    {row.name}
+                  </td>
+                  <td className="py-3.5 pr-4 text-[12.5px] text-[#64748B] whitespace-nowrap">
                     {row.status}
                   </td>
-                  <td className="py-3 pr-4 text-xs text-[var(--ink-muted)]">{row.has}</td>
-                  <td className="py-3 text-xs">{row.delta}</td>
+                  <td className="py-3.5 pr-4 text-[12.5px] text-[#475569] leading-relaxed">
+                    {row.has}
+                  </td>
+                  <td className="py-3.5 text-[12.5px] text-[#0F172A] leading-relaxed">
+                    {row.delta}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
-      </div>
+      </LiquidCard>
     </section>
   );
 }
