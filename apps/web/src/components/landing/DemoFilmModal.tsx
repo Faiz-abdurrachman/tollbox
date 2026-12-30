@@ -47,22 +47,22 @@ export function DemoFilmBand({ onOpen }: { onOpen: () => void }) {
             src="/landing/demo-poster.png"
             alt="Tollbox demo preview: You hold USDC. Not XLM."
             fill
+            priority
             sizes="(max-width: 1140px) 100vw, 1076px"
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]"
           />
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[#0A0B0E]/0 group-hover:bg-[#0A0B0E]/10 transition-colors duration-300"
+            className="absolute inset-0 bg-[#0A0B0E]/0 group-hover:bg-[#0A0B0E]/5 transition-colors duration-300"
           />
 
-          <span className="absolute inset-0 flex items-center justify-center">
-            <span className="w-[68px] h-[68px] sm:w-[80px] sm:h-[80px] rounded-full bg-[#0A0B0E]/92 group-hover:bg-[#0B5290] text-white shadow-[0_18px_40px_-10px_rgba(10,11,14,0.5)] inline-flex items-center justify-center transition-all duration-200 group-hover:scale-105">
-              <Play
-                className="w-7 h-7 sm:w-8 sm:h-8 fill-current ml-1"
-                strokeWidth={1.6}
-              />
-            </span>
+          <span className="absolute bottom-3.5 left-3.5 sm:bottom-5 sm:left-5 h-[40px] sm:h-[46px] px-4 sm:px-5 rounded-full bg-[#0A0B0E]/92 group-hover:bg-[#0B5290] text-white shadow-[0_14px_32px_-10px_rgba(10,11,14,0.45)] inline-flex items-center gap-2 text-[13px] sm:text-[14px] font-semibold transition-all duration-200 group-hover:scale-[1.03]">
+            <Play
+              className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current"
+              strokeWidth={1.8}
+            />
+            <span>Play demo</span>
           </span>
 
           <span className="absolute bottom-3.5 right-3.5 sm:bottom-5 sm:right-5 px-3 py-1.5 rounded-[10px] bg-[#0A0B0E]/86 text-white font-mono-code text-[12px] font-semibold tracking-tight">
