@@ -2,43 +2,16 @@
 
 import React from "react";
 import { motion, type HTMLMotionProps } from "motion/react";
-import {
-  JELLY_GENTLE,
-  JELLY_SPRING,
-  JELLY_TAB_SLIDE,
-  jellyButtonMotion,
-  jellyTileMotion,
-} from "./jelly";
+
+const CRISP_TAP = { scale: 0.985 };
+const CRISP_SPRING = { type: "spring" as const, stiffness: 520, damping: 36, mass: 0.6 };
 
 export function LiquidBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 -z-10 overflow-hidden pointer-events-none select-none"
-    >
-      <div className="glacial-dot-grid absolute inset-0 opacity-65" />
-      <div
-        className="absolute -top-36 -left-36 w-[640px] h-[640px] rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, var(--orb-1) 0%, rgba(59, 130, 246, 0.05) 42%, transparent 70%)",
-        }}
-      />
-      <div
-        className="absolute top-6 -right-36 w-[600px] h-[600px] rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, var(--orb-2) 0%, rgba(34, 211, 238, 0.04) 44%, transparent 70%)",
-        }}
-      />
-      <div
-        className="absolute bottom-0 left-1/3 w-[680px] h-[520px] rounded-full"
-        style={{
-          background:
-            "radial-gradient(circle, var(--orb-3) 0%, var(--orb-3-secondary) 45%, transparent 72%)",
-        }}
-      />
-    </div>
+      className="fixed inset-0 -z-10 pointer-events-none select-none bg-[#F3F3F3]"
+    />
   );
 }
 
@@ -57,8 +30,8 @@ export function LiquidCard({
 }: LiquidCardProps) {
   return (
     <motion.div
-      whileHover={hoverLift ? { y: -2.5, scale: 1.004 } : undefined}
-      transition={JELLY_GENTLE}
+      whileHover={hoverLift ? { y: -2 } : undefined}
+      transition={{ duration: 0.16, ease: "easeOut" }}
       className={`liquid-glass ${className}`}
       {...rest}
     >
@@ -74,7 +47,7 @@ export function ObsidianGlassCard({
 }: HTMLMotionProps<"div"> & { children: React.ReactNode }) {
   return (
     <motion.div
-      transition={JELLY_GENTLE}
+      transition={{ duration: 0.16, ease: "easeOut" }}
       className={`obsidian-liquid-glass ${className}`}
       {...rest}
     >
@@ -97,11 +70,10 @@ export function LiquidOptionTile({
     <motion.button
       type="button"
       disabled={disabled}
-      whileHover={disabled ? undefined : jellyTileMotion.whileHover}
-      whileTap={disabled ? undefined : jellyTileMotion.whileTap}
-      transition={JELLY_SPRING}
-      className={`text-left rounded-[18px] px-3.5 py-3 min-h-[44px] cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-        active ? "liquid-subcard-active" : "liquid-subcard hover:border-[#bfdbfe]"
+      whileTap={disabled ? undefined : CRISP_TAP}
+      transition={CRISP_SPRING}
+      className={`text-left rounded-[10px] px-3.5 py-3 min-h-[44px] cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+        active ? "liquid-subcard-active" : "liquid-subcard hover:border-[#0B5290]/40"
       } ${className}`}
       {...rest}
     >
@@ -131,16 +103,15 @@ export function JellyButton({
         ? "jelly-btn-dark"
         : variant === "danger"
           ? "jelly-btn-danger"
-          : "jelly-btn-glass text-[#0F172A]";
+          : "jelly-btn-glass";
 
   return (
     <motion.button
       type="button"
       disabled={disabled}
-      whileHover={disabled ? undefined : jellyButtonMotion.whileHover}
-      whileTap={disabled ? undefined : jellyButtonMotion.whileTap}
-      transition={JELLY_SPRING}
-      className={`${variantCls} inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full text-[13.5px] font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
+      whileTap={disabled ? undefined : CRISP_TAP}
+      transition={CRISP_SPRING}
+      className={`${variantCls} inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-[10px] text-[13.5px] font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${className}`}
       {...rest}
     >
       <span className="relative z-10 inline-flex items-center justify-center gap-2">
@@ -168,7 +139,7 @@ export function LiquidTabBar<T extends string>({
   return (
     <div
       role="tablist"
-      className={`liquid-well ${fullWidth ? "grid" : "inline-flex"} items-center gap-1 p-1 rounded-full ${className}`}
+      className={`liquid-well ${fullWidth ? "grid" : "inline-flex"} items-center gap-0.5 p-1 rounded-[10px] ${className}`}
       style={
         fullWidth
           ? { gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }
@@ -178,27 +149,25 @@ export function LiquidTabBar<T extends string>({
       {tabs.map((tab) => {
         const active = tab.id === activeId;
         return (
-          <motion.button
+          <button
             key={tab.id}
             type="button"
             role="tab"
             aria-selected={active}
             onClick={() => onChange(tab.id)}
-            whileTap={{ scaleX: 1.05, scaleY: 0.92 }}
-            transition={JELLY_SPRING}
-            className={`relative min-h-[38px] px-3.5 sm:px-4 py-1.5 rounded-full text-[12.5px] sm:text-[13px] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
-              active ? "text-[#0F172A]" : "text-[#475569] hover:text-[#0F172A]"
+            className={`relative min-h-[36px] px-3.5 py-1.5 rounded-[7px] text-[12.5px] sm:text-[13px] font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+              active ? "text-[#0A0A0A]" : "text-[#525252] hover:text-[#0A0A0A]"
             }`}
           >
             {active ? (
               <motion.span
                 layoutId={layoutId}
-                transition={JELLY_TAB_SLIDE}
-                className="liquid-tab-bubble absolute inset-0 rounded-full"
+                transition={{ type: "spring", stiffness: 520, damping: 38 }}
+                className="liquid-tab-bubble absolute inset-0 rounded-[7px]"
               />
             ) : null}
             <span className="relative z-10">{tab.label}</span>
-          </motion.button>
+          </button>
         );
       })}
     </div>
