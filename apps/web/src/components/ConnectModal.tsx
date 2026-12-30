@@ -34,7 +34,7 @@ const OPTIONS: ReadonlyArray<{
   {
     id: "ed25519",
     title: "Instant demo account",
-    subtitle: "0.00 XLM smart account · drips 0.02 real Circle USDC",
+    subtitle: "0.00 XLM · 0.02 real Circle USDC",
     tag: "Fastest",
     href: "/app?signer=ed25519",
     icon: KeyRound,
@@ -43,7 +43,7 @@ const OPTIONS: ReadonlyArray<{
   {
     id: "passkey",
     title: "Continue with Passkey",
-    subtitle: "Face ID, Touch ID, or device enclave · secp256r1",
+    subtitle: "Face ID / Touch ID · secp256r1",
     href: "/app?signer=passkey",
     icon: Fingerprint,
     iconCls: "bg-[#EFF6FF] text-[#0B5290] border border-[#BFDBFE]",
@@ -51,7 +51,7 @@ const OPTIONS: ReadonlyArray<{
   {
     id: "mldsa65",
     title: "Post-quantum ML-DSA-65",
-    subtitle: "FIPS 204 CAP-87 keypair · 2-pass simulation",
+    subtitle: "FIPS 204 CAP-87 · 2-pass sim",
     href: "/app?signer=mldsa65",
     icon: ShieldCheck,
     iconCls: "bg-[#F5F5F7] text-[#0A0B0E] border border-[#E5E5E7]",
@@ -59,7 +59,7 @@ const OPTIONS: ReadonlyArray<{
   {
     id: "wallet",
     title: "Varial browser wallet",
-    subtitle: "Existing Stellar extension · classic G... (1.5 XLM)",
+    subtitle: "Extension · Classic G... (1.5 XLM)",
     href: "/app?mode=wallet",
     icon: Wallet,
     iconCls: "bg-[#F5F5F7] text-[#0A0B0E] border border-[#E5E5E7]",

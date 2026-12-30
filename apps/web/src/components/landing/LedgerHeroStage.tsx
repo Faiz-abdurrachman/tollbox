@@ -267,13 +267,16 @@ export function LedgerHeroStage({
         </header>
 
         <div className="hero-copy-drift will-change-transform max-w-[820px] mx-auto text-center pt-10 sm:pt-14">
-          <h1 className="ledger-hero-in display-hero text-[42px] sm:text-[64px] lg:text-[72px] font-extrabold leading-[1.02] text-[#0A0B0E]">
+          <h1 className="ledger-hero-in display-hero text-[40px] sm:text-[64px] lg:text-[72px] font-extrabold leading-[1.03] text-[#0A0B0E]">
             Pay Stellar fees
             <br />
             in Circle USDC.
           </h1>
-          <p className="ledger-hero-in text-[16px] sm:text-[18.5px] text-[#52525B] mt-4 max-w-[500px] mx-auto font-normal leading-[1.5]">
-            Zero XLM required. Live Reflector quotes. Cross-account replay blocked on-chain.
+          <p className="ledger-hero-in text-[15px] sm:text-[18.5px] text-[#52525B] mt-3.5 sm:mt-4 max-w-[500px] mx-auto font-normal leading-[1.5]">
+            <span className="sm:hidden">Zero XLM. Live quotes. Replay-proof.</span>
+            <span className="hidden sm:inline">
+              Zero XLM required. Live Reflector quotes. Cross-account replay blocked on-chain.
+            </span>
           </p>
 
           <div className="ledger-hero-in mt-7 flex flex-wrap items-center justify-center gap-3">

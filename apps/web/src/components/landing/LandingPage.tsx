@@ -70,13 +70,16 @@ export function LandingPage() {
 
         {/* Band 7: Asymmetric Editorial FAQ (Alabaster #F5F5F7) */}
         <section id="faq" className="w-full bg-[#F5F5F7] scroll-mt-14">
-          <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-24 sm:py-28 grid gap-10 lg:grid-cols-[0.78fr_1.22fr] items-start">
+          <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-16 sm:py-28 grid gap-8 sm:gap-10 lg:grid-cols-[0.78fr_1.22fr] items-start">
             <div className="lg:sticky lg:top-16">
-              <h2 className="display-tight text-[34px] sm:text-[44px] font-bold leading-[1.06] text-[#0A0B0E]">
+              <h2 className="display-tight text-[30px] sm:text-[44px] font-bold leading-[1.06] text-[#0A0B0E]">
                 Straight answers.
               </h2>
-              <p className="text-[15.5px] text-[#52525B] mt-3 leading-[1.6] max-w-[340px]">
-                Open-source MIT / Apache-2.0 Testnet prototype. Zero token, zero hidden custody.
+              <p className="text-[14.5px] sm:text-[15.5px] text-[#52525B] mt-2.5 sm:mt-3 leading-[1.55] max-w-[340px]">
+                <span className="sm:hidden">MIT / Apache-2.0 · Tokenless Testnet prototype.</span>
+                <span className="hidden sm:inline">
+                  Open-source MIT / Apache-2.0 Testnet prototype. Zero token, zero hidden custody.
+                </span>
               </p>
             </div>
 
@@ -89,7 +92,7 @@ export function LandingPage() {
                       type="button"
                       onClick={() => setOpenFaq(open ? null : idx)}
                       aria-expanded={open}
-                      className="w-full py-5 flex items-center justify-between gap-4 text-left text-[16px] font-semibold text-[#0A0B0E] cursor-pointer hover:text-[#0B5290] transition-colors"
+                      className="w-full py-4 sm:py-5 flex items-center justify-between gap-4 text-left text-[15px] sm:text-[16px] font-semibold text-[#0A0B0E] cursor-pointer hover:text-[#0B5290] transition-colors"
                     >
                       <span>{item.q}</span>
                       <ChevronDown
@@ -107,7 +110,7 @@ export function LandingPage() {
                           transition={{ duration: 0.2, ease: "easeOut" }}
                           className="overflow-hidden"
                         >
-                          <p className="pb-5 pr-8 text-[14.5px] text-[#52525B] leading-[1.65]">
+                          <p className="pb-4 sm:pb-5 pr-4 sm:pr-8 text-[14px] sm:text-[14.5px] text-[#52525B] leading-[1.6]">
                             {item.a}
                           </p>
                         </motion.div>
@@ -122,14 +125,17 @@ export function LandingPage() {
 
         {/* Band 8: Signature Cobalt Blueprint Closing Bookend */}
         <section className="blueprint-surface w-full text-white">
-          <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-20 sm:py-24 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-16 sm:py-24 flex flex-col lg:flex-row lg:items-center justify-between gap-7 sm:gap-8">
             <div className="max-w-[620px]">
-              <h2 className="display-tight text-[34px] sm:text-[46px] font-bold leading-[1.06] text-white">
+              <h2 className="display-tight text-[30px] sm:text-[46px] font-bold leading-[1.06] text-white">
                 Send your first{" "}
                 <span className="whitespace-nowrap">zero-XLM</span> transaction.
               </h2>
-              <p className="text-[16px] sm:text-[17px] text-white/85 mt-3 leading-[1.55]">
-                Demo mode creates a local key and drips 0.02 real Circle Testnet USDC in under ten seconds.
+              <p className="text-[14.5px] sm:text-[17px] text-white/85 mt-2.5 sm:mt-3 leading-[1.55]">
+                <span className="sm:hidden">Local key + 0.02 Circle Testnet USDC in seconds.</span>
+                <span className="hidden sm:inline">
+                  Demo mode creates a local key and drips 0.02 real Circle Testnet USDC in under ten seconds.
+                </span>
               </p>
             </div>
 

@@ -80,16 +80,19 @@ const FLOW_STEPS = [
   {
     icon: KeyRound,
     title: "Sign on your device",
+    short: "Ed25519, Passkey, or ML-DSA-65 signs locally.",
     body: "Ed25519, Passkey, or ML-DSA-65 authorizes one call locally. Private keys never leave your browser or enclave.",
   },
   {
     icon: Activity,
     title: "Quote Reflector live",
+    short: "On-chain SEP-40 rate, fails closed past 900s.",
     body: "Tollbox reads Reflector SEP-40 on-chain with a 200 bps FX buffer and fails closed past 900 seconds.",
   },
   {
     icon: TicketCheck,
     title: "Settle atomically",
+    short: "Direct USDC fee, nonce + 1, zero allowance.",
     body: "One direct Circle USDC transfer reimburses the relayer, increments your nonce, and leaves zero allowance.",
   },
 ] as const;
@@ -249,48 +252,55 @@ export function StoryActs() {
         id="why"
         className="w-full bg-white border-y border-[#E5E5E7] scroll-mt-14"
       >
-        <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
+        <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-16 sm:py-32">
           <div className="story-reveal max-w-[680px]">
-            <h2 className="display-tight text-[36px] sm:text-[52px] font-bold leading-[1.06] text-[#0A0B0E]">
+            <h2 className="display-tight text-[30px] sm:text-[52px] font-bold leading-[1.06] text-[#0A0B0E]">
               New users bring USDC.{" "}
               <span className="text-[#71717A]">Never ask them for XLM.</span>
             </h2>
-            <p className="text-[16.5px] sm:text-[18px] text-[#52525B] mt-4 leading-[1.6] max-w-[560px]">
-              Classic Stellar accounts freeze 1.5 XLM before the very first transfer can run. Tollbox smart accounts transact directly in Circle USDC at zero native balance.
+            <p className="text-[14.5px] sm:text-[18px] text-[#52525B] mt-3 sm:mt-4 leading-[1.55] max-w-[560px]">
+              <span className="sm:hidden">
+                Classic accounts freeze 1.5 XLM. Smart accounts transact at zero.
+              </span>
+              <span className="hidden sm:inline">
+                Classic Stellar accounts freeze 1.5 XLM before the very first transfer can run. Tollbox smart accounts transact directly in Circle USDC at zero native balance.
+              </span>
             </p>
           </div>
 
           {/* Sculptural Hardware Account Pass Comparison */}
-          <div className="passes-stage mt-14 grid gap-6 md:grid-cols-2 items-stretch">
+          <div className="passes-stage mt-9 sm:mt-14 grid gap-4 sm:gap-6 md:grid-cols-2 items-stretch">
             {/* Classic G... Locked Pass */}
-            <div className="pass-classic rounded-[22px] bg-[#F5F5F7] border border-[#E5E5E7] p-7 sm:p-9 flex flex-col justify-between">
-              <div className="flex items-start justify-between gap-4">
+            <div className="pass-classic rounded-[20px] sm:rounded-[22px] bg-[#F5F5F7] border border-[#E5E5E7] p-6 sm:p-9 flex flex-col justify-between">
+              <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className="w-10 h-10 rounded-[11px] bg-white border border-[#E2E2E6] text-[#71717A] inline-flex items-center justify-center">
+                  <span className="w-10 h-10 rounded-[11px] bg-white border border-[#E2E2E6] text-[#71717A] inline-flex items-center justify-center shrink-0">
                     <Lock className="w-[18px] h-[18px]" strokeWidth={2} />
                   </span>
                   <div>
-                    <p className="text-[15px] font-bold text-[#0A0B0E]">Classic G... Account</p>
-                    <p className="font-mono-code text-[11.5px] text-[#71717A] mt-0.5">
-                      Mandatory native reserve
+                    <p className="text-[14.5px] sm:text-[15px] font-bold text-[#0A0B0E]">
+                      Classic G... Account
+                    </p>
+                    <p className="font-mono-code text-[11px] sm:text-[11.5px] text-[#71717A] mt-0.5">
+                      Mandatory reserve
                     </p>
                   </div>
                 </div>
-                <span className="rounded-full bg-[#E8E8EC] px-2.5 py-1 text-[11px] font-semibold text-[#52525B]">
-                  Blocked at $0 XLM
+                <span className="rounded-full bg-[#E8E8EC] px-2.5 py-1 text-[10.5px] sm:text-[11px] font-semibold text-[#52525B] shrink-0">
+                  Blocked at $0
                 </span>
               </div>
 
-              <div className="my-9">
-                <p className="font-mono-num text-[50px] sm:text-[64px] font-bold tracking-[-0.035em] leading-none text-[#71717A]">
-                  1.5000 <span className="text-[22px] sm:text-[26px] font-semibold">XLM</span>
+              <div className="my-6 sm:my-9">
+                <p className="font-mono-num text-[44px] sm:text-[64px] font-bold tracking-[-0.035em] leading-none text-[#71717A]">
+                  1.5000 <span className="text-[20px] sm:text-[26px] font-semibold">XLM</span>
                 </p>
-                <p className="text-[13.5px] text-[#71717A] mt-2">
+                <p className="hidden sm:block text-[13.5px] text-[#71717A] mt-2">
                   Locked before your user can send a single cent.
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 pt-5 border-t border-[#E2E2E6] text-[13px]">
+              <div className="grid grid-cols-2 gap-4 pt-4 sm:pt-5 border-t border-[#E2E2E6] text-[12.5px] sm:text-[13px]">
                 <div>
                   <p className="text-[#71717A]">Base reserve</p>
                   <p className="font-mono-num font-semibold text-[#0A0B0E] mt-0.5">1.0 XLM</p>
@@ -303,33 +313,35 @@ export function StoryActs() {
             </div>
 
             {/* Tollbox C... Obsidian-Cobalt Smart Pass */}
-            <div className="pass-smart obsidian-liquid-glass rounded-[22px] p-7 sm:p-9 flex flex-col justify-between">
-              <div className="flex items-start justify-between gap-4">
+            <div className="pass-smart obsidian-liquid-glass rounded-[20px] sm:rounded-[22px] p-6 sm:p-9 flex flex-col justify-between">
+              <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <TollboxMark variant="cobalt" size={40} />
+                  <TollboxMark variant="cobalt" size={38} />
                   <div>
-                    <p className="text-[15px] font-bold text-white">Tollbox C... Smart Account</p>
-                    <p className="font-mono-code text-[11.5px] text-[#93C5FD] mt-0.5">
+                    <p className="text-[14.5px] sm:text-[15px] font-bold text-white">
+                      Tollbox C... Account
+                    </p>
+                    <p className="font-mono-code text-[11px] sm:text-[11.5px] text-[#93C5FD] mt-0.5">
                       CAP-71 · Protocol 30
                     </p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#15803D]/25 border border-[#4ADE80]/30 px-2.5 py-1 text-[11px] font-semibold text-[#4ADE80]">
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#15803D]/25 border border-[#4ADE80]/30 px-2.5 py-1 text-[10.5px] sm:text-[11px] font-semibold text-[#4ADE80] shrink-0">
                   <Unlock className="w-3 h-3" strokeWidth={2.2} />
                   Zero reserve
                 </span>
               </div>
 
-              <div className="my-9">
-                <p className="font-mono-num text-[50px] sm:text-[64px] font-bold tracking-[-0.035em] leading-none text-[#4ADE80]">
-                  0.0000 <span className="text-[22px] sm:text-[26px] font-semibold text-white">XLM</span>
+              <div className="my-6 sm:my-9">
+                <p className="font-mono-num text-[44px] sm:text-[64px] font-bold tracking-[-0.035em] leading-none text-[#4ADE80]">
+                  0.0000 <span className="text-[20px] sm:text-[26px] font-semibold text-white">XLM</span>
                 </p>
-                <p className="text-[13.5px] text-white/75 mt-2">
+                <p className="hidden sm:block text-[13.5px] text-white/75 mt-2">
                   Holds genuine Circle USDC directly and pays its own gas atomically.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-white/12 text-[13px]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 sm:pt-5 border-t border-white/12 text-[12.5px] sm:text-[13px]">
                 <div className="flex items-center gap-5">
                   <div>
                     <p className="text-white/55">Native XLM</p>
@@ -357,15 +369,20 @@ export function StoryActs() {
 
       {/* CHAPTER 2: REAL ECONOMICS & THREE SIGNERS (Alabaster #F5F5F7) */}
       <section id="economics" className="w-full bg-[#F5F5F7] scroll-mt-14">
-        <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
-          <div className="story-reveal flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-16 sm:py-32">
+          <div className="story-reveal flex flex-col lg:flex-row lg:items-end justify-between gap-5 sm:gap-6">
             <div className="max-w-[640px]">
-              <h2 className="display-tight text-[36px] sm:text-[50px] font-bold leading-[1.06] text-[#0A0B0E]">
+              <h2 className="display-tight text-[30px] sm:text-[50px] font-bold leading-[1.06] text-[#0A0B0E]">
                 Metered to the stroop.{" "}
                 <span className="text-[#71717A]">Signed on any key.</span>
               </h2>
-              <p className="text-[16.5px] sm:text-[17.5px] text-[#52525B] mt-4 leading-[1.6]">
-                A flat $0.0009 fee loses nearly 70% on first-tx Persistent rent. Tollbox quotes Reflector live and verifies three signature schemes in one 9.2 KB Wasm.
+              <p className="text-[14.5px] sm:text-[17.5px] text-[#52525B] mt-3 sm:mt-4 leading-[1.55]">
+                <span className="sm:hidden">
+                  Live Reflector quotes + 3 signers in one 9.2 KB Wasm.
+                </span>
+                <span className="hidden sm:inline">
+                  A flat $0.0009 fee loses nearly 70% on first-tx Persistent rent. Tollbox quotes Reflector live and verifies three signature schemes in one 9.2 KB Wasm.
+                </span>
               </p>
             </div>
 
@@ -588,39 +605,46 @@ export function StoryActs() {
 
       {/* CHAPTER 3: LIVE SECURITY & PROTOCOL 30 PROOF (Space Obsidian #0A0C10) */}
       <section id="security" className="dark-surface w-full bg-[#0A0C10] text-white scroll-mt-14">
-        <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
+        <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-16 sm:py-32">
           <div className="story-reveal max-w-[660px]">
-            <h2 className="display-tight text-[36px] sm:text-[52px] font-bold leading-[1.06] text-white">
+            <h2 className="display-tight text-[30px] sm:text-[52px] font-bold leading-[1.06] text-white">
               Built for the exploits{" "}
               <span className="text-[#9CA3AF]">still live today.</span>
             </h2>
-            <p className="text-[16.5px] sm:text-[18px] text-[#A1A1AA] mt-4 leading-[1.6]">
-              Cross-account fee replays, empty post-quantum contexts, and default 1 MiB Rust stacks remain active across Stellar right now.
+            <p className="text-[14.5px] sm:text-[18px] text-[#A1A1AA] mt-3 sm:mt-4 leading-[1.55]">
+              <span className="sm:hidden">
+                Replay bugs, empty PQ contexts, and 1 MiB stacks — closed on-chain.
+              </span>
+              <span className="hidden sm:inline">
+                Cross-account fee replays, empty post-quantum contexts, and default 1 MiB Rust stacks remain active across Stellar right now.
+              </span>
             </p>
           </div>
 
-          <div className="mt-14 grid gap-10 lg:grid-cols-[1.14fr_0.86fr] items-start">
+          <div className="mt-10 sm:mt-14 grid gap-8 sm:gap-10 lg:grid-cols-[1.14fr_0.86fr] items-start">
             {/* Left: Interactive OpenZeppelin #1080 Replay Trace Console */}
-            <div className="story-reveal rounded-[22px] bg-[#12151C] border border-white/10 p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="story-reveal rounded-[20px] sm:rounded-[22px] bg-[#12151C] border border-white/10 p-5 sm:p-8 flex flex-col justify-between gap-5 sm:gap-6">
               <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4 border-b border-white/10">
                 <div>
-                  <h3 className="display-tight text-[21px] font-bold text-white">
+                  <h3 className="display-tight text-[19px] sm:text-[21px] font-bold text-white">
                     OpenZeppelin #1080 Replay Diff
                   </h3>
-                  <p className="text-[13px] text-[#9CA3AF] mt-1">
+                  <p className="hidden sm:block text-[13px] text-[#9CA3AF] mt-1">
                     Swapped V1 preimage-9 payer on shared-signer classic accounts.
                   </p>
                 </div>
-                <span className="font-mono-code text-[11.5px] text-[#F87171]">
+                <span className="font-mono-code text-[11px] sm:text-[11.5px] text-[#F87171]">
                   OPEN Dec 28 · PR #1081 unmerged
                 </span>
               </div>
 
-              <div className="space-y-3.5 font-mono-code text-[12.5px] sm:text-[13px]">
+              <div className="space-y-3 font-mono-code text-[12px] sm:text-[13px]">
                 {/* Unpatched Baseline */}
-                <div className="rounded-[14px] bg-[#0A0C10] border border-[#EF4444]/30 p-4 flex items-start justify-between gap-4">
-                  <div className="space-y-1">
-                    <p className="text-[11.5px] text-[#9CA3AF]">oz1080-repro · unpatched Lazy</p>
+                <div className="rounded-[14px] bg-[#0A0C10] border border-[#EF4444]/30 p-3.5 sm:p-4 flex items-start justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
+                    <p className="text-[11px] sm:text-[11.5px] text-[#9CA3AF]">
+                      oz1080-repro · unpatched Lazy
+                    </p>
                     <p className="text-[#F87171] font-semibold">
                       EXPLOITED · victimB -0.005 USDC
                     </p>
@@ -637,10 +661,10 @@ export function StoryActs() {
                 </div>
 
                 {/* Patched Tollbox */}
-                <div className="rounded-[14px] bg-[#0A0C10] border border-[#22C55E]/35 p-4 flex items-start justify-between gap-4">
+                <div className="rounded-[14px] bg-[#0A0C10] border border-[#22C55E]/35 p-3.5 sm:p-4 flex items-start justify-between gap-3">
                   <div className="space-y-1 min-w-0">
-                    <p className="text-[11.5px] text-[#9CA3AF]">
-                      tollbox-paymaster · payer bound before invoke
+                    <p className="text-[11px] sm:text-[11.5px] text-[#9CA3AF]">
+                      tollbox-paymaster · payer bound
                     </p>
                     <p className="text-[#4ADE80] font-semibold break-words">
                       {liveCheck.errorLine
@@ -648,12 +672,38 @@ export function StoryActs() {
                         : "REVERTED · Error(Auth, InvalidAction)"}
                     </p>
                   </div>
-                  <span className="inline-flex items-center gap-1 text-[#4ADE80] text-[12px] font-semibold shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[#4ADE80] text-[11.5px] sm:text-[12px] font-semibold shrink-0">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     {liveCheck.ledger ? `#${liveCheck.ledger.toLocaleString("en-US")}` : "Blocked"}
                   </span>
                 </div>
               </div>
+
+              <AnimatePresence initial={false}>
+                {liveCheck.busy ? (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
+                    role="status"
+                    aria-live="polite"
+                    className="overflow-hidden"
+                  >
+                    <div className="rounded-[12px] bg-[#0A0C10] border border-[#F4CE49]/30 p-3.5 space-y-2">
+                      <div className="flex items-center justify-between gap-2 text-[12px]">
+                        <span className="text-white font-medium">
+                          Replaying V1 preimage-9 on live Testnet RPC...
+                        </span>
+                        <span className="font-mono-code text-[11px] text-[#F4CE49]">Live</span>
+                      </div>
+                      <div className="relative h-[3px] w-full rounded-full bg-white/10 overflow-hidden">
+                        <span className="progress-shimmer absolute inset-y-0 left-0 w-[42%] rounded-full bg-[#F4CE49]" />
+                      </div>
+                    </div>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
 
               {liveCheck.errMsg ? (
                 <p className="text-[12.5px] text-[#F87171]">{liveCheck.errMsg}</p>
@@ -697,20 +747,20 @@ export function StoryActs() {
             </div>
 
             {/* Right: #2091 Context Audit + 16 KiB Systems Headroom */}
-            <div className="story-reveal space-y-9 lg:pl-6 lg:border-l lg:border-white/10">
+            <div className="story-reveal space-y-8 sm:space-y-9 lg:pl-6 lg:border-l lg:border-white/10">
               {/* #2091 Empty FIPS 204 Context Audit */}
-              <div className="space-y-4">
+              <div className="space-y-3.5 sm:space-y-4">
                 <div className="flex items-baseline justify-between gap-3">
-                  <p className="font-mono-num text-[48px] sm:text-[54px] font-bold tracking-[-0.035em] leading-none text-white">
+                  <p className="font-mono-num text-[44px] sm:text-[54px] font-bold tracking-[-0.035em] leading-none text-white">
                     13<span className="text-[#52525B]">/20</span>
                   </p>
-                  <span className="font-mono-code text-[12.5px] font-semibold text-[#F87171]">
+                  <span className="font-mono-code text-[12px] sm:text-[12.5px] font-semibold text-[#F87171]">
                     65% empty context
                   </span>
                 </div>
 
                 <div
-                  className="ctx-grid grid grid-cols-10 gap-2 w-fit"
+                  className="ctx-grid grid grid-cols-10 gap-1.5 sm:gap-2 w-fit"
                   aria-label="13 of 20 Mainnet ML-DSA Wasms pass an empty FIPS 204 context"
                 >
                   {Array.from({ length: 20 }, (_, i) => (
@@ -723,9 +773,9 @@ export function StoryActs() {
                   ))}
                 </div>
 
-                <p className="text-[14px] text-[#A1A1AA] leading-[1.6]">
-                  13 of 20 Mainnet ML-DSA Wasms pass an empty FIPS 204 context. Tollbox enforces{" "}
-                  <span className="font-mono-code text-white text-[13px]">
+                <p className="text-[13.5px] sm:text-[14px] text-[#A1A1AA] leading-[1.55]">
+                  Mainnet ML-DSA Wasms with empty context. Tollbox enforces{" "}
+                  <span className="font-mono-code text-white text-[12.5px]">
                     stellar-soroban-auth/v1
                   </span>
                   .
@@ -743,24 +793,29 @@ export function StoryActs() {
               </div>
 
               {/* 16 KiB Stack Memory Headroom */}
-              <div className="pt-8 border-t border-white/10 space-y-4">
+              <div className="pt-7 sm:pt-8 border-t border-white/10 space-y-3.5 sm:space-y-4">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="display-tight text-[20px] font-bold text-white">
+                  <h3 className="display-tight text-[19px] sm:text-[20px] font-bold text-white">
                     16 KiB Wasm stack
                   </h3>
-                  <span className="font-mono-code text-[12.5px] font-semibold text-[#F4CE49]">
+                  <span className="font-mono-code text-[12px] sm:text-[12.5px] font-semibold text-[#F4CE49]">
                     -94.1% min RAM
                   </span>
                 </div>
 
-                <p className="text-[14px] text-[#A1A1AA] leading-[1.6]">
-                  74 of 75 active Mainnet contracts ship Rust&apos;s default 1 MiB stack. Tollbox compiles to 16 KiB — freeing 1.0 MiB of headroom for nested calls.
+                <p className="text-[13.5px] sm:text-[14px] text-[#A1A1AA] leading-[1.55]">
+                  <span className="sm:hidden">
+                    74/75 Mainnet contracts ship 1 MiB stack. Tollbox frees 1.0 MiB/call.
+                  </span>
+                  <span className="hidden sm:inline">
+                    74 of 75 active Mainnet contracts ship Rust&apos;s default 1 MiB stack. Tollbox compiles to 16 KiB — freeing 1.0 MiB of headroom for nested calls.
+                  </span>
                 </p>
 
-                <div className="space-y-2.5 pt-1 font-mono-code text-[11.5px]">
+                <div className="space-y-2.5 pt-1 font-mono-code text-[11px] sm:text-[11.5px]">
                   <div className="space-y-1">
                     <div className="flex justify-between text-[#9CA3AF]">
-                      <span>Default Rust stack (74/75 Mainnet)</span>
+                      <span>Default Rust stack (74/75)</span>
                       <span>1,114 KiB</span>
                     </div>
                     <div className="h-[8px] w-full rounded-full bg-white/10 overflow-hidden">
@@ -778,22 +833,22 @@ export function StoryActs() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-4 gap-3 pt-3 border-t border-white/10 text-[12px]">
+                <div className="grid grid-cols-4 gap-2 sm:gap-3 pt-3 border-t border-white/10 text-[11.5px] sm:text-[12px]">
                   <div>
-                    <p className="font-mono-num font-bold text-white text-[15px]">29.6 KB</p>
+                    <p className="font-mono-num font-bold text-white text-[14px] sm:text-[15px]">29.6 KB</p>
                     <p className="text-[#9CA3AF] mt-0.5">Wasm</p>
                   </div>
                   <div>
-                    <p className="font-mono-num font-bold text-white text-[15px]">28 / 28</p>
-                    <p className="text-[#9CA3AF] mt-0.5">Rust tests</p>
+                    <p className="font-mono-num font-bold text-white text-[14px] sm:text-[15px]">28 / 28</p>
+                    <p className="text-[#9CA3AF] mt-0.5">Tests</p>
                   </div>
                   <div>
-                    <p className="font-mono-num font-bold text-white text-[15px]">0</p>
+                    <p className="font-mono-num font-bold text-white text-[14px] sm:text-[15px]">0</p>
                     <p className="text-[#9CA3AF] mt-0.5">BN254</p>
                   </div>
                   <div>
-                    <p className="font-mono-num font-bold text-white text-[15px]">4</p>
-                    <p className="text-[#9CA3AF] mt-0.5">Contracts</p>
+                    <p className="font-mono-num font-bold text-white text-[14px] sm:text-[15px]">4</p>
+                    <p className="text-[#9CA3AF] mt-0.5">Live</p>
                   </div>
                 </div>
 
@@ -814,18 +869,21 @@ export function StoryActs() {
 
       {/* CHAPTER 4: ATOMIC SETTLEMENT RAIL (Pure Porcelain #FFFFFF) */}
       <section className="w-full bg-white border-b border-[#E5E5E7]">
-        <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-24 sm:py-32">
+        <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-16 sm:py-32">
           <div className="story-reveal max-w-[660px]">
-            <h2 className="display-tight text-[36px] sm:text-[50px] font-bold leading-[1.06] text-[#0A0B0E]">
+            <h2 className="display-tight text-[30px] sm:text-[50px] font-bold leading-[1.06] text-[#0A0B0E]">
               One signature.{" "}
               <span className="text-[#71717A]">Zero leftover allowance.</span>
             </h2>
-            <p className="text-[16.5px] sm:text-[18px] text-[#52525B] mt-4 leading-[1.6]">
-              No recurring approve() traps and no lingering allowances. Every fee settles inside a single Soroban invocation.
+            <p className="text-[14.5px] sm:text-[18px] text-[#52525B] mt-3 sm:mt-4 leading-[1.55]">
+              <span className="sm:hidden">Every fee settles inside one Soroban call.</span>
+              <span className="hidden sm:inline">
+                No recurring approve() traps and no lingering allowances. Every fee settles inside a single Soroban invocation.
+              </span>
             </p>
           </div>
 
-          <div className="settlement-rail mt-14 relative">
+          <div className="settlement-rail mt-10 sm:mt-14 relative">
             {/* Scroll-scrubbed hairline progress track */}
             <div
               aria-hidden="true"
@@ -834,23 +892,26 @@ export function StoryActs() {
               <div className="settlement-rail-fill absolute inset-0 bg-[#0B5290]" />
             </div>
 
-            <div className="grid gap-10 md:grid-cols-3">
+            <div className="grid gap-7 sm:gap-10 md:grid-cols-3">
               {FLOW_STEPS.map((step, idx) => {
                 const Icon = step.icon;
                 return (
-                  <div key={step.title} className="story-reveal space-y-3.5">
+                  <div key={step.title} className="story-reveal space-y-2.5 sm:space-y-3.5">
                     <div className="flex items-center gap-3">
-                      <span className="w-10 h-10 rounded-[11px] bg-[#0A0B0E] text-[#F4CE49] inline-flex items-center justify-center">
+                      <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-[11px] bg-[#0A0B0E] text-[#F4CE49] inline-flex items-center justify-center">
                         <Icon className="w-[18px] h-[18px]" strokeWidth={2} />
                       </span>
                       <span className="font-mono-code text-[12px] font-medium text-[#71717A]">
                         Step {idx + 1}
                       </span>
                     </div>
-                    <h3 className="display-tight text-[21px] font-bold text-[#0A0B0E]">
+                    <h3 className="display-tight text-[19px] sm:text-[21px] font-bold text-[#0A0B0E]">
                       {step.title}
                     </h3>
-                    <p className="text-[14.5px] text-[#52525B] leading-[1.65]">{step.body}</p>
+                    <p className="text-[14px] sm:text-[14.5px] text-[#52525B] leading-[1.6]">
+                      <span className="sm:hidden">{step.short}</span>
+                      <span className="hidden sm:inline">{step.body}</span>
+                    </p>
                   </div>
                 );
               })}
@@ -858,22 +919,28 @@ export function StoryActs() {
           </div>
 
           {/* Sleek Perforated Receipt Strip */}
-          <div className="story-reveal relative mt-14 rounded-[18px] bg-[#F5F5F7] border border-dashed border-[#D2D2D7] px-6 sm:px-9 py-6 grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="story-reveal relative mt-10 sm:mt-14 rounded-[18px] bg-[#F5F5F7] border border-dashed border-[#D2D2D7] px-5 sm:px-9 py-5 sm:py-6 grid grid-cols-2 md:grid-cols-4 gap-5 sm:gap-6">
             <div>
-              <p className="text-[12px] font-medium text-[#71717A]">User XLM balance</p>
-              <p className="font-mono-num text-[20px] font-bold text-[#15803D] mt-1">0.0000000</p>
+              <p className="text-[11.5px] sm:text-[12px] font-medium text-[#71717A]">User XLM</p>
+              <p className="font-mono-num text-[18px] sm:text-[20px] font-bold text-[#15803D] mt-1">
+                0.0000000
+              </p>
             </div>
             <div>
-              <p className="text-[12px] font-medium text-[#71717A]">Fee settled</p>
-              <p className="font-mono-num text-[20px] font-bold text-[#0A0B0E] mt-1">0.005 USDC</p>
+              <p className="text-[11.5px] sm:text-[12px] font-medium text-[#71717A]">Fee settled</p>
+              <p className="font-mono-num text-[18px] sm:text-[20px] font-bold text-[#0A0B0E] mt-1">
+                0.005 USDC
+              </p>
             </div>
             <div>
-              <p className="text-[12px] font-medium text-[#71717A]">Residual allowance</p>
-              <p className="font-mono-num text-[20px] font-bold text-[#0A0B0E] mt-1">0</p>
+              <p className="text-[11.5px] sm:text-[12px] font-medium text-[#71717A]">Allowance</p>
+              <p className="font-mono-num text-[18px] sm:text-[20px] font-bold text-[#0A0B0E] mt-1">
+                0
+              </p>
             </div>
             <div>
-              <p className="text-[12px] font-medium text-[#71717A]">Replay guard</p>
-              <p className="font-mono-code text-[19px] font-semibold text-[#0B5290] mt-1">
+              <p className="text-[11.5px] sm:text-[12px] font-medium text-[#71717A]">Replay guard</p>
+              <p className="font-mono-code text-[17px] sm:text-[19px] font-semibold text-[#0B5290] mt-1">
                 Nonce + 1
               </p>
             </div>
