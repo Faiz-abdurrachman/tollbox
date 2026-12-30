@@ -11,20 +11,20 @@ import { StoryActs } from "./StoryActs";
 
 const FAQ_ITEMS = [
   {
-    q: "Do I need XLM or a wallet extension to try this?",
-    a: "No. Demo mode generates a key in your browser or device and drips 0.02 real Circle Testnet USDC so you can run a live zero-XLM transaction immediately.",
+    q: "Need XLM or a wallet extension?",
+    a: "No. Demo mode creates a local key and drips 0.02 real Circle Testnet USDC.",
   },
   {
-    q: "What happens if the Reflector oracle goes stale?",
-    a: "Tollbox fails closed and rejects any relay when oracle timestamps exceed 900 seconds or a stricter caller-defined freshness limit.",
+    q: "What if Reflector goes stale?",
+    a: "Tollbox fails closed whenever prices exceed 900 seconds or your stricter bound.",
   },
   {
-    q: "Can classic G... Stellar accounts hold 0.00 XLM too?",
-    a: "No. Classic accounts carry Stellar's 1.5 XLM base and USDC trustline reserve. Only C... smart accounts run at true 0.0000000 XLM.",
+    q: "Are classic G... accounts zero-XLM?",
+    a: "No. Classic accounts lock 1.5 XLM reserve. Only C... smart accounts run at 0.00.",
   },
   {
-    q: "Is Tollbox audited or launching a token?",
-    a: "There is no token and no mainnet audit yet. Tollbox is an open-source MIT / Apache-2.0 prototype deployed on Stellar Testnet.",
+    q: "Audited or launching a token?",
+    a: "No token and no mainnet audit yet — open-source MIT Testnet prototype.",
   },
 ] as const;
 
