@@ -93,19 +93,33 @@ function derEcdsaToLowSRaw64(der: Uint8Array): Uint8Array {
   }
   let offset = 2;
   if (der[1] & 0x80) {
-    offset = 2 + (der[1] & 0x7f);
+    const lenBytes = der[1] & 0x7f;
+    offset = 2 + lenBytes;
   }
-  if (der[offset] !== 0x02) throw new Error("Invalid DER R integer tag.");
+  if (offset + 2 > der.length || der[offset] !== 0x02) {
+    throw new Error("Invalid DER R integer tag.");
+  }
   const rLen = der[offset + 1];
+  if (rLen === 0 || offset + 2 + rLen > der.length) {
+    throw new Error("Invalid DER R integer bounds.");
+  }
   const rRaw = der.subarray(offset + 2, offset + 2 + rLen);
   offset = offset + 2 + rLen;
 
-  if (der[offset] !== 0x02) throw new Error("Invalid DER S integer tag.");
+  if (offset + 2 > der.length || der[offset] !== 0x02) {
+    throw new Error("Invalid DER S integer tag.");
+  }
   const sLen = der[offset + 1];
+  if (sLen === 0 || offset + 2 + sLen > der.length) {
+    throw new Error("Invalid DER S integer bounds.");
+  }
   const sRaw = der.subarray(offset + 2, offset + 2 + sLen);
 
   const rBig = bytesToBigInt(rRaw);
   let sBig = bytesToBigInt(sRaw);
+  if (rBig <= 0n || rBig >= SECP256R1_ORDER || sBig <= 0n || sBig >= SECP256R1_ORDER) {
+    throw new Error("ECDSA signature scalar out of secp256r1 curve range.");
+  }
   if (sBig > SECP256R1_HALF_ORDER) {
     sBig = SECP256R1_ORDER - sBig;
   }

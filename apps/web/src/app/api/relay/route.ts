@@ -87,6 +87,9 @@ export async function POST(request: Request) {
     }
     const nonce = BigInt(rawNonce);
     const maxFeeUnits = BigInt(rawMaxFee);
+    if (maxFeeUnits <= 0n || maxFeeUnits > 1_000_000n) {
+      throw new BadRequestError("maxFeeUnits must be between 1 and 1,000,000 units (0.10 USDC).");
+    }
     const stampArgs = xdr.ScVal.scvVec([
       new Address(accountId).toScVal(),
       xdr.ScVal.scvSymbol(safeNote),

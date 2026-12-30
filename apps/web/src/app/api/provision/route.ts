@@ -20,6 +20,7 @@ import {
   BadRequestError,
   checkOrigin,
   checkRateLimit,
+  getContractWasmHash,
   getRelayerKeypair,
   getRpc,
   hexToBytes,
@@ -128,6 +129,17 @@ export async function POST(request: Request) {
     if (body.step === "drip") {
       if (!body.accountId || !isValidAddress(body.accountId, "C")) {
         return NextResponse.json({ error: "Valid C... smart account address required." }, { status: 400 });
+      }
+      // Verify the target is a genuine Tollbox smart account before dripping treasury USDC.
+      const deployedWasmHash = await getContractWasmHash(body.accountId);
+      if (
+        deployedWasmHash !== CONTRACTS.tollboxAccountWasmHash &&
+        deployedWasmHash !== CONTRACTS.tollboxAccountV1WasmHash
+      ) {
+        return NextResponse.json(
+          { error: "Demo USDC drip is restricted to deployed Tollbox smart accounts." },
+          { status: 403 },
+        );
       }
       // Verify the account hasn't already been dripped above 0.05 USDC (anti-drain).
       const currentBal = await simulateRead<bigint>(CONTRACTS.circleUsdcSac, "balance", [

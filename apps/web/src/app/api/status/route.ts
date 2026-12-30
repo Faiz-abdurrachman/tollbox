@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
-import { fetchLiveStatus } from "@/lib/stellar-server";
+import { checkRateLimit, fetchLiveStatus } from "@/lib/stellar-server";
 
 export const maxDuration = 60;
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
+  if (!checkRateLimit(request, 60)) {
+    return NextResponse.json({ error: "Rate limit reached." }, { status: 429 });
+  }
   try {
     const status = await fetchLiveStatus();
     return NextResponse.json(status, {

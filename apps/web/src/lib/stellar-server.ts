@@ -3,6 +3,7 @@ import {
   Contract,
   Keypair,
   TransactionBuilder,
+  hash as sdkHash,
   nativeToScVal,
   rpc,
   scValToNative,
@@ -12,6 +13,14 @@ import { CONTRACTS, NETWORK_PASSPHRASE, PROTOCOL_PARAMS, RPC_URL } from "./const
 
 let rpcServer: rpc.Server | null = null;
 const ipHits = new Map<string, { count: number; resetAt: number }>();
+const MAX_TRACKED_IPS = 500;
+const STATUS_CACHE_TTL_MS = 5_000;
+
+let statusCache: {
+  data: Awaited<ReturnType<typeof queryLiveStatus>>;
+  expiresAt: number;
+} | null = null;
+let statusInflight: Promise<Awaited<ReturnType<typeof queryLiveStatus>>> | null = null;
 
 export function getRpc(): rpc.Server {
   if (!rpcServer) {
@@ -34,12 +43,27 @@ export function getRelayerKeypair(): Keypair {
 
 /**
  * Best-effort sliding-window limiter for serverless instances.
- * Real economic abuse protection lives on-chain (cooldowns, daily cap, fee floor).
+ * Prefers Vercel-trusted IP headers and caps memory growth across rotating IPs.
  */
 export function checkRateLimit(request: Request, maxPerMinute = 15): boolean {
-  const fwd = request.headers.get("x-forwarded-for") || "local";
-  const ip = fwd.split(",")[0].trim() || "local";
+  const trustedIp =
+    request.headers.get("x-vercel-forwarded-for") ||
+    request.headers.get("x-real-ip") ||
+    request.headers.get("x-forwarded-for") ||
+    "local";
+  const ip = trustedIp.split(",")[0].trim() || "local";
   const now = Date.now();
+
+  if (ipHits.size >= MAX_TRACKED_IPS) {
+    for (const [key, val] of ipHits) {
+      if (now > val.resetAt) ipHits.delete(key);
+    }
+    if (ipHits.size >= MAX_TRACKED_IPS) {
+      const oldestKey = ipHits.keys().next().value;
+      if (oldestKey) ipHits.delete(oldestKey);
+    }
+  }
+
   const entry = ipHits.get(ip);
   if (!entry || now > entry.resetAt) {
     ipHits.set(ip, { count: 1, resetAt: now + 60_000 });
@@ -57,7 +81,14 @@ export function checkOrigin(request: Request): boolean {
   if (!host) return false;
   try {
     const parsed = new URL(origin);
-    if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") return true;
+    const isLocalHost =
+      host.startsWith("localhost:") ||
+      host === "localhost" ||
+      host.startsWith("127.0.0.1:") ||
+      host === "127.0.0.1";
+    if (isLocalHost && (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")) {
+      return true;
+    }
     return parsed.host === host;
   } catch {
     return false;
@@ -120,7 +151,7 @@ export async function fetchReflectorPrice(symbol: "XLM" | "USDC" | "EURC") {
   };
 }
 
-export async function fetchLiveStatus() {
+async function queryLiveStatus() {
   const server = getRpc();
   const [latest, xlm, usdc, eurc, usdcQuote, treasuryUsdc, tenantBal, tenantSpent] =
     await Promise.all([
@@ -198,6 +229,47 @@ export async function fetchLiveStatus() {
   };
 }
 
+export async function fetchLiveStatus() {
+  const now = Date.now();
+  if (statusCache && now < statusCache.expiresAt) {
+    return statusCache.data;
+  }
+  if (!statusInflight) {
+    statusInflight = queryLiveStatus()
+      .then((data) => {
+        statusCache = { data, expiresAt: Date.now() + STATUS_CACHE_TTL_MS };
+        return data;
+      })
+      .finally(() => {
+        statusInflight = null;
+      });
+  }
+  return statusInflight;
+}
+
+/**
+ * Reads a deployed contract instance's executable Wasm hash from Soroban RPC.
+ * Returns null if the address does not exist or is not a Wasm contract.
+ */
+export async function getContractWasmHash(contractId: string): Promise<string | null> {
+  const server = getRpc();
+  const key = xdr.LedgerKey.contractData(
+    new xdr.LedgerKeyContractData({
+      contract: new Address(contractId).toScAddress(),
+      key: xdr.ScVal.scvLedgerKeyContractInstance(),
+      durability: xdr.ContractDataDurability.persistent,
+    }),
+  );
+  const res = await server.getLedgerEntries(key);
+  const entry = res.entries[0];
+  if (!entry || entry.val.type !== "contractData") return null;
+  const cdVal = entry.val.contractData.val;
+  if (cdVal.type !== "scvContractInstance") return null;
+  const exec = cdVal.instance.executable;
+  if (exec.type !== "contractExecutableWasm") return null;
+  return Buffer.from(exec.wasmHash.toXDR()).toString("hex");
+}
+
 export function isValidAddress(str: string, prefix: "C" | "G"): boolean {
   return typeof str === "string" && str.startsWith(prefix) && str.length === 56 && /^[A-Z2-7]+$/.test(str);
 }
@@ -246,10 +318,7 @@ export function extractAuthSignaturePayload(
     credType === "sorobanCredentialsAddressV2"
       ? authEntry.credentials.addressV2
       : authEntry.credentials.address;
-  const networkId = new Uint8Array(
-    // Compute SHA-256 via stellar-sdk hash
-    xdrHash(networkPassphrase),
-  );
+  const networkId = new Uint8Array(sdkHash(Buffer.from(networkPassphrase)));
   const preimage =
     credType === "sorobanCredentialsAddressV2"
       ? xdr.HashIdPreimage.envelopeTypeSorobanAuthorizationWithAddress(
@@ -271,16 +340,8 @@ export function extractAuthSignaturePayload(
         );
   return {
     credType,
-    payloadHex: bytesToHex(new Uint8Array(xdrHashBytes(preimage.toXDR()))),
+    payloadHex: bytesToHex(new Uint8Array(sdkHash(Buffer.from(preimage.toXDR())))),
     address: Address.fromScAddress(addrCreds.address).toString(),
     nonce: addrCreds.nonce.toString(),
   };
-}
-
-import { hash as sdkHash } from "@stellar/stellar-sdk";
-function xdrHash(passphrase: string): Uint8Array {
-  return sdkHash(Buffer.from(passphrase));
-}
-function xdrHashBytes(bytes: Uint8Array): Uint8Array {
-  return sdkHash(Buffer.from(bytes));
 }
