@@ -10,7 +10,7 @@ export function LiquidBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 -z-10 pointer-events-none select-none bg-[#F3F3F3]"
+      className="fixed inset-0 -z-10 pointer-events-none select-none bg-[#F5F5F7]"
     />
   );
 }

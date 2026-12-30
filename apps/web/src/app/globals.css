@@ -2,19 +2,21 @@
 
 :root {
   --font-sans: var(--font-plus-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: var(--font-plus-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Unified Matte Architectural Ledger Palette (matches / landing 1:1) */
-  --bg-canvas: #f3f3f3;
+  /* Disciplined 3-Surface Architectural Palette: Porcelain · Blueprint Cobalt · Space Obsidian */
+  --bg-canvas: #f5f5f7;
   --surface: #ffffff;
-  --surface-muted: #f7f7f7;
-  --border-hairline: #e5e5e5;
-  --border-strong: #d4d4d4;
+  --surface-muted: #f5f5f7;
+  --border-hairline: #e5e5e7;
+  --border-strong: #d2d2d7;
 
-  --ink-primary: #0a0a0a;
-  --ink-secondary: #525252;
-  --ink-tertiary: #737373;
+  --ink-primary: #0a0b0e;
+  --ink-secondary: #52525b;
+  --ink-tertiary: #71717a;
 
+  --obsidian: #0a0c10;
+  --obsidian-elevated: #12151c;
   --accent: #0b5290;
   --accent-deep: #083d6e;
   --gold: #f4ce49;
@@ -40,9 +42,10 @@
     -moz-osx-font-smoothing: grayscale;
     font-size: 14px;
     line-height: 1.5;
+    text-rendering: optimizeLegibility;
   }
 
-  /* Keep html/body free of overflow-x: hidden so fixed/sticky bars behave cleanly. */
+  /* Keep html/body free of overflow-x: hidden so fixed/sticky bars and GSAP pins behave cleanly. */
   body {
     margin: 0;
     padding: 0;
@@ -54,24 +57,53 @@
   code,
   pre,
   kbd {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 }
 
+/* Crisp Apple/Editorial display utility: tight letter rhythm without ever collapsing word spaces */
+.display-tight {
+  letter-spacing: -0.028em;
+  word-spacing: 0.03em;
+  text-wrap: balance;
+}
+
+.display-hero {
+  letter-spacing: -0.032em;
+  word-spacing: 0.035em;
+  text-wrap: balance;
+}
+
+/* Tabular UI numerals in crisp sans-serif */
 .font-mono-num {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1, "cv02" 1;
 }
 
-/* Tier 1: Crisp Architectural Paper Surfaces (0% GPU blur tax) */
+/* Authentic monospace strictly for hashes, addresses, payloads, and protocol specs */
+.font-mono-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Signature Blueprint Grid Surface (Cobalt) */
+.blueprint-surface {
+  background-color: var(--accent);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    radial-gradient(820px 520px at 50% 44%, rgba(56, 189, 248, 0.16), transparent 72%);
+  background-size: 54px 54px, 54px 54px, 100% 100%;
+}
+
+/* Single-declaration crisp architectural paper surface (border OR soft elevation, never muddy double stacks) */
 .liquid-glass {
   position: relative;
   border-radius: 18px;
   background-color: var(--surface);
   border: 1px solid var(--border-hairline);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -18px rgba(0, 0, 0, 0.12);
 }
 
 /* Sculptural Dark Obsidian Focal Plate */
@@ -79,13 +111,13 @@
   position: relative;
   border-radius: 18px;
   background: radial-gradient(
-      120% 90% at 86% 6%,
-      rgba(59, 130, 246, 0.18),
-      transparent 54%
+      115% 85% at 86% 6%,
+      rgba(11, 82, 144, 0.34),
+      transparent 56%
     ),
-    linear-gradient(160deg, #1b1f2b 0%, #0e1015 62%, #0a0c10 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 20px 40px -22px rgba(0, 0, 0, 0.55);
+    linear-gradient(165deg, #161922 0%, #0d0f15 62%, #0a0c10 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.56);
   color: #f8fafc;
 }
 
@@ -94,7 +126,7 @@
   border-radius: 12px;
   background-color: var(--surface-muted);
   border: 1px solid var(--border-hairline);
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
 }
 
 .liquid-subcard:focus-within {
@@ -109,50 +141,59 @@
 }
 
 .liquid-well {
-  background-color: #ededed;
-  border: 1px solid #e2e2e2;
+  background-color: #ececef;
+  border: 1px solid #e2e2e6;
 }
 
 .liquid-tab-bubble {
   background-color: #ffffff;
-  border: 1px solid #e2e2e2;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
 }
 
-/* Flat Architectural Top & Mobile Bars (0 blur overhead) */
+/* Crisp Apple-style Floating Navigation Bar (subtle frosted surface, single blur zone) */
 .floating-dock,
 .floating-dock-scrolled {
-  background-color: #ffffff;
-  border: 1px solid var(--border-hairline);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px -16px rgba(0, 0, 0, 0.14);
+  background-color: rgba(255, 255, 255, 0.88);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border: 1px solid rgba(10, 11, 14, 0.08);
+  box-shadow: 0 8px 28px -18px rgba(10, 11, 14, 0.18);
 }
 
 .floating-thumb-dock {
-  background-color: #ffffff;
-  border: 1px solid #d4d4d4;
-  box-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.08);
+  background-color: rgba(255, 255, 255, 0.94);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+  border: 1px solid rgba(10, 11, 14, 0.12);
+  box-shadow: 0 14px 34px -12px rgba(10, 11, 14, 0.28);
 }
 
-/* Signature Ledger Buttons (zero glossy AI gradients) */
+/* Centered Modal Sheet Overlay */
+.modal-backdrop {
+  background-color: rgba(10, 12, 16, 0.44);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* Signature Tollbox Buttons */
 .jelly-btn-primary {
   position: relative;
-  background-color: #0a0a0a;
-  border: 1px solid #0a0a0a;
+  background-color: #0a0b0e;
+  border: 1px solid #0a0b0e;
   color: #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, transform 150ms ease;
 }
 
 .jelly-btn-primary:hover:not(:disabled) {
-  background-color: #1f1f1f;
+  background-color: #1f2229;
 }
 
 .jelly-btn-dark {
   position: relative;
   background-color: var(--gold);
-  border: 1.5px solid #0a0a0a;
-  color: #0a0a0a;
-  transition: background-color 150ms ease;
+  border: 1px solid #d4ae2e;
+  color: #0a0b0e;
+  transition: background-color 150ms ease, transform 150ms ease;
 }
 
 .jelly-btn-dark:hover:not(:disabled) {
@@ -164,7 +205,7 @@
   background-color: var(--danger);
   border: 1px solid var(--danger-deep);
   color: #ffffff;
-  transition: background-color 150ms ease;
+  transition: background-color 150ms ease, transform 150ms ease;
 }
 
 .jelly-btn-danger:hover:not(:disabled) {
@@ -173,17 +214,17 @@
 
 .jelly-btn-glass {
   position: relative;
-  background-color: #e8e8e8;
-  border: 1px solid #dcdcdc;
+  background-color: #ebebf0;
+  border: 1px solid #dcdce2;
   color: var(--ink-primary);
   transition: background-color 150ms ease;
 }
 
 .jelly-btn-glass:hover:not(:disabled) {
-  background-color: #dadada;
+  background-color: #e0e0e7;
 }
 
-/* Crisp Architectural Badges */
+/* Crisp Semantic Status Pills */
 .jelly-badge-accent {
   background-color: #eff6ff;
   border: 1px solid #bfdbfe;
@@ -197,14 +238,14 @@
 }
 
 .jelly-badge-mint-dark {
-  background-color: rgba(34, 197, 94, 0.18);
-  border: 1px solid rgba(74, 222, 128, 0.35);
+  background-color: rgba(34, 197, 94, 0.16);
+  border: 1px solid rgba(74, 222, 128, 0.32);
   color: #4ade80;
 }
 
 .jelly-badge-sky-dark {
-  background-color: rgba(244, 206, 73, 0.16);
-  border: 1px solid rgba(244, 206, 73, 0.38);
+  background-color: rgba(244, 206, 73, 0.15);
+  border: 1px solid rgba(244, 206, 73, 0.36);
   color: #f4ce49;
 }
 
@@ -230,9 +271,10 @@
   color: var(--ink-primary);
 }
 
-.obsidian-liquid-glass ::selection {
+.obsidian-liquid-glass ::selection,
+.dark-surface ::selection {
   background-color: rgba(244, 206, 73, 0.34);
-  color: #0a0a0a;
+  color: #0a0b0e;
 }
 
 :focus-visible {
@@ -240,7 +282,8 @@
   outline-offset: 2px;
 }
 
-.obsidian-liquid-glass :focus-visible {
+.obsidian-liquid-glass :focus-visible,
+.dark-surface :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
@@ -255,11 +298,11 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(10, 10, 10, 0.22);
+  background: rgba(10, 11, 14, 0.22);
   border-radius: 999px;
   border: 2px solid var(--bg-canvas);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(10, 10, 10, 0.38);
+  background: rgba(10, 11, 14, 0.38);
 }

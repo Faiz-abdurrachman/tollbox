@@ -5,10 +5,10 @@ import { TollboxMark } from "./TollboxMark";
 
 export function SiteFooter({ compact = false }: { compact?: boolean }) {
   return (
-    <footer className="w-full bg-[#0A0A0A] text-white border-t border-white/10">
+    <footer className="dark-surface w-full bg-[#0A0C10] text-white border-t border-white/10">
       <div
-        className={`mx-auto w-full px-5 sm:px-6 ${
-          compact ? "max-w-[1080px] py-10" : "max-w-[1120px] pt-16 pb-10"
+        className={`mx-auto w-full px-5 sm:px-8 ${
+          compact ? "max-w-[1080px] py-10" : "max-w-[1140px] pt-16 pb-10"
         }`}
       >
         <div
@@ -22,14 +22,14 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
           <div className="col-span-2 lg:col-span-1 space-y-4">
             <Link href="/" className="inline-flex items-center gap-2.5">
               <TollboxMark variant="paper" size={32} />
-              <span className="text-[18px] font-bold tracking-[-0.03em] text-white">
+              <span className="display-tight text-[18px] font-bold text-white">
                 Tollbox
               </span>
             </Link>
-            <p className="text-[13.5px] leading-[1.6] text-[#A3A3A3] max-w-[260px]">
+            <p className="text-[13.5px] leading-[1.6] text-[#A1A1AA] max-w-[270px]">
               Neutral USDC fee paymaster for Stellar Protocol 30. Built for zero-XLM smart accounts and replay-safe relayers.
             </p>
-            <p className="font-mono-num text-[11.5px] text-[#737373]">
+            <p className="font-mono-code text-[11.5px] text-[#71717A]">
               {CONTRACTS.tollboxPaymaster.slice(0, 10)}...
               {CONTRACTS.tollboxPaymaster.slice(-8)}
             </p>
