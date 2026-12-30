@@ -6,7 +6,8 @@ export const MLDSA_CONTEXT = "stellar-soroban-auth/v1";
 
 export const CONTRACTS = {
   tollboxPaymaster: "CBKC45NYHNWHNYVETKTNPC65S52UTOGCRIW6R2MDNZSG56GWIV3UQJ7A",
-  tollboxAccountWasmHash: "bc5e3ba833613c82043eab57492833c59f1841599ca57d53749a21053286ef07",
+  tollboxAccountWasmHash: "85db146d097b18028dbf37b48947abc1564b14dbf0a73239fc58b534ef1c93d2",
+  tollboxAccountV1WasmHash: "bc5e3ba833613c82043eab57492833c59f1841599ca57d53749a21053286ef07",
   oz1080Repro: "CBXR3V2IAXYIRG322IU3KB46P6IPSG7UR6ABAFHZ7X564HGTMMH7GCZU",
   demoTarget: "CD4U3KGU4DC6RWGJIUL4OXU6A3Q6AAGSEC4S5ZJRDK3NH5V7UEHLJIPD",
   demoTargetWasmHash: "15d43a6d7be582c4e4932ab8eea1db55946965b2b3e15f4f3aa0627b9beb6b14",
@@ -33,7 +34,7 @@ export const PROTOCOL_PARAMS = {
 export interface CanonicalReceipt {
   id: string;
   label: string;
-  scheme: "Ed25519" | "ML-DSA-65" | "CAP-84 W..." | "OZ#1080";
+  scheme: "Ed25519" | "Passkey" | "ML-DSA-65" | "CAP-84 W..." | "OZ#1080";
   hash: string;
   account: string;
   ledger: number;
@@ -58,6 +59,19 @@ export const CANONICAL_RECEIPTS: CanonicalReceipt[] = [
     txBytes: 2_588,
     detail: "Paid 0.005 Circle Testnet USDC, residual allowance 0 (OZ#875-free).",
     explorerUrl: `${EXPLORER_BASE}/tx/80378fdd93b9c337f184d09dfea6944fd17e8db8a90b33c207e25f45a6ff3b93`,
+    status: "CLEARED",
+  },
+  {
+    id: "passkey",
+    label: "0.00 XLM WebAuthn Passkey (P-256)",
+    scheme: "Passkey",
+    hash: "b1e63215d4dc88515fba77531add8daadf835a2ebc5f90e9a8c59c9c1a155f76",
+    account: "CD7ZIJUWCUGSVAJBUDCIM6FSCJGXZTWE4IRZ3XNTGGL2DS56CQLYJ2IE",
+    ledger: 6520940,
+    feeChargedXlm: "0.0274285",
+    txBytes: 2_852,
+    detail: "Low-S secp256r1 WebAuthn assertion (UP flag + exact base64url challenge). High-S & wrong-challenge rejected.",
+    explorerUrl: `${EXPLORER_BASE}/tx/b1e63215d4dc88515fba77531add8daadf835a2ebc5f90e9a8c59c9c1a155f76`,
     status: "CLEARED",
   },
   {

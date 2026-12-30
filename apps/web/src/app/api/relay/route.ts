@@ -33,8 +33,10 @@ export const dynamic = "force-dynamic";
 interface SignedEntryInput {
   entryBase64: string;
   expirationLedger: number;
-  scheme: "ed25519" | "mldsa65" | "wallet";
+  scheme: "ed25519" | "mldsa65" | "passkey" | "wallet";
   signatureHex?: string;
+  authenticatorDataHex?: string;
+  clientDataJsonHex?: string;
   signedAuthEntryBase64?: string;
 }
 
@@ -160,17 +162,51 @@ export async function POST(request: Request) {
       }
 
       const sigBytes = hexToBytes(item.signatureHex);
-      if (item.scheme === "mldsa65" && sigBytes.length !== 3309) {
-        return NextResponse.json({ error: "Invalid ML-DSA-65 signature length." }, { status: 400 });
+      let sigScVal: xdr.ScVal;
+      if (item.scheme === "passkey") {
+        if (sigBytes.length !== 64) {
+          return NextResponse.json({ error: "Invalid Passkey signature length." }, { status: 400 });
+        }
+        if (!item.authenticatorDataHex || !item.clientDataJsonHex) {
+          return NextResponse.json(
+            { error: "Missing authenticatorDataHex or clientDataJsonHex." },
+            { status: 400 },
+          );
+        }
+        const authDataBytes = hexToBytes(item.authenticatorDataHex);
+        const clientDataBytes = hexToBytes(item.clientDataJsonHex);
+        if (authDataBytes.length < 37 || clientDataBytes.length > 1024) {
+          return NextResponse.json({ error: "Invalid WebAuthn assertion payload bounds." }, { status: 400 });
+        }
+        sigScVal = xdr.ScVal.scvVec([
+          xdr.ScVal.scvSymbol("Passkey"),
+          xdr.ScVal.scvMap([
+            new xdr.ScMapEntry({
+              key: xdr.ScVal.scvSymbol("authenticator_data"),
+              val: xdr.ScVal.scvBytes(authDataBytes),
+            }),
+            new xdr.ScMapEntry({
+              key: xdr.ScVal.scvSymbol("client_data_json"),
+              val: xdr.ScVal.scvBytes(clientDataBytes),
+            }),
+            new xdr.ScMapEntry({
+              key: xdr.ScVal.scvSymbol("signature"),
+              val: xdr.ScVal.scvBytes(sigBytes),
+            }),
+          ]),
+        ]);
+      } else {
+        if (item.scheme === "mldsa65" && sigBytes.length !== 3309) {
+          return NextResponse.json({ error: "Invalid ML-DSA-65 signature length." }, { status: 400 });
+        }
+        if (item.scheme === "ed25519" && sigBytes.length !== 64) {
+          return NextResponse.json({ error: "Invalid Ed25519 signature length." }, { status: 400 });
+        }
+        sigScVal = xdr.ScVal.scvVec([
+          xdr.ScVal.scvSymbol(item.scheme === "mldsa65" ? "MlDsa65" : "Ed25519"),
+          xdr.ScVal.scvBytes(sigBytes),
+        ]);
       }
-      if (item.scheme === "ed25519" && sigBytes.length !== 64) {
-        return NextResponse.json({ error: "Invalid Ed25519 signature length." }, { status: 400 });
-      }
-
-      const sigScVal = xdr.ScVal.scvVec([
-        xdr.ScVal.scvSymbol(item.scheme === "mldsa65" ? "MlDsa65" : "Ed25519"),
-        xdr.ScVal.scvBytes(sigBytes),
-      ]);
       const updatedCreds =
         credType === "sorobanCredentialsAddressV2"
           ? xdr.SorobanCredentials.sorobanCredentialsAddressV2(

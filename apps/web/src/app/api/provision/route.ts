@@ -51,21 +51,34 @@ export async function POST(request: Request) {
     const relayerKp = getRelayerKeypair();
 
     if (body.step === "deploy") {
-      const scheme = body.scheme === "mldsa65" ? "mldsa65" : "ed25519";
+      const scheme =
+        body.scheme === "mldsa65"
+          ? "mldsa65"
+          : body.scheme === "passkey"
+            ? "passkey"
+            : "ed25519";
       if (!body.publicKeyHex || typeof body.publicKeyHex !== "string") {
         return NextResponse.json({ error: "publicKeyHex is required." }, { status: 400 });
       }
       const pkBytes = hexToBytes(body.publicKeyHex);
-      const expectedLen = scheme === "mldsa65" ? 1952 : 32;
+      const expectedLen = scheme === "mldsa65" ? 1952 : scheme === "passkey" ? 65 : 32;
       if (pkBytes.length !== expectedLen) {
         return NextResponse.json(
           { error: `Invalid ${scheme} public key length (got ${pkBytes.length}, expected ${expectedLen}).` },
           { status: 400 },
         );
       }
+      if (scheme === "passkey" && pkBytes[0] !== 0x04) {
+        return NextResponse.json(
+          { error: "Passkey public key must be SEC1 uncompressed (0x04 prefix)." },
+          { status: 400 },
+        );
+      }
 
+      const variantName =
+        scheme === "mldsa65" ? "MlDsa65" : scheme === "passkey" ? "Passkey" : "Ed25519";
       const signerVal = xdr.ScVal.scvVec([
-        xdr.ScVal.scvSymbol(scheme === "mldsa65" ? "MlDsa65" : "Ed25519"),
+        xdr.ScVal.scvSymbol(variantName),
         xdr.ScVal.scvBytes(pkBytes),
       ]);
       const op = Operation.createCustomContract({
