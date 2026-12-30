@@ -1,6 +1,6 @@
 # Tollbox — Metered USDC Fee Paymaster for Stellar
 
-A neutral, MIT/Apache-2.0 paymaster for **Stellar Protocol 30 ("Bell")** that lets zero-XLM `C...` smart accounts (**Ed25519** and **FIPS 204 ML-DSA-65**) pay transaction fees in **Circle Testnet USDC** quoted live from **Reflector SEP-40**, while enforcing per-user cooldowns, **`CAP-84 W...` multi-tenant daily budgets**, and **`OpenZeppelin/stellar-contracts#1080` cross-account replay blocking**.
+A neutral, MIT/Apache-2.0 paymaster for **Stellar Protocol 30 ("Bell")** that lets zero-XLM `C...` smart accounts (**Ed25519**, **WebAuthn Passkey `secp256r1`**, and **FIPS 204 ML-DSA-65**) pay transaction fees in **Circle Testnet USDC** quoted live from **Reflector SEP-40**, while enforcing per-user cooldowns, **`CAP-84 W...` multi-tenant daily budgets**, and **`OpenZeppelin/stellar-contracts#1080` cross-account replay blocking**.
 
 **Live Demo (Testnet):** https://tollbox.faizzz.web.id *(Vercel alias: `tollbox-two.vercel.app`)*
 **Network:** Stellar Testnet · Protocol `30` (`soroban-sdk 30.1.0`, `stellar-cli 30.1.0`, `@stellar/stellar-sdk 17.5.0`)
@@ -10,7 +10,7 @@ A neutral, MIT/Apache-2.0 paymaster for **Stellar Protocol 30 ("Bell")** that le
 
 ## For Judges (60 Seconds)
 
-1. **Zero-Wallet Live Test:** Open https://tollbox.faizzz.web.id (`/` editorial overview with GSAP `ScrollTrigger` blueprint stage) → click **`Try live demo`** (`/app`) → click **`Create 0.00 XLM Account`** (browser generates an ephemeral Ed25519 or **ML-DSA-65** key locally; server deploys a `C...` contract account and drips `0.02` real Circle Testnet USDC) → click **`Pay Fee in USDC (0 XLM)`** → inspect the thermal receipt & Explorer link showing **`0.0000000 XLM` user balance**, exact USDC fee paid, and **`0` residual allowance (`OZ#875`-free)**.
+1. **Zero-Wallet Live Test:** Open https://tollbox.faizzz.web.id (`/` editorial overview with GSAP `ScrollTrigger` blueprint stage) → click **`Try live demo`** (`/app`) → pick **Ed25519**, **ML-DSA-65**, or **Passkey** → click **`Create free demo account`** (browser generates an ephemeral key or device Passkey locally; server deploys a `C...` contract account and drips `0.02` real Circle Testnet USDC) → click **`Pay 0.005 USDC`** → inspect the perforated toll-ticket receipt & Explorer link showing **`0.0000000 XLM` user balance**, exact USDC fee paid, and **`0` residual allowance (`OZ#875`-free)**.
 2. **Try to Break Tollbox (Proof Lab):**
    - **Attack 01 (`OZ#1080` V1 Replay):** Fires a legacy `preimage 9` swapped-address ticket (`victimA` → `victimB`) against both the unpatched Testnet baseline (`oz1080-repro`: **ACCEPTED**, drained `victimB` `0.050 → 0.045` Circle USDC) and `tollbox-paymaster` (**REJECTED**: `HostError: Error(Auth, InvalidAction)`).
    - **Attack 02 (Spent Nonce):** Re-submits `nonce = 0` against an account whose monotonic `Persistent NextNonce` has advanced → **REJECTED** (`Error(Contract, #10)`).
@@ -24,7 +24,7 @@ A neutral, MIT/Apache-2.0 paymaster for **Stellar Protocol 30 ("Bell")** that le
 | Contract | Role | ID / Wasm Hash | Size (`16 KiB` stack) | Explorer |
 |---|---|---|---:|---|
 | **`tollbox-paymaster`** | Core paymaster, Reflector CEX pricing, `CAP-84 W...` tenant policies | `CBKC45NYHNWHNYVETKTNPC65S52UTOGCRIW6R2MDNZSG56GWIV3UQJ7A` | `29,593 B` | [View](https://stellar.expert/explorer/testnet/contract/CBKC45NYHNWHNYVETKTNPC65S52UTOGCRIW6R2MDNZSG56GWIV3UQJ7A) |
-| **`tollbox-account`** | Shared smart-account Wasm (Ed25519 + `ML-DSA-65`, context `stellar-soroban-auth/v1`) | Wasm `bc5e3ba833613c82043eab57492833c59f1841599ca57d53749a21053286ef07` | `5,730 B` | Shared Wasm |
+| **`tollbox-account` v2** | Shared smart-account Wasm (Ed25519 + **Passkey `secp256r1`** + `ML-DSA-65`, ctx `stellar-soroban-auth/v1`) | Wasm `85db146d097b18028dbf37b48947abc1564b14dbf0a73239fc58b534ef1c93d2` *(v1: `bc5e3ba8...`)* | `9,251 B` | [Upload tx](https://stellar.expert/explorer/testnet/tx/f07713c101a4cc4bc7013be05d0705157ffe8cb576949768c81c93965855fde8) |
 | **`oz1080-repro`** | **TESTNET ONLY** — unpatched `Lazy` baseline omitting `user` | `CBXR3V2IAXYIRG322IU3KB46P6IPSG7UR6ABAFHZ7X564HGTMMH7GCZU` | `2,747 B` | [View](https://stellar.expert/explorer/testnet/contract/CBXR3V2IAXYIRG322IU3KB46P6IPSG7UR6ABAFHZ7X564HGTMMH7GCZU) |
 | **`demo-target`** | `ping` (no auth) & `stamp` (user auth) demo target | `CD4U3KGU4DC6RWGJIUL4OXU6A3Q6AAGSEC4S5ZJRDK3NH5V7UEHLJIPD` | `2,639 B` | [View](https://stellar.expert/explorer/testnet/contract/CD4U3KGU4DC6RWGJIUL4OXU6A3Q6AAGSEC4S5ZJRDK3NH5V7UEHLJIPD) |
 
@@ -40,6 +40,7 @@ External Testnet dependencies (verified live):
 | Proof | Status | Ledger | Network Fee | Explorer |
 |---|---|---:|---:|---|
 | True `0.00 XLM` **Ed25519 `C...`** paying `0.005` Circle USDC (`allowance = 0`) | `CLEARED` | `6511796` | `0.0269707 XLM` | [`80378fdd93...`](https://stellar.expert/explorer/testnet/tx/80378fdd93b9c337f184d09dfea6944fd17e8db8a90b33c207e25f45a6ff3b93) |
+| True `0.00 XLM` **WebAuthn Passkey `secp256r1 C...`** (low-S, `UP=0x01`, exact b64url challenge; high-S & wrong-challenge rejected) | `CLEARED` | `6520940` | `0.0274285 XLM` | [`b1e63215d4...`](https://stellar.expert/explorer/testnet/tx/b1e63215d4dc88515fba77531add8daadf835a2ebc5f90e9a8c59c9c1a155f76) |
 | True `0.00 XLM` **`ML-DSA-65 C...`** (`CAP-87`, `stellar-soroban-auth/v1`, 2-pass sim) | `CLEARED` | `6511800` | `0.0277399 XLM` | [`f2ff8b7aec...`](https://stellar.expert/explorer/testnet/tx/f2ff8b7aecc2ad2e6c651253770eeee8b1fcc56d5fa89106e8c8ccb20bd3460c) |
 | **`CAP-84 W...`** muxed deposit (`mux_id = 202601`) + Tenant `#1` sponsored call | `CLEARED` | `6511803` | `0.0293209 XLM` | [`e5e122e086...`](https://stellar.expert/explorer/testnet/tx/e5e122e08669d08b97306a7b301119c0eb1ba6ad41b418c965a79879036c7e96) |
 | **`OZ#1080` V1 `preimage 9` replay** on unpatched `oz1080-repro` (`victimB` drained `0.005 USDC`) | `EXPLOITED` | `6511812` | `0.0016841 XLM` | [`3c3f0e4b6b...`](https://stellar.expert/explorer/testnet/tx/3c3f0e4b6b77d3ac5cf21ac2c8830a7388bcca31378a9954ce21fdc3ac7727d9) |
@@ -71,7 +72,7 @@ Prerequisites: Rust (`wasm32v1-none` target), [`stellar-cli v30.1.0`](https://gi
 ```bash
 git clone https://github.com/Faiz-abdurrachman/tollbox.git && cd tollbox
 
-# 1. Build Protocol 30 Wasm contracts (16 KiB stack), lint, and run all 24 Rust tests
+# 1. Build Protocol 30 Wasm contracts (16 KiB stack), lint, and run all 28 Rust tests
 stellar contract build && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace
 
 # 2. Reproduce Wasm 1 MiB vs 16 KiB stack benchmark (writes JSON to stdout)
@@ -90,10 +91,10 @@ Environment variable (Testnet ONLY — see `apps/web/.env.example`, zero secrets
 
 | Component | Status | Honest Disclosure |
 |---|---|---|
-| `tollbox-paymaster`, `tollbox-account`, `oz1080-repro`, `demo-target` | **Real (Testnet)** | Live Protocol 30 contracts compiled with `soroban-sdk 30.1.0` and `-zstack-size=16384`. |
+| `tollbox-paymaster`, `tollbox-account` v2, `oz1080-repro`, `demo-target` | **Real (Testnet)** | Live Protocol 30 contracts compiled with `soroban-sdk 30.1.0` and `-zstack-size=16384`. |
 | Fee Token (USDC) | **Real (Testnet)** | Genuine Circle Testnet USDC SAC (`CBIELTK...`), funded via Testnet SDEX (`100.00 USDC` treasury). No mock `dUSDC`. |
 | Oracle Prices | **Real (Testnet)** | Live Reflector SEP-40 CEX (`CCYOZ...`), `resolution=300s`, `max_oracle_age_secs=900`, `fx_buffer_bps=200`. |
-| `Ed25519` & `ML-DSA-65` Smart Accounts | **Real (Testnet)** | True `0.0000000 XLM` `C...` accounts; client generates keys & signs locally in browser memory (`@noble/post-quantum 0.8.1`). |
+| `Ed25519`, `Passkey (P-256)` & `ML-DSA-65` Smart Accounts | **Real (Testnet)** | True `0.0000000 XLM` `C...` accounts; keys stay in browser memory (`@noble/post-quantum 0.8.1`) or device WebAuthn authenticator (`secp256r1`, strict low-S). |
 | `EURC` Fee Token | **Quote-only in UI** | Live Reflector CEX EURC quote shown; EURC transfers verified in Rust unit tests (`test.rs`), not funded on live Testnet UI. |
 | Relayer Operator | **Single Testnet Relayer** | One Next.js API route pays outer XLM envelope fees (allowlisted strictly to `tollbox-paymaster`, capped at `0.5 XLM` max bid/tx; actual `~0.028 XLM`). Decentralized relayer staking is out of scope for v1. |
 | Classic `G...` Zero-XLM | **Not Possible on Stellar** | Classic `G...` accounts carry a `1.5 XLM` base + USDC trustline reserve. Only `C...` contract accounts run at true `0.0000000 XLM`. |

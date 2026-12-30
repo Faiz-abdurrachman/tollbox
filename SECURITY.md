@@ -1,7 +1,7 @@
 # Security Policy & Threat Model — Tollbox
 
 ## 1. Zero-BN254 Posture (Dec 6, 2026 Advisory)
-Following the December 6, 2026 Ethereum Foundation advisory warning that `BN254` (`alt_bn128`) should be treated as classically insecure, **Tollbox uses ZERO BN254 cryptography**. All signature verification uses native Soroban `Ed25519` and NIST FIPS 204 `ML-DSA-65` (`CAP-87`).
+Following the December 6, 2026 Ethereum Foundation advisory warning that `BN254` (`alt_bn128`) should be treated as classically insecure, **Tollbox uses ZERO BN254 cryptography**. All signature verification uses native Soroban `Ed25519`, WebAuthn Passkey `secp256r1` (strict low-S, `UP` flag, `webauthn.get`, exact unpadded base64url challenge), and NIST FIPS 204 `ML-DSA-65` (`CAP-87`).
 
 ## 2. Vulnerabilities Addressed & Credits
 
@@ -20,9 +20,9 @@ Following the December 6, 2026 Ethereum Foundation advisory warning that `BN254`
 
 ## 3. Web Relayer Trust Boundary (`apps/web/src/app/api/*`)
 - Server holds a **Testnet-only** `RELAYER_SECRET_KEY` via runtime env var (never committed, never returned, never bundled to client).
-- Client generates `Ed25519` and `ML-DSA-65` private keys strictly in browser memory (`Wipe Key` zeroes `pqSecret` buffer and drops refs).
-- `POST /api/relay` reconstructs the `tollbox-paymaster::relay_with_fee` call targeting only `demo-target::stamp`, validates signer address matches `accountId`, caps envelope max bid at `0.5 XLM` (`5_000_000` stroops; actual charged fee `~0.028 XLM`), enforces `Origin` check, and applies per-IP sliding-window throttling.
-- `POST /api/provision` enforces strict byte-length validation (`32 B` Ed25519 / `1952 B` ML-DSA-65), drips `0.02` Circle Testnet USDC only to `C...` accounts holding `< 0.05 USDC`, and never exposes arbitrary token transfers.
+- Client generates `Ed25519` and `ML-DSA-65` private keys strictly in browser memory (`Wipe Key` zeroes `pqSecret` buffer and drops refs), or delegates `secp256r1` keys to the device WebAuthn Passkey authenticator.
+- `POST /api/relay` reconstructs the `tollbox-paymaster::relay_with_fee` call targeting only `demo-target::stamp`, validates signer address matches `accountId`, checks WebAuthn bounds (`authenticatorData >= 37 B`, `clientDataJSON <= 1024 B`, `64 B` low-S signature), caps envelope max bid at `0.5 XLM` (`5_000_000` stroops; actual charged fee `~0.028 XLM`), enforces `Origin` check, and applies per-IP sliding-window throttling.
+- `POST /api/provision` enforces strict byte-length validation (`32 B` Ed25519 / `65 B` uncompressed `0x04` Passkey P-256 / `1952 B` ML-DSA-65), drips `0.02` Circle Testnet USDC only to `C...` accounts holding `< 0.05 USDC`, and never exposes arbitrary token transfers.
 - Security headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, and strict CSP (`frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'`). Zero `.innerHTML` / `dangerouslySetInnerHTML` anywhere in source.
 
 ## 4. Known Limitations (Honest Scope)
