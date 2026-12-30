@@ -29,6 +29,7 @@ import { FlowDiagram } from "./FlowDiagram";
 import { IntegrateBand } from "./IntegrateBand";
 import { ProofLab } from "./ProofLab";
 import { LiveReceipt, ReceiptCard } from "./ReceiptCard";
+import { SiteFooter } from "./SiteFooter";
 import { type AppView, FloatingDynamicDock } from "./glass/FloatingDockNavbar";
 import {
   JellyButton,
@@ -930,12 +931,9 @@ export function TollboothApp() {
           </AnimatePresence>
         </main>
 
-        <footer className="max-w-[1080px] mx-auto w-full px-4 sm:px-6 pb-28 md:pb-8 pt-4 text-[12px] text-[#64748B] flex flex-wrap justify-between gap-2">
-          <span>Tollbox · MIT / Apache-2.0 · Stellar Testnet</span>
-          <span className="font-mono-num">
-            {CONTRACTS.tollboxPaymaster.slice(0, 8)}...{CONTRACTS.tollboxPaymaster.slice(-6)}
-          </span>
-        </footer>
+        <div className="bg-[#0A0A0A] pb-20 md:pb-0">
+          <SiteFooter compact />
+        </div>
       </div>
     </MotionConfig>
   );
