@@ -56,32 +56,6 @@ export function ObsidianGlassCard({
   );
 }
 
-export function LiquidOptionTile({
-  active = false,
-  className = "",
-  disabled,
-  children,
-  ...rest
-}: Omit<HTMLMotionProps<"button">, "children"> & {
-  active?: boolean;
-  children: React.ReactNode;
-}) {
-  return (
-    <motion.button
-      type="button"
-      disabled={disabled}
-      whileTap={disabled ? undefined : CRISP_TAP}
-      transition={CRISP_SPRING}
-      className={`text-left rounded-[10px] px-3.5 py-3 min-h-[44px] cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-        active ? "liquid-subcard-active" : "liquid-subcard hover:border-[#0B5290]/40"
-      } ${className}`}
-      {...rest}
-    >
-      {children}
-    </motion.button>
-  );
-}
-
 type JellyVariant = "primary" | "dark" | "glass" | "danger";
 
 interface JellyButtonProps extends Omit<HTMLMotionProps<"button">, "children"> {

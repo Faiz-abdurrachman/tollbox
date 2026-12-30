@@ -222,10 +222,7 @@ export function StoryActs() {
 
   return (
     <div ref={containerRef}>
-      {/* =========================================================================
-          ACT 1: PROBLEM -> SOLUTION (Unboxed Monumental Architectural Diptych)
-          Zero rectangle cards — pure typographic scale contrast on #FFFFFF
-         ========================================================================= */}
+      {/* Problem and solution typographic split */}
       <section
         id="why"
         className="w-full bg-white border-y border-[#E5E5E7] scroll-mt-14"
@@ -304,10 +301,7 @@ export function StoryActs() {
         </div>
       </section>
 
-      {/* =========================================================================
-          ACT 2: INTERACTIVE 3-TAP USER FLOW (How It Works + Cara Pakai in 1!)
-          Playable visual stage that morphs through Pick Key -> Drip -> Cleared Ticket
-         ========================================================================= */}
+      {/* Interactive 3-tap user flow walkthrough */}
       <section id="flow" className="w-full bg-[#F5F5F7] scroll-mt-14">
         <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-20 sm:py-28">
           <div className="story-reveal flex flex-wrap items-end justify-between gap-4">
@@ -579,9 +573,7 @@ export function StoryActs() {
         </div>
       </section>
 
-      {/* =========================================================================
-          ACT 3: OPEN APPLE-KEYNOTE COST RULER & 3 SIGNERS (Pure #FFFFFF, ZERO Box!)
-         ========================================================================= */}
+      {/* Metered cost ruler and signer comparison */}
       <section
         id="economics"
         className="w-full bg-white border-y border-[#E5E5E7] scroll-mt-14"
@@ -759,9 +751,7 @@ export function StoryActs() {
         </div>
       </section>
 
-      {/* =========================================================================
-          ACT 4: SPACE OBSIDIAN SECURITY THEATER (#0A0C10 — Unboxed Hairline Console)
-         ========================================================================= */}
+      {/* Space Obsidian live security proofs */}
       <section id="security" className="dark-surface w-full bg-[#0A0C10] text-white scroll-mt-14">
         <div className="max-w-[1140px] mx-auto px-5 sm:px-8 py-20 sm:py-28">
           <div className="story-reveal max-w-[540px]">

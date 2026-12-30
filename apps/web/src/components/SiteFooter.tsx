@@ -57,7 +57,7 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
                 </Link>
               </li>
               <li>
-                <Link href="/#how-it-works" className="hover:text-white transition-colors">
+                <Link href="/#flow" className="hover:text-white transition-colors">
                   How it works
                 </Link>
               </li>

@@ -637,7 +637,7 @@ impl TollboxPaymaster {
         ))
     }
 
-    // ---------- Read-Only Getters ----------
+    // Read-only getters
 
     pub fn config(env: Env) -> Result<Config, TollboxError> {
         load_config(&env)

@@ -9,7 +9,7 @@ use soroban_sdk::{
     Address, BytesN, Env, IntoVal, Map, MuxedAddress, Symbol, Val, Vec,
 };
 
-// ---------------- Minimal Mock Oracle (Reflector SEP-40 shape) ----------------
+// Minimal Mock Oracle (Reflector SEP-40 shape)
 
 #[contracttype]
 #[derive(Clone)]
@@ -45,7 +45,7 @@ impl MockReflector {
     }
 }
 
-// ---------------- Harness ----------------
+// Harness
 
 fn assert_pm_err<T>(
     res: Result<Result<T, soroban_sdk::Error>, Result<TollboxError, soroban_sdk::InvokeError>>,
@@ -214,7 +214,7 @@ fn ping_args(env: &Env, tag: Symbol) -> Vec<Val> {
     args
 }
 
-// ---------------- Pure Oracle Math Tests ----------------
+// Pure Oracle Math Tests
 
 #[test]
 fn compute_fee_quote_uses_ceiling_and_applies_floor() {
@@ -321,7 +321,7 @@ fn compute_fee_quote_rejects_zero_or_negative_prices() {
     );
 }
 
-// ---------------- User-Paid `relay_with_fee` & OZ#1080 / OZ#875 Tests ----------------
+// User-Paid `relay_with_fee` & OZ#1080 / OZ#875 Tests
 
 #[test]
 fn relay_with_fee_succeeds_with_zero_residual_allowance_and_binds_user_first() {
@@ -757,7 +757,7 @@ fn relay_with_fee_never_griefs_tenant_daily_cap() {
     assert_eq!(pm.tenant_day_spent(&7, &f.usdc_id), 0);
 }
 
-// ---------------- Multi-Tenant CAP-84 W... Sponsored Flow Tests ----------------
+// Multi-Tenant CAP-84 W... Sponsored Flow Tests
 
 #[test]
 fn deposit_decomposes_cap84_muxed_address_and_rejects_wrong_target() {
@@ -992,7 +992,7 @@ fn relay_sponsored_supports_revoking_relayer_and_user_auth_target() {
     );
 }
 
-// ---------------- Deterministic Property Sweep (No External Fuzz Flakiness) ----------------
+// Deterministic Property Sweep (No External Fuzz Flakiness)
 
 #[test]
 fn compute_fee_quote_monotonic_and_never_undercharges() {
