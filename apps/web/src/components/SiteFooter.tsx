@@ -26,8 +26,8 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
                 Tollbox
               </span>
             </Link>
-            <p className="text-[13.5px] leading-[1.6] text-[#A1A1AA] max-w-[270px]">
-              Neutral USDC fee paymaster for Stellar Protocol 30. Built for zero-XLM smart accounts and replay-safe relayers.
+            <p className="text-[13.5px] leading-[1.55] text-[#A1A1AA] max-w-[230px]">
+              Neutral USDC paymaster for Stellar Protocol 30.
             </p>
             <p className="font-mono-code text-[11.5px] text-[#71717A]">
               {CONTRACTS.tollboxPaymaster.slice(0, 10)}...

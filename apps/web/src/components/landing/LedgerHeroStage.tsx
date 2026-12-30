@@ -272,14 +272,11 @@ export function LedgerHeroStage({
             <br />
             in Circle USDC.
           </h1>
-          <p className="ledger-hero-in text-[15px] sm:text-[18.5px] text-[#52525B] mt-3.5 sm:mt-4 max-w-[500px] mx-auto font-normal leading-[1.5]">
-            <span className="sm:hidden">Zero XLM. Live quotes. Replay-proof.</span>
-            <span className="hidden sm:inline">
-              Zero XLM required. Live Reflector quotes. Cross-account replay blocked on-chain.
-            </span>
+          <p className="ledger-hero-in text-[15.5px] sm:text-[18px] text-[#52525B] mt-3.5 max-w-[440px] mx-auto font-normal leading-[1.45]">
+            Zero XLM. Live quotes. Replay-proof.
           </p>
 
-          <div className="ledger-hero-in mt-7 flex flex-wrap items-center justify-center gap-3">
+          <div className="ledger-hero-in mt-6 sm:mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               href="/app"
               className="inline-flex items-center gap-2.5 h-[46px] pl-5 pr-2 rounded-[12px] bg-[#0A0B0E] hover:bg-[#1F2229] text-white text-[13.5px] font-semibold transition-colors"
@@ -293,7 +290,7 @@ export function LedgerHeroStage({
               href="/app?tab=proof-lab"
               className="inline-flex items-center justify-center h-[46px] px-5 rounded-[12px] bg-white hover:bg-[#ECECEF] border border-[#E2E2E6] text-[#0A0B0E] text-[13.5px] font-semibold transition-colors"
             >
-              Try Proof Lab
+              Proof Lab
             </Link>
           </div>
         </div>
