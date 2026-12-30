@@ -57,19 +57,22 @@ const SIGNER_OPTIONS = [
   {
     id: "ed25519" as const,
     title: "Quick Demo",
-    sub: "Instant · Ed25519",
+    shortTitle: "Quick",
+    sub: "Ed25519",
     icon: KeyRound,
   },
   {
     id: "passkey" as const,
     title: "Passkey",
-    sub: "Face ID · P-256",
+    shortTitle: "Passkey",
+    sub: "Face ID",
     icon: Fingerprint,
   },
   {
     id: "mldsa65" as const,
     title: "Quantum-Safe",
-    sub: "CAP-87 · ML-DSA",
+    shortTitle: "Quantum",
+    sub: "ML-DSA-65",
     icon: ShieldCheck,
   },
 ] as const;
@@ -175,10 +178,11 @@ export function CounterPanel({
                       }`}
                       strokeWidth={2}
                     />
-                    <p className="text-[12px] sm:text-[13px] font-bold truncate">
-                      {item.title}
+                    <p className="text-[12.5px] sm:text-[13px] font-bold whitespace-nowrap">
+                      <span className="sm:hidden">{item.shortTitle}</span>
+                      <span className="hidden sm:inline">{item.title}</span>
                     </p>
-                    <p className="text-[10.5px] sm:text-[11px] text-[#71717A] mt-0.5 truncate">
+                    <p className="text-[10.5px] sm:text-[11px] text-[#71717A] mt-0.5 whitespace-nowrap">
                       {item.sub}
                     </p>
                   </button>

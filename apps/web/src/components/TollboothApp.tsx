@@ -460,6 +460,7 @@ export function TollboothApp() {
   const journeySteps = [
     {
       num: "1",
+      shortTitle: mode === "cold" ? "Create" : "Connect",
       title: mode === "cold" ? "Create 0-XLM account" : "Connect Varial",
       sub: mode === "cold" ? "Free 0.02 USDC drip" : "Classic G... extension",
       done: hasAccount,
@@ -467,6 +468,7 @@ export function TollboothApp() {
     },
     {
       num: "2",
+      shortTitle: "Pay USDC",
       title: "Pay 0.005 USDC",
       sub: "Zero XLM spent",
       done: Boolean(receipt),
@@ -474,6 +476,7 @@ export function TollboothApp() {
     },
     {
       num: "3",
+      shortTitle: "Verified",
       title: "Verified on-chain",
       sub: receipt ? `Ledger #${receipt.ledger.toLocaleString("en-US")}` : "Stellar Expert receipt",
       done: Boolean(receipt),
@@ -589,7 +592,8 @@ export function TollboothApp() {
                               : "text-[#71717A]"
                         }`}
                       >
-                        {step.title}
+                        <span className="sm:hidden">{step.shortTitle}</span>
+                        <span className="hidden sm:inline">{step.title}</span>
                       </p>
                       <p className="text-[11px] text-[#71717A] truncate hidden sm:block mt-0.5">
                         {step.sub}
