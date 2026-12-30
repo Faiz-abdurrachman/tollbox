@@ -317,9 +317,8 @@ export function LedgerHeroStage() {
             <br />
             in Circle USDC
           </h1>
-          <p className="ledger-hero-in text-[15px] sm:text-[17px] text-[#525252] mt-4 max-w-[520px] mx-auto leading-[1.5]">
-            A neutral paymaster for Stellar Protocol 30. Send transactions with zero XLM,
-            quoted live on Reflector and protected against replay attacks.
+          <p className="ledger-hero-in text-[15.5px] sm:text-[18px] text-[#525252] mt-4 max-w-[440px] mx-auto font-medium tracking-[-0.015em]">
+            Zero XLM. Live oracle. Replay-proof.
           </p>
 
           <div className="ledger-hero-in mt-6 flex flex-wrap items-center justify-center gap-2.5">
