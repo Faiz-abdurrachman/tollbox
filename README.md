@@ -10,8 +10,8 @@ A neutral, MIT/Apache-2.0 paymaster for **Stellar Protocol 30 ("Bell")** that le
 
 ## For Judges (60 Seconds)
 
-1. **Zero-Wallet Live Test:** Open https://tollbox.faizzz.web.id (`/` editorial overview with GSAP `ScrollTrigger` blueprint stage) → click **`Try live demo`** (`/app`) → pick **Ed25519**, **ML-DSA-65**, or **Passkey** → click **`Create free demo account`** (browser generates an ephemeral key or device Passkey locally; server deploys a `C...` contract account and drips `0.02` real Circle Testnet USDC) → click **`Pay 0.005 USDC`** → inspect the perforated toll-ticket receipt & Explorer link showing **`0.0000000 XLM` user balance**, exact USDC fee paid, and **`0` residual allowance (`OZ#875`-free)**.
-2. **Try to Break Tollbox (Proof Lab):**
+1. **Zero-Wallet Live Test:** Open https://tollbox.faizzz.web.id (`/` editorial overview with GSAP `ScrollTrigger` blueprint stage & interactive `#flow` preview) → click **`Open Counter`** (`/app`) → pick **Quick Demo (Ed25519)**, **Passkey (P-256)**, or **Quantum-Safe (ML-DSA-65)** → click **`Create free 0-XLM account`** (browser generates an ephemeral key or device Passkey locally; server deploys a `C...` smart account, verifies its on-chain Wasm hash, and drips `0.02` real Circle Testnet USDC) → click **`Pay 0.005 USDC now`** → inspect the perforated toll-ticket receipt & Explorer link showing **`0.0000000 XLM` user balance**, exact USDC fee paid, and **`0` leftover allowance (`OZ#875`-free)**.
+2. **Try to Break Tollbox (Proof Lab — 1-Click `Run all 3 checks`):**
    - **Attack 01 (`OZ#1080` V1 Replay):** Fires a legacy `preimage 9` swapped-address ticket (`victimA` → `victimB`) against both the unpatched Testnet baseline (`oz1080-repro`: **ACCEPTED**, drained `victimB` `0.050 → 0.045` Circle USDC) and `tollbox-paymaster` (**REJECTED**: `HostError: Error(Auth, InvalidAction)`).
    - **Attack 02 (Spent Nonce):** Re-submits `nonce = 0` against an account whose monotonic `Persistent NextNonce` has advanced → **REJECTED** (`Error(Contract, #10)`).
    - **Attack 03 (Stale Oracle):** Passes `max_oracle_age_secs = 1` against Reflector CEX (`300s` cadence) → **REJECTED** (`Error(Contract, #14)`).
