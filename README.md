@@ -10,7 +10,7 @@ A neutral, MIT/Apache-2.0 paymaster for **Stellar Protocol 30 ("Bell")** that le
 
 ## For Judges (60 Seconds)
 
-1. **Zero-Wallet Live Test:** Open the web app → click **`Create 0.00 XLM Account`** (browser generates an ephemeral Ed25519 or **ML-DSA-65** key locally; server deploys a `C...` contract account and drips `0.02` real Circle Testnet USDC) → click **`Pay Fee in USDC (0 XLM)`** → inspect the thermal receipt & Explorer link showing **`0.0000000 XLM` user balance**, exact USDC fee paid, and **`0` residual allowance (`OZ#875`-free)**.
+1. **Zero-Wallet Live Test:** Open https://tollbox.faizzz.web.id (`/` editorial overview with GSAP `ScrollTrigger` blueprint stage) → click **`Try live demo`** (`/app`) → click **`Create 0.00 XLM Account`** (browser generates an ephemeral Ed25519 or **ML-DSA-65** key locally; server deploys a `C...` contract account and drips `0.02` real Circle Testnet USDC) → click **`Pay Fee in USDC (0 XLM)`** → inspect the thermal receipt & Explorer link showing **`0.0000000 XLM` user balance**, exact USDC fee paid, and **`0` residual allowance (`OZ#875`-free)**.
 2. **Try to Break Tollbox (Proof Lab):**
    - **Attack 01 (`OZ#1080` V1 Replay):** Fires a legacy `preimage 9` swapped-address ticket (`victimA` → `victimB`) against both the unpatched Testnet baseline (`oz1080-repro`: **ACCEPTED**, drained `victimB` `0.050 → 0.045` Circle USDC) and `tollbox-paymaster` (**REJECTED**: `HostError: Error(Auth, InvalidAction)`).
    - **Attack 02 (Spent Nonce):** Re-submits `nonce = 0` against an account whose monotonic `Persistent NextNonce` has advanced → **REJECTED** (`Error(Contract, #10)`).
@@ -48,7 +48,15 @@ External Testnet dependencies (verified live):
 
 ---
 
-## Live UI Preview (Liquid Glass v2.0 — Focused 3-Tab UX)
+## Live UI Preview (Dual-World: `/` Blueprint Landing → `/app` Liquid Glass Workspace)
+
+### Editorial Landing (`/`, GSAP `ScrollTrigger` Pinned Stage)
+
+| Hero (`1440x900`) | Pinned Stage Beat 1 (Zero-XLM Ready) | Pinned Stage Beat 3 (Cleared Receipt) |
+|---|---|---|
+| ![Tollbox Landing Hero](./docs/screenshots/landing-hero.png) | ![Tollbox Blueprint Stage Beat 1](./docs/screenshots/landing-stage.png) | ![Tollbox Blueprint Stage Beat 3](./docs/screenshots/landing-receipt.png) |
+
+### Focused 3-Tab App (`/app`, Liquid Glass v2.0)
 
 | Counter (`1440x900`, `88` words) | Proof Lab (`1440x900`) | Audit (`1440x900`, `83` words) | Mobile (`390x844`) |
 |---|---|---|---|
@@ -100,7 +108,7 @@ Tollbox is **not** the first Stellar gas-abstraction project. Checked live on De
 
 | Project | Last Updated | What It Already Does | What Tollbox Uniquely Adds |
 |---|---|---|---|
-| [`Stellar-Paymaster/xlm-paymaster`](https://github.com/Stellar-Paymaster/xlm-paymaster) | Nov 2026 (`5★`) | Rust/Axum + TS SDK gas abstraction, Horizon failover, live Testnet node | On-chain Reflector SEP-40 quoting (`900s` / `200 bps`), `CAP-84 W...` tenant daily caps, `OZ#1080` live repro, `16 KiB` stack benchmark |
+| [`Stellar-Paymaster/xlm-paymaster`](https://github.com/Stellar-Paymaster/xlm-paymaster) | Nov 2026 (`5 stars`) | Rust/Axum + TS SDK gas abstraction, Horizon failover, live Testnet node | On-chain Reflector SEP-40 quoting (`900s` / `200 bps`), `CAP-84 W...` tenant daily caps, `OZ#1080` live repro, `16 KiB` stack benchmark |
 | [`stellar-gasless-net/*`](https://github.com/stellar-gasless-net/soroban-gasless-contracts) (5 repos) | Pushed Dec 3, 2026 (`soroban-sdk 27.0.6`) | Trusted forwarder, flat-fee token paymaster, Merkle vouchers, dashboard | Protocol 30 (`soroban-sdk 30.1.0`), dynamic oracle pricing, `CAP-78` TTL bounds, direct `transfer` (`OZ#875`-free), decomposed `CAP-84 W...` budgets |
 | [`yigitturaan/soroban-gaskit`](https://github.com/yigitturaan/soroban-gaskit) | Apr 2026 (`0.0009 USDC` flat) | Live USDC gas demo, 3-line integration | Flat `$0.0009` under-recovers measured first-tx Persistent rent (`$0.00295` on Testnet). Tollbox enforces per-tenant policy, approved relayers, `per_tx_cap`, and `0.005 USDC` floor |
 | [`OpenZeppelin/stellar-contracts#1081`](https://github.com/OpenZeppelin/stellar-contracts/pull/1081) | OPEN Dec 28, 2026 (`+65/-2`) | Adds `user` to `collect_fee_and_invoke` signed args (unmerged) | Live Testnet side-by-side repro (`oz1080-repro` vs `tollbox-paymaster`) + metered multi-tenant pool PR `#1081` intentionally omits |
