@@ -29,7 +29,7 @@ await paymaster.relay_with_fee({
 
 const HONESTY_ROWS = [
   { tag: "Real", tone: "mint", text: "4 Protocol 30 contracts live on Testnet with real Circle USDC and Reflector CEX." },
-  { tag: "Real", tone: "mint", text: "Ed25519 and ML-DSA-65 accounts run at 0.0000000 XLM via 2-pass sim." },
+  { tag: "Real", tone: "mint", text: "Ed25519, ML-DSA-65, and Passkey (P-256) accounts run at 0.0000000 XLM via 2-pass sim." },
   { tag: "Real", tone: "mint", text: `16 KiB stack saves ${STACK_BENCHMARK.ramSavedPct} min Wasm memory (${STACK_BENCHMARK.wasmSavedBytes.toLocaleString("en-US")} B smaller).` },
   { tag: "Scoped", tone: "amber", text: "Single Testnet relayer pays XLM envelopes (0.5 XLM cap). Classic G... still needs 1.5 XLM." },
   { tag: "Quote", tone: "amber", text: "EURC shows live quotes; Rust tests cover transfers while live demo settles in USDC." },

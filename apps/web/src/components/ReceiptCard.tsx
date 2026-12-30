@@ -12,7 +12,7 @@ export interface LiveReceipt {
   hash: string;
   explorerUrl: string;
   ledger: number;
-  scheme: "Ed25519" | "ML-DSA-65" | "Wallet";
+  scheme: "Ed25519" | "ML-DSA-65" | "Passkey" | "Wallet";
   accountId: string;
   userXlmBalance: string;
   usdcChargedUnits: string;
@@ -31,7 +31,7 @@ interface ReceiptCardProps {
   receipt: LiveReceipt | null;
   provisionedAccount: {
     accountId: string;
-    scheme: "ed25519" | "mldsa65";
+    scheme: "ed25519" | "mldsa65" | "passkey";
     deployExplorerUrl?: string;
     dripExplorerUrl?: string;
     usdcUnits: string;
@@ -215,7 +215,12 @@ export function ReceiptCard({
               <div className="rounded-[12px] bg-[#0B5290]/35 border border-[#60A5FA]/30 p-3.5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[12px] font-semibold text-white">
-                    {provisionedAccount.scheme === "mldsa65" ? "ML-DSA-65" : "Ed25519"} account funded
+                    {provisionedAccount.scheme === "mldsa65"
+                      ? "ML-DSA-65"
+                      : provisionedAccount.scheme === "passkey"
+                        ? "Passkey (P-256)"
+                        : "Ed25519"}{" "}
+                    account funded
                   </p>
                   <p className="font-mono-num text-[11px] text-[#BFDBFE] truncate">
                     {provisionedAccount.accountId}

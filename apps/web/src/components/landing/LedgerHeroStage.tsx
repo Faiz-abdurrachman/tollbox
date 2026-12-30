@@ -602,6 +602,9 @@ export function LedgerHeroStage() {
                                 </div>
                               ))}
                             </div>
+                            <p className="text-[9.5px] text-[#A3A3A3] text-center mt-2">
+                              Live oracle quote · Illustrative chart
+                            </p>
                           </div>
 
                           <div className="rounded-[22px] bg-white border border-[#E5E5E5] p-3 shadow-[0_12px_28px_-14px_rgba(0,0,0,0.12)]">

@@ -37,7 +37,7 @@ const CORE_FEATURES = [
     num: "03",
     icon: Cpu,
     title: "Zero allowance & PQ keys",
-    body: "Direct Circle USDC transfers leave zero residual allowance (OZ #875 safe), with both Ed25519 and FIPS 204 ML-DSA-65 accounts.",
+    body: "Direct Circle USDC transfers leave zero residual allowance (OZ #875 safe), with Ed25519, Passkey, and FIPS 204 ML-DSA-65 accounts.",
     href: "/app?tab=audit",
     cta: "Inspect proofs",
   },

@@ -20,6 +20,11 @@ import {
   PROTOCOL_PARAMS,
   formatUnits,
 } from "@/lib/constants";
+import {
+  createPasskeySigner,
+  isPasskeySupported,
+  signWithPasskey,
+} from "@/lib/webauthn";
 import { FlowDiagram } from "./FlowDiagram";
 import { IntegrateBand } from "./IntegrateBand";
 import { ProofLab } from "./ProofLab";
@@ -34,7 +39,7 @@ import {
 import { JELLY_GENTLE } from "./glass/jelly";
 
 type Mode = "cold" | "wallet";
-type Scheme = "ed25519" | "mldsa65";
+type Scheme = "ed25519" | "mldsa65" | "passkey";
 type AssetTab = "USDC" | "EURC";
 
 interface StatusPayload {
@@ -74,6 +79,7 @@ interface EphemeralSigner {
   publicKeyHex: string;
   edKp?: Keypair;
   pqSecret?: Uint8Array;
+  credentialId?: Uint8Array;
 }
 
 const VIEW_TABS = [
@@ -174,6 +180,20 @@ export function TollboothApp() {
           publicKeyHex: bytesToHex(kp.publicKey),
           pqSecret: kp.secretKey,
         };
+      } else if (scheme === "passkey") {
+        if (!isPasskeySupported()) {
+          throw new Error(
+            "Passkeys are unavailable on this browser. Try Ed25519 or ML-DSA-65.",
+          );
+        }
+        setBusyStep("Waiting for passkey...");
+        const cred = await createPasskeySigner();
+        if (myReq !== reqIdRef.current) return;
+        signer = {
+          scheme: "passkey",
+          publicKeyHex: cred.publicKeyHex,
+          credentialId: cred.credentialId,
+        };
       } else {
         const kp = Keypair.random();
         signer = {
@@ -254,30 +274,65 @@ export function TollboothApp() {
         throw new Error("Simulation returned zero auth payloads.");
       }
 
-      setBusyStep("Signing locally...");
+      setBusyStep(
+        signer.scheme === "passkey" ? "Confirm passkey..." : "Signing locally...",
+      );
       const ctxBytes = new TextEncoder().encode(MLDSA_CONTEXT);
-      const signedAuths = prep.authPayloads.map(
-        (item: { entryBase64: string; payloadHex: string }) => {
-          const payloadBytes = hexToBytes(item.payloadHex);
-          if (signer.scheme === "mldsa65" && signer.pqSecret) {
-            const sig = ml_dsa65.sign(payloadBytes, signer.pqSecret, { context: ctxBytes });
-            return {
-              entryBase64: item.entryBase64,
-              expirationLedger: prep.expirationLedger,
-              scheme: "mldsa65" as const,
-              signatureHex: bytesToHex(sig),
-            };
+      const signedAuths: Array<
+        | {
+            entryBase64: string;
+            expirationLedger: number;
+            scheme: "mldsa65" | "ed25519";
+            signatureHex: string;
           }
-          if (!signer.edKp) throw new Error("Ed25519 signer missing.");
-          const sig = signer.edKp.sign(Buffer.from(payloadBytes));
-          return {
+        | {
+            entryBase64: string;
+            expirationLedger: number;
+            scheme: "passkey";
+            authenticatorDataHex: string;
+            clientDataJsonHex: string;
+            signatureHex: string;
+          }
+      > = [];
+
+      for (const item of prep.authPayloads as Array<{
+        entryBase64: string;
+        payloadHex: string;
+      }>) {
+        const payloadBytes = hexToBytes(item.payloadHex);
+        if (signer.scheme === "mldsa65" && signer.pqSecret) {
+          const sig = ml_dsa65.sign(payloadBytes, signer.pqSecret, { context: ctxBytes });
+          signedAuths.push({
             entryBase64: item.entryBase64,
             expirationLedger: prep.expirationLedger,
-            scheme: "ed25519" as const,
+            scheme: "mldsa65",
+            signatureHex: bytesToHex(sig),
+          });
+        } else if (signer.scheme === "passkey") {
+          if (!signer.credentialId) {
+            throw new Error("Passkey credential missing. Create a new passkey account.");
+          }
+          const assertion = await signWithPasskey(signer.credentialId, payloadBytes);
+          if (myReq !== reqIdRef.current) return;
+          signedAuths.push({
+            entryBase64: item.entryBase64,
+            expirationLedger: prep.expirationLedger,
+            scheme: "passkey",
+            authenticatorDataHex: assertion.authenticatorDataHex,
+            clientDataJsonHex: assertion.clientDataJsonHex,
+            signatureHex: assertion.signatureHex,
+          });
+        } else {
+          if (!signer.edKp) throw new Error("Ed25519 signer missing.");
+          const sig = signer.edKp.sign(Buffer.from(payloadBytes));
+          signedAuths.push({
+            entryBase64: item.entryBase64,
+            expirationLedger: prep.expirationLedger,
+            scheme: "ed25519",
             signatureHex: bytesToHex(new Uint8Array(sig)),
-          };
-        },
-      );
+          });
+        }
+      }
 
       setBusyStep("Settling on Testnet...");
       const relayRes = await fetch("/api/relay", {
@@ -306,7 +361,12 @@ export function TollboothApp() {
         hash: relayJson.hash,
         explorerUrl: relayJson.explorerUrl,
         ledger: relayJson.ledger,
-        scheme: signer.scheme === "mldsa65" ? "ML-DSA-65" : "Ed25519",
+        scheme:
+          signer.scheme === "mldsa65"
+            ? "ML-DSA-65"
+            : signer.scheme === "passkey"
+              ? "Passkey"
+              : "Ed25519",
         accountId: provisioned.accountId,
         userXlmBalance: relayJson.userXlmBalance,
         usdcChargedUnits: relayJson.usdcChargedUnits,
@@ -539,37 +599,53 @@ export function TollboothApp() {
                           <span className="text-[12px] font-semibold text-[#525252]">
                             Account signer
                           </span>
-                          <div className="grid grid-cols-2 gap-2.5">
+                          <div className="grid grid-cols-3 gap-2">
                             <button
                               type="button"
                               onClick={() => handleSchemeChange("ed25519")}
-                              className={`text-left rounded-[11px] px-3.5 py-3 border transition-colors cursor-pointer ${
+                              className={`text-left rounded-[11px] px-2.5 sm:px-3.5 py-2.5 sm:py-3 border transition-colors cursor-pointer min-w-0 ${
                                 scheme === "ed25519"
                                   ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0A0A]"
                                   : "bg-[#F7F7F7] border-[#E5E5E5] hover:border-[#D4D4D4] text-[#0A0A0A]"
                               }`}
                             >
-                              <p className="text-[13.5px] font-bold tracking-[-0.015em]">
+                              <p className="text-[12.5px] sm:text-[13.5px] font-bold tracking-[-0.015em] whitespace-nowrap">
                                 Ed25519
                               </p>
-                              <p className="text-[11.5px] text-[#525252] mt-0.5">
-                                Fast · Standard key
+                              <p className="text-[10.5px] sm:text-[11.5px] text-[#525252] mt-0.5 whitespace-nowrap">
+                                Standard
                               </p>
                             </button>
                             <button
                               type="button"
                               onClick={() => handleSchemeChange("mldsa65")}
-                              className={`text-left rounded-[11px] px-3.5 py-3 border transition-colors cursor-pointer ${
+                              className={`text-left rounded-[11px] px-2.5 sm:px-3.5 py-2.5 sm:py-3 border transition-colors cursor-pointer min-w-0 ${
                                 scheme === "mldsa65"
                                   ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0A0A]"
                                   : "bg-[#F7F7F7] border-[#E5E5E5] hover:border-[#D4D4D4] text-[#0A0A0A]"
                               }`}
                             >
-                              <p className="text-[13.5px] font-bold tracking-[-0.015em]">
+                              <p className="text-[12.5px] sm:text-[13.5px] font-bold tracking-[-0.015em] whitespace-nowrap">
                                 ML-DSA-65
                               </p>
-                              <p className="text-[11.5px] text-[#525252] mt-0.5">
-                                Quantum-safe · CAP-87
+                              <p className="text-[10.5px] sm:text-[11.5px] text-[#525252] mt-0.5 whitespace-nowrap">
+                                CAP-87 PQ
+                              </p>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSchemeChange("passkey")}
+                              className={`text-left rounded-[11px] px-2.5 sm:px-3.5 py-2.5 sm:py-3 border transition-colors cursor-pointer min-w-0 ${
+                                scheme === "passkey"
+                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0A0A]"
+                                  : "bg-[#F7F7F7] border-[#E5E5E5] hover:border-[#D4D4D4] text-[#0A0A0A]"
+                              }`}
+                            >
+                              <p className="text-[12.5px] sm:text-[13.5px] font-bold tracking-[-0.015em] whitespace-nowrap">
+                                Passkey
+                              </p>
+                              <p className="text-[10.5px] sm:text-[11.5px] text-[#525252] mt-0.5 whitespace-nowrap">
+                                P-256 device
                               </p>
                             </button>
                           </div>
@@ -634,50 +710,57 @@ export function TollboothApp() {
 
                         <p className="text-[12px] text-[#525252]">
                           {!provisioned
-                            ? "Step 1 of 2: Generate a local key, deploy a 0.00 XLM account, and drip 0.02 USDC."
-                            : `Step 2 of 2: Sign locally and pay ${formatUnits(status?.quote.finalFeeUnits ?? String(PROTOCOL_PARAMS.minFeeUsdcUnits))} USDC gas atomically.`}
+                            ? scheme === "passkey"
+                              ? "Step 1 of 2: Create a device passkey (Face ID / Touch ID), deploy a 0.00 XLM account, and drip 0.02 USDC."
+                              : "Step 1 of 2: Generate a local key, deploy a 0.00 XLM account, and drip 0.02 USDC."
+                            : `Step 2 of 2: Sign ${scheme === "passkey" ? "with your passkey" : "locally"} and pay ${formatUnits(status?.quote.finalFeeUnits ?? String(PROTOCOL_PARAMS.minFeeUsdcUnits))} USDC gas atomically.`}
                         </p>
 
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          {!provisioned ? (
-                            <JellyButton
-                              variant="primary"
-                              onClick={provisionAccount}
-                              disabled={busyStep !== null}
-                              className="w-full py-3"
-                            >
-                              {busyStep ? busyStep : "Create free demo account"}
-                              {busyStep ? null : (
-                                <span className="w-6 h-6 rounded-[6px] bg-[#F4CE49] text-[#0A0A0A] inline-flex items-center justify-center ml-0.5">
-                                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.4} />
-                                </span>
-                              )}
-                            </JellyButton>
-                          ) : (
-                            <>
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            {!provisioned ? (
                               <JellyButton
-                                variant="dark"
-                                onClick={payFeeCold}
+                                variant="primary"
+                                onClick={provisionAccount}
                                 disabled={busyStep !== null}
-                                className="flex-1 py-3"
+                                className="w-full py-3"
                               >
-                                {busyStep
-                                  ? busyStep
-                                  : `Pay ${formatUnits(status?.quote.finalFeeUnits ?? String(PROTOCOL_PARAMS.minFeeUsdcUnits))} USDC`}
+                                {busyStep ? busyStep : "Create free demo account"}
                                 {busyStep ? null : (
-                                  <ArrowRight className="w-4 h-4" strokeWidth={2.2} />
+                                  <span className="w-6 h-6 rounded-[6px] bg-[#F4CE49] text-[#0A0A0A] inline-flex items-center justify-center ml-0.5">
+                                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.4} />
+                                  </span>
                                 )}
                               </JellyButton>
-                              <JellyButton
-                                variant="glass"
-                                onClick={wipeKey}
-                                disabled={busyStep !== null}
-                                aria-label="Wipe browser key"
-                              >
-                                <Trash2 className="w-4 h-4" strokeWidth={1.75} />
-                              </JellyButton>
-                            </>
-                          )}
+                            ) : (
+                              <>
+                                <JellyButton
+                                  variant="dark"
+                                  onClick={payFeeCold}
+                                  disabled={busyStep !== null}
+                                  className="flex-1 py-3"
+                                >
+                                  {busyStep
+                                    ? busyStep
+                                    : `Pay ${formatUnits(status?.quote.finalFeeUnits ?? String(PROTOCOL_PARAMS.minFeeUsdcUnits))} USDC`}
+                                  {busyStep ? null : (
+                                    <ArrowRight className="w-4 h-4" strokeWidth={2.2} />
+                                  )}
+                                </JellyButton>
+                                <JellyButton
+                                  variant="glass"
+                                  onClick={wipeKey}
+                                  disabled={busyStep !== null}
+                                  aria-label="Wipe browser key"
+                                >
+                                  <Trash2 className="w-4 h-4" strokeWidth={1.75} />
+                                </JellyButton>
+                              </>
+                            )}
+                          </div>
+                          <p className="text-[11.5px] text-[#737373] text-center">
+                            No login required. Keys stay in your browser or device.
+                          </p>
                         </div>
                       </div>
                     ) : (
@@ -762,7 +845,11 @@ export function TollboothApp() {
                               <div className="flex justify-between gap-2">
                                 <span>Signer mode</span>
                                 <span className="font-mono-num font-semibold text-[#0A0A0A]">
-                                  {scheme === "mldsa65" ? "ML-DSA-65 (CAP-87)" : "Ed25519"}
+                                  {scheme === "mldsa65"
+                                    ? "ML-DSA-65 (CAP-87)"
+                                    : scheme === "passkey"
+                                      ? "Passkey (P-256)"
+                                      : "Ed25519"}
                                 </span>
                               </div>
                               <div className="flex justify-between gap-2">
@@ -780,8 +867,8 @@ export function TollboothApp() {
                                 />
                               </div>
                               <p className="text-[12px] text-[#737373]">
-                                Browser-only ephemeral keys. Drips 0.02 Circle USDC and recycles
-                                0.005 USDC back to the Testnet treasury.
+                                Browser or device-bound keys only. Drips 0.02 Circle USDC and
+                                recycles 0.005 USDC back to the Testnet treasury.
                               </p>
                             </div>
                           </motion.div>
