@@ -96,10 +96,13 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
   return (
     <section aria-label="Live Testnet Proof Lab" className="space-y-7 pt-2">
       <div className="max-w-xl">
-        <h1 className="text-[32px] sm:text-[42px] font-semibold tracking-[-0.04em] leading-[1.08] text-[#0F172A]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#DC2626]">
+          / Proof Lab
+        </p>
+        <h1 className="text-[34px] sm:text-[46px] font-bold tracking-[-0.048em] leading-[1.03] text-[#0A0A0A] mt-2">
           Try to break it.
         </h1>
-        <p className="text-[15.5px] text-[#475569] mt-2">
+        <p className="text-[15px] text-[#525252] mt-2">
           Three live attacks simulated on Stellar Testnet.
         </p>
       </div>
@@ -112,14 +115,14 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
             exit={{ opacity: 0, y: -6 }}
             transition={JELLY_GENTLE}
             role="alert"
-            className="rounded-2xl px-4 py-3 text-[13px] font-medium bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C]"
+            className="rounded-[12px] px-4 py-3 text-[13px] font-medium bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C]"
           >
             {errMsg}
           </motion.div>
         ) : null}
       </AnimatePresence>
 
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-3">
         {ATTACKS.map((item) => {
           const Icon = item.icon;
           const res = results[item.id];
@@ -127,18 +130,18 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
           return (
             <LiquidCard key={item.id} className="p-5 sm:p-6 h-full" innerClassName="flex flex-col">
               <div className="flex items-center justify-between gap-2">
-                <span className="w-10 h-10 rounded-2xl bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] inline-flex items-center justify-center shrink-0">
-                  <Icon className="w-5 h-5" strokeWidth={1.75} />
+                <span className="w-10 h-10 rounded-[10px] bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] inline-flex items-center justify-center shrink-0">
+                  <Icon className="w-5 h-5" strokeWidth={1.85} />
                 </span>
-                <span className="font-mono-num text-[12px] font-semibold text-[#B91C1C]">
+                <span className="font-mono-num text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#B91C1C]">
                   {item.tag}
                 </span>
               </div>
 
-              <h2 className="text-[19px] font-semibold tracking-[-0.02em] text-[#0F172A] mt-4">
+              <h2 className="text-[19px] font-bold tracking-[-0.03em] text-[#0A0A0A] mt-4">
                 {item.title}
               </h2>
-              <p className="text-[14px] text-[#475569] mt-1.5 flex-1">{item.short}</p>
+              <p className="text-[14px] text-[#525252] mt-1.5 flex-1">{item.short}</p>
 
               <JellyButton
                 variant="danger"

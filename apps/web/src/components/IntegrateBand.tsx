@@ -53,10 +53,13 @@ export function IntegrateBand() {
     <section aria-label="Audit evidence and integration" className="space-y-6 pt-2 min-w-0">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[32px] sm:text-[42px] font-semibold tracking-[-0.04em] leading-[1.08] text-[#0F172A]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B5290]">
+            / Audit
+          </p>
+          <h1 className="text-[34px] sm:text-[46px] font-bold tracking-[-0.048em] leading-[1.03] text-[#0A0A0A] mt-2">
             Proof &amp; audit.
           </h1>
-          <p className="text-[15.5px] text-[#475569] mt-2">
+          <p className="text-[15px] text-[#525252] mt-2">
             Verify transactions, compare prior art, or copy the call pattern.
           </p>
         </div>
@@ -176,11 +179,11 @@ export function IntegrateBand() {
                 <button
                   type="button"
                   onClick={copySnippet}
-                  className="jelly-btn-glass inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-full text-[12px] font-semibold shrink-0 cursor-pointer"
+                  className="jelly-btn-glass inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-[8px] text-[12px] font-semibold shrink-0 cursor-pointer"
                 >
                   {copied ? (
                     <>
-                      <Check className="w-3.5 h-3.5 text-[#0D9488]" strokeWidth={2} />
+                      <Check className="w-3.5 h-3.5 text-[#15803D]" strokeWidth={2} />
                       Copied
                     </>
                   ) : (
@@ -191,7 +194,7 @@ export function IntegrateBand() {
                   )}
                 </button>
               </div>
-              <pre className="p-4 rounded-[20px] text-[12.5px] leading-relaxed max-w-full overflow-x-auto bg-[#F1F5F9]/90 border border-[#CBD5E1]/70 text-[#0F172A]">
+              <pre className="p-4 rounded-[12px] text-[12.5px] leading-relaxed max-w-full overflow-x-auto bg-[#F5F5F5] border border-[#E5E5E5] text-[#0A0A0A]">
                 <code>{SDK_SNIPPET}</code>
               </pre>
               <div className="flex flex-wrap gap-2">
@@ -199,7 +202,7 @@ export function IntegrateBand() {
                   href={`${EXPLORER_BASE}/contract/${CONTRACTS.tollboxPaymaster}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3.5 rounded-full text-[12px] font-semibold text-[#1D4ED8]"
+                  className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3.5 rounded-[8px] text-[12px] font-semibold text-[#0B5290]"
                 >
                   Paymaster
                   <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
@@ -208,7 +211,7 @@ export function IntegrateBand() {
                   href={`${EXPLORER_BASE}/contract/${CONTRACTS.oz1080Repro}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3.5 rounded-full text-[12px] font-semibold text-[#B45309]"
+                  className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3.5 rounded-[8px] text-[12px] font-semibold text-[#B45309]"
                 >
                   OZ #1080 baseline
                   <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
@@ -217,7 +220,7 @@ export function IntegrateBand() {
                   href={`${EXPLORER_BASE}/contract/${CONTRACTS.demoTarget}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3.5 rounded-full text-[12px] font-semibold text-[#0F172A]"
+                  className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3.5 rounded-[8px] text-[12px] font-semibold text-[#0A0A0A]"
                 >
                   Demo target
                   <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
@@ -231,12 +234,12 @@ export function IntegrateBand() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.14, ease: "easeOut" }}
-              className="space-y-2.5 text-[13.5px] text-[#475569]"
+              className="space-y-2.5 text-[13.5px] text-[#525252]"
             >
               {HONESTY_ROWS.map((row) => (
                 <li key={row.text} className="liquid-subcard px-4 py-3 flex items-start gap-3">
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold shrink-0 mt-0.5 ${
+                    className={`px-2 py-0.5 rounded-[6px] text-[11px] font-semibold shrink-0 mt-0.5 ${
                       row.tone === "mint" ? "jelly-badge-mint" : "jelly-badge-amber"
                     }`}
                   >

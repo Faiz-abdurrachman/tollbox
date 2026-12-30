@@ -493,18 +493,20 @@ export function TollboothApp() {
                 transition={{ duration: 0.14, ease: "easeOut" }}
                 className="space-y-7 pt-2 sm:pt-4"
               >
-                {/* Crisp 12-word hero */}
                 <div className="max-w-2xl">
-                  <h1 className="text-[36px] sm:text-[50px] font-semibold tracking-[-0.04em] leading-[1.05] text-[#0F172A]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B5290]">
+                    / Counter
+                  </p>
+                  <h1 className="text-[36px] sm:text-[50px] font-bold tracking-[-0.048em] leading-[1.03] text-[#0A0A0A] mt-2">
                     Pay Stellar fees in USDC.
                   </h1>
-                  <p className="text-[16px] sm:text-[17.5px] text-[#475569] mt-3">
+                  <p className="text-[15.5px] sm:text-[17px] text-[#525252] mt-2.5">
                     Zero XLM needed. Live on Stellar Testnet.
                   </p>
                 </div>
 
                 {status?.treasury.lowBalance ? (
-                  <div className="rounded-2xl px-4 py-3 text-[13px] flex items-center gap-2 bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E]">
+                  <div className="rounded-[12px] px-4 py-3 text-[13px] flex items-center gap-2 bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E]">
                     <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={2} />
                     <span>
                       Demo USDC pool is low ({formatUnits(status.treasury.circleUsdcUnits)} left).
@@ -588,7 +590,7 @@ export function TollboothApp() {
                           value={note}
                           onChange={(e) => setNote(e.target.value.replace(/[^a-zA-Z0-9_]/g, ""))}
                           placeholder="Optional note (max 9 chars)"
-                          className="liquid-subcard w-full min-h-[44px] px-4 rounded-2xl text-[14px] text-[#0F172A] placeholder:text-[#94A3B8] outline-none"
+                          className="liquid-subcard w-full min-h-[44px] px-4 rounded-[10px] text-[14px] text-[#0A0A0A] placeholder:text-[#737373] outline-none"
                         />
 
                         <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -600,12 +602,16 @@ export function TollboothApp() {
                               className="w-full py-3"
                             >
                               {busyStep ? busyStep : "Create free demo account"}
-                              {busyStep ? null : <ArrowRight className="w-4 h-4" strokeWidth={2} />}
+                              {busyStep ? null : (
+                                <span className="w-6 h-6 rounded-[6px] bg-[#F4CE49] text-[#0A0A0A] inline-flex items-center justify-center ml-0.5">
+                                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.4} />
+                                </span>
+                              )}
                             </JellyButton>
                           ) : (
                             <>
                               <JellyButton
-                                variant="primary"
+                                variant="dark"
                                 onClick={payFeeCold}
                                 disabled={busyStep !== null}
                                 className="flex-1 py-3"
@@ -614,7 +620,7 @@ export function TollboothApp() {
                                   ? busyStep
                                   : `Pay ${formatUnits(status?.quote.finalFeeUnits ?? String(PROTOCOL_PARAMS.minFeeUsdcUnits))} USDC`}
                                 {busyStep ? null : (
-                                  <ArrowRight className="w-4 h-4" strokeWidth={2} />
+                                  <ArrowRight className="w-4 h-4" strokeWidth={2.2} />
                                 )}
                               </JellyButton>
                               <JellyButton
@@ -632,8 +638,8 @@ export function TollboothApp() {
                     ) : (
                       <div className="space-y-4">
                         <div className="liquid-subcard p-4 flex items-center gap-3">
-                          <Wallet className="w-4 h-4 text-[#2563EB] shrink-0" strokeWidth={1.85} />
-                          <p className="text-[13.5px] text-[#475569]">
+                          <Wallet className="w-4 h-4 text-[#0B5290] shrink-0" strokeWidth={1.85} />
+                          <p className="text-[13.5px] text-[#525252]">
                             Varial extension required. Classic G... accounts keep 1.5 XLM reserve.
                           </p>
                         </div>
@@ -649,7 +655,7 @@ export function TollboothApp() {
                         ) : (
                           <div className="flex gap-2.5">
                             <JellyButton
-                              variant="primary"
+                              variant="dark"
                               onClick={payFeeWithWallet}
                               disabled={busyStep !== null}
                               className="flex-1 py-3"
@@ -672,7 +678,7 @@ export function TollboothApp() {
                           exit={{ opacity: 0, y: -4 }}
                           transition={JELLY_GENTLE}
                           role="alert"
-                          className="rounded-2xl px-4 py-3 text-[13px] font-medium bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] break-key"
+                          className="rounded-[10px] px-4 py-3 text-[13px] font-medium bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] break-key"
                         >
                           {errorMsg}
                         </motion.div>
@@ -680,15 +686,15 @@ export function TollboothApp() {
                     </AnimatePresence>
 
                     {/* Progressive-disclosure drawer for technical & budget telemetry */}
-                    <div className="border-t border-[#CBD5E1]/60 pt-3">
+                    <div className="border-t border-[#E5E5E5] pt-3">
                       <button
                         type="button"
                         onClick={() => setDetailsOpen((v) => !v)}
                         aria-expanded={detailsOpen}
-                        className="w-full flex items-center justify-between text-[13px] font-medium text-[#64748B] hover:text-[#0F172A] transition-colors cursor-pointer"
+                        className="w-full flex items-center justify-between text-[13px] font-medium text-[#525252] hover:text-[#0A0A0A] transition-colors cursor-pointer"
                       >
                         <span className="inline-flex items-center gap-1.5">
-                          <ShieldCheck className="w-4 h-4 text-[#0D9488]" strokeWidth={1.75} />
+                          <ShieldCheck className="w-4 h-4 text-[#15803D]" strokeWidth={1.85} />
                           Session &amp; budget details
                         </span>
                         <ChevronDown
@@ -707,28 +713,28 @@ export function TollboothApp() {
                             transition={JELLY_GENTLE}
                             className="overflow-hidden"
                           >
-                            <div className="pt-3.5 space-y-2.5 text-[12.5px] text-[#475569]">
+                            <div className="pt-3.5 space-y-2.5 text-[12.5px] text-[#525252]">
                               <div className="flex justify-between gap-2">
                                 <span>Signer mode</span>
-                                <span className="font-mono-num font-semibold text-[#0F172A]">
+                                <span className="font-mono-num font-semibold text-[#0A0A0A]">
                                   {scheme === "mldsa65" ? "ML-DSA-65 (CAP-87)" : "Ed25519"}
                                 </span>
                               </div>
                               <div className="flex justify-between gap-2">
                                 <span>Tenant #1 daily cap</span>
-                                <span className="font-mono-num font-semibold text-[#0F172A]">
+                                <span className="font-mono-num font-semibold text-[#0A0A0A]">
                                   {status
                                     ? `${formatUnits(status.tenant.daySpentUnits)} / ${formatUnits(status.tenant.dailyCapUnits)} USDC`
                                     : "-"}
                                 </span>
                               </div>
-                              <div className="h-1.5 w-full rounded-full bg-[#DCE7F5] overflow-hidden">
+                              <div className="h-1.5 w-full rounded-full bg-[#E5E5E5] overflow-hidden">
                                 <div
-                                  className="h-full rounded-full bg-gradient-to-r from-[#2563EB] to-[#0D9488]"
+                                  className="h-full rounded-full bg-[#0B5290]"
                                   style={{ width: `${tenantSpentPct}%` }}
                                 />
                               </div>
-                              <p className="text-[12px] text-[#64748B]">
+                              <p className="text-[12px] text-[#737373]">
                                 Browser-only ephemeral keys. Drips 0.02 Circle USDC and recycles
                                 0.005 USDC back to the Testnet treasury.
                               </p>

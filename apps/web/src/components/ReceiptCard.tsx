@@ -65,14 +65,16 @@ export function ReceiptCard({
     <ObsidianGlassCard className="p-5 sm:p-6" aria-label="Live receipt">
       <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[12px] font-medium text-[#7DD3FC]">Testnet receipt</p>
-          <h2 className="text-[22px] font-semibold tracking-[-0.03em] text-white mt-0.5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#F4CE49]">
+            Testnet receipt
+          </p>
+          <h2 className="text-[22px] font-bold tracking-[-0.03em] text-white mt-0.5">
             {receipt ? "Payment cleared" : "Fee preview"}
           </h2>
         </div>
 
         <span
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11.5px] font-semibold shrink-0 ${
+          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] text-[11.5px] font-semibold shrink-0 ${
             receipt ? "jelly-badge-mint-dark" : "jelly-badge-sky-dark"
           }`}
         >
@@ -91,21 +93,21 @@ export function ReceiptCard({
         {receipt ? (
           <motion.div
             key={receipt.hash}
-            initial={{ opacity: 0, y: 8 }}
+            initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={JELLY_GENTLE}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.14, ease: "easeOut" }}
             className="space-y-4"
           >
-            <div className="rounded-[20px] bg-white/[0.06] border border-white/[0.12] px-4 py-4 flex items-center justify-between gap-3">
+            <div className="rounded-[12px] bg-white/[0.06] border border-white/[0.12] px-4 py-4 flex items-center justify-between gap-3">
               <div>
-                <p className="text-[12px] text-[#94A3B8]">User XLM</p>
-                <p className="font-mono-num text-[26px] font-bold tracking-[-0.03em] text-[#6EE7B7]">
+                <p className="text-[12px] text-[#A3A3A3]">User XLM</p>
+                <p className="font-mono-num text-[26px] font-bold tracking-[-0.03em] text-[#4ADE80]">
                   {receipt.userXlmBalance}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-[12px] text-[#94A3B8]">Fee paid</p>
+                <p className="text-[12px] text-[#A3A3A3]">Fee paid</p>
                 <p className="font-mono-num text-[20px] font-semibold text-white">
                   {formatUnits(receipt.usdcChargedUnits)} USDC
                 </p>
@@ -122,7 +124,7 @@ export function ReceiptCard({
               type="button"
               onClick={() => setDetailsOpen((v) => !v)}
               aria-expanded={detailsOpen}
-              className="w-full flex items-center justify-between text-[12.5px] font-medium text-[#94A3B8] hover:text-white transition-colors pt-1 cursor-pointer"
+              className="w-full flex items-center justify-between text-[12.5px] font-medium text-[#A3A3A3] hover:text-white transition-colors pt-1 cursor-pointer"
             >
               <span>Technical receipt</span>
               <ChevronDown
@@ -153,7 +155,7 @@ export function ReceiptCard({
                       value={`#${receipt.nonceUsed} / ${receipt.ledger.toLocaleString("en-US")}`}
                     />
                   </dl>
-                  <p className="font-mono-num text-[11px] text-[#94A3B8] break-key mt-2">
+                  <p className="font-mono-num text-[11px] text-[#A3A3A3] break-key mt-2">
                     {receipt.accountId}
                   </p>
                 </motion.div>
@@ -164,10 +166,10 @@ export function ReceiptCard({
               href={receipt.explorerUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 w-full min-h-[44px] rounded-full bg-[#38BDF8]/18 hover:bg-[#38BDF8]/26 border border-[#7DD3FC]/35 text-[#E0F2FE] text-[13px] font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 w-full min-h-[46px] rounded-[10px] bg-[#F4CE49] hover:bg-[#ECC436] border-[1.5px] border-[#0A0A0A] text-[#0A0A0A] text-[13px] font-semibold transition-colors"
             >
               View on Stellar Expert
-              <ArrowUpRight className="w-4 h-4" strokeWidth={2} />
+              <ArrowUpRight className="w-4 h-4" strokeWidth={2.2} />
             </a>
           </motion.div>
         ) : (
