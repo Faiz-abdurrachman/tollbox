@@ -29,7 +29,7 @@
       "v1WasmHash": "bc5e3ba833613c82043eab57492833c59f1841599ca57d53749a21053286ef07",
       "v1WasmSizeBytes": 5730,
       "mldsaContext": "stellar-soroban-auth/v1",
-      "passkeyProofTx": "b1e63215d4dc88515fba77531add8daadf835a2ebc5f90e9a8c59c9c1a155f76",
+      "p256WebAuthnProofTx": "b1e63215d4dc88515fba77531add8daadf835a2ebc5f90e9a8c59c9c1a155f76",
       "note": "Shared Wasm deployed per user C... smart account (Ed25519, ML-DSA-65, or WebAuthn Passkey secp256r1)."
     },
     "oz1080Repro": {
