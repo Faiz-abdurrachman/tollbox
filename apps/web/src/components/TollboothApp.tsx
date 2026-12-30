@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Fingerprint,
   KeyRound,
+  Loader2,
   ShieldCheck,
   Trash2,
   Wallet,
@@ -30,6 +31,7 @@ import {
 import { ConnectModal, type ConnectChoice } from "./ConnectModal";
 import { FlowDiagram } from "./FlowDiagram";
 import { IntegrateBand } from "./IntegrateBand";
+import { LiveProgressPanel, type LiveProgressState } from "./LiveProgressPanel";
 import { ProofLab } from "./ProofLab";
 import { LiveReceipt, ReceiptCard } from "./ReceiptCard";
 import { SiteFooter } from "./SiteFooter";
@@ -115,6 +117,7 @@ export function TollboothApp() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
   const [busyStep, setBusyStep] = useState<string | null>(null);
+  const [liveProgress, setLiveProgress] = useState<LiveProgressState | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const signerRef = useRef<EphemeralSigner | null>(null);
@@ -199,7 +202,32 @@ export function TollboothApp() {
     const myReq = ++reqIdRef.current;
     setErrorMsg(null);
     setReceipt(null);
-    setBusyStep("Creating key...");
+
+    const steps = [
+      {
+        id: "key",
+        label:
+          scheme === "passkey"
+            ? "Confirming device Passkey"
+            : scheme === "mldsa65"
+              ? "Generating ML-DSA-65 keypair"
+              : "Generating local Ed25519 key",
+        detail: scheme === "passkey" ? "WebAuthn P-256" : "Browser memory only",
+      },
+      {
+        id: "deploy",
+        label: "Deploying 0.00 XLM smart account",
+        detail: "Stellar Testnet · CAP-71",
+      },
+      {
+        id: "drip",
+        label: "Dripping 0.02 Circle USDC",
+        detail: "Real Testnet SAC",
+      },
+    ] as const;
+
+    setBusyStep(scheme === "passkey" ? "Confirm Passkey (1/3)..." : "Generating key (1/3)...");
+    setLiveProgress({ title: "Creating zero-XLM account", steps, activeIndex: 0 });
 
     try {
       let signer: EphemeralSigner;
@@ -216,7 +244,6 @@ export function TollboothApp() {
             "Passkeys are unavailable on this browser. Try Ed25519 or ML-DSA-65.",
           );
         }
-        setBusyStep("Waiting for passkey...");
         const cred = await createPasskeySigner();
         if (myReq !== reqIdRef.current) return;
         signer = {
@@ -234,7 +261,8 @@ export function TollboothApp() {
       }
       signerRef.current = signer;
 
-      setBusyStep("Deploying account...");
+      setBusyStep("Deploying account (2/3)...");
+      setLiveProgress({ title: "Creating zero-XLM account", steps, activeIndex: 1 });
       const deployRes = await fetch("/api/provision", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -250,7 +278,8 @@ export function TollboothApp() {
         throw new Error(deployJson.error || "Deploy failed. Try again.");
       }
 
-      setBusyStep("Adding 0.02 USDC...");
+      setBusyStep("Dripping 0.02 USDC (3/3)...");
+      setLiveProgress({ title: "Creating zero-XLM account", steps, activeIndex: 2 });
       const dripRes = await fetch("/api/provision", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -275,7 +304,10 @@ export function TollboothApp() {
         setErrorMsg(err instanceof Error ? err.message : "Setup failed. Try again.");
       }
     } finally {
-      if (myReq === reqIdRef.current) setBusyStep(null);
+      if (myReq === reqIdRef.current) {
+        setBusyStep(null);
+        setLiveProgress(null);
+      }
     }
   }
 
@@ -287,7 +319,30 @@ export function TollboothApp() {
     }
     const myReq = ++reqIdRef.current;
     setErrorMsg(null);
-    setBusyStep("Simulating fee...");
+
+    const steps = [
+      {
+        id: "sim",
+        label: "Quoting Reflector & simulating",
+        detail: "2-pass Soroban preflight",
+      },
+      {
+        id: "sign",
+        label:
+          signer.scheme === "passkey"
+            ? "Confirming Face ID / Touch ID"
+            : "Signing auth entry locally",
+        detail: signer.scheme === "passkey" ? "WebAuthn P-256" : "Zero server custody",
+      },
+      {
+        id: "relay",
+        label: "Settling on Stellar Testnet",
+        detail: "Atomic USDC fee + Nonce + 1",
+      },
+    ] as const;
+
+    setBusyStep("Simulating fee (1/3)...");
+    setLiveProgress({ title: "Settling zero-XLM payment", steps, activeIndex: 0 });
 
     try {
       const prepRes = await fetch("/api/prepare", {
@@ -305,8 +360,9 @@ export function TollboothApp() {
       }
 
       setBusyStep(
-        signer.scheme === "passkey" ? "Confirm passkey..." : "Signing locally...",
+        signer.scheme === "passkey" ? "Confirm passkey (2/3)..." : "Signing locally (2/3)...",
       );
+      setLiveProgress({ title: "Settling zero-XLM payment", steps, activeIndex: 1 });
       const ctxBytes = new TextEncoder().encode(MLDSA_CONTEXT);
       const signedAuths: Array<
         | {
@@ -364,7 +420,8 @@ export function TollboothApp() {
         }
       }
 
-      setBusyStep("Settling on Testnet...");
+      setBusyStep("Settling on Testnet (3/3)...");
+      setLiveProgress({ title: "Settling zero-XLM payment", steps, activeIndex: 2 });
       const relayRes = await fetch("/api/relay", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -416,18 +473,28 @@ export function TollboothApp() {
         setErrorMsg(err instanceof Error ? err.message : "Payment failed. Try again.");
       }
     } finally {
-      if (myReq === reqIdRef.current) setBusyStep(null);
+      if (myReq === reqIdRef.current) {
+        setBusyStep(null);
+        setLiveProgress(null);
+      }
     }
   }
 
   async function connectVarialWallet() {
     setErrorMsg(null);
+    const steps = [
+      { id: "ext", label: "Checking Varial extension", detail: "Browser wallet" },
+      { id: "perm", label: "Approve access in Varial", detail: "Public key only" },
+    ] as const;
+    setBusyStep("Connecting wallet...");
+    setLiveProgress({ title: "Connecting Varial wallet", steps, activeIndex: 0 });
     try {
       const varial = await import("@stellar/varial-sdk");
       const conn = await varial.isConnected();
       if (!conn.isConnected) {
         throw new Error("Varial extension not found. Use Demo mode to try without a wallet.");
       }
+      setLiveProgress({ title: "Connecting Varial wallet", steps, activeIndex: 1 });
       const access = await varial.requestAccess();
       if (access.error) {
         throw new Error(access.error.message || "Wallet access denied.");
@@ -435,13 +502,22 @@ export function TollboothApp() {
       setWalletAddr(access.address);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Wallet connection failed.");
+    } finally {
+      setBusyStep(null);
+      setLiveProgress(null);
     }
   }
 
   async function payFeeWithWallet() {
     if (!walletAddr) return;
     setErrorMsg(null);
-    setBusyStep("Preparing wallet prompt...");
+    const steps = [
+      { id: "prep", label: "Preparing auth entry", detail: "Live Reflector quote" },
+      { id: "sign", label: "Approve signature in Varial", detail: "Extension prompt" },
+      { id: "relay", label: "Settling on Stellar Testnet", detail: "Atomic USDC fee" },
+    ] as const;
+    setBusyStep("Preparing prompt (1/3)...");
+    setLiveProgress({ title: "Settling via Varial wallet", steps, activeIndex: 0 });
     try {
       const varial = await import("@stellar/varial-sdk");
       const prepRes = await fetch("/api/prepare", {
@@ -452,6 +528,8 @@ export function TollboothApp() {
       const prep = await prepRes.json();
       if (!prepRes.ok) throw new Error(prep.error || "Prepare failed.");
 
+      setBusyStep("Approve in Varial (2/3)...");
+      setLiveProgress({ title: "Settling via Varial wallet", steps, activeIndex: 1 });
       const signedAuths = [];
       for (const item of prep.authPayloads as Array<{ entryBase64: string }>) {
         const res = await varial.signAuthEntry(item.entryBase64, {
@@ -469,7 +547,8 @@ export function TollboothApp() {
         });
       }
 
-      setBusyStep("Settling on Testnet...");
+      setBusyStep("Settling on Testnet (3/3)...");
+      setLiveProgress({ title: "Settling via Varial wallet", steps, activeIndex: 2 });
       const relayRes = await fetch("/api/relay", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -507,6 +586,7 @@ export function TollboothApp() {
       setErrorMsg(err instanceof Error ? err.message : "Wallet relay failed.");
     } finally {
       setBusyStep(null);
+      setLiveProgress(null);
     }
   }
 
@@ -592,11 +672,14 @@ export function TollboothApp() {
                 className="space-y-8 pt-2 sm:pt-4"
               >
                 <div className="max-w-2xl">
-                  <h1 className="display-tight text-[36px] sm:text-[48px] font-bold leading-[1.06] text-[#0A0B0E]">
+                  <h1 className="display-tight text-[32px] sm:text-[48px] font-bold leading-[1.06] text-[#0A0B0E]">
                     Pay Stellar fees in USDC.
                   </h1>
-                  <p className="text-[15.5px] sm:text-[17px] text-[#52525B] mt-2.5 leading-[1.55]">
-                    Create a zero-XLM smart account in your browser and settle a live Testnet transaction in Circle USDC.
+                  <p className="text-[14.5px] sm:text-[17px] text-[#52525B] mt-2 leading-[1.5]">
+                    <span className="sm:hidden">Real Stellar Testnet · 0.00 XLM.</span>
+                    <span className="hidden sm:inline">
+                      Create a zero-XLM smart account in your browser and settle a live Testnet transaction in Circle USDC.
+                    </span>
                   </p>
                 </div>
 
@@ -612,7 +695,7 @@ export function TollboothApp() {
 
                 {/* Primary 2-column Counter + Live Perforated Receipt */}
                 <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] items-start">
-                  <LiquidCard className="p-6 sm:p-7" innerClassName="space-y-5">
+                  <LiquidCard className="p-5 sm:p-7" innerClassName="space-y-4 sm:space-y-5">
                     <div className="flex items-center justify-between gap-3">
                       <LiquidTabBar
                         tabs={[
@@ -626,18 +709,18 @@ export function TollboothApp() {
                         }}
                         layoutId="entryModeBubble"
                       />
-                      <span className="font-mono-code text-[12px] font-semibold text-[#15803D] bg-[#E8F8EE] px-2.5 py-1 rounded-full">
+                      <span className="font-mono-code text-[11.5px] sm:text-[12px] font-semibold text-[#15803D] bg-[#E8F8EE] px-2.5 py-1 rounded-full shrink-0">
                         {mode === "cold" ? "0.00 XLM" : "1.5 XLM G..."}
                       </span>
                     </div>
 
                     {mode === "cold" ? (
-                      <div className="space-y-5">
-                        <div className="space-y-2.5">
-                          <span className="text-[12.5px] font-semibold text-[#52525B]">
+                      <div className="space-y-4 sm:space-y-5">
+                        <div className="space-y-2">
+                          <span className="text-[12px] sm:text-[12.5px] font-semibold text-[#52525B]">
                             Account signer
                           </span>
-                          <div className="grid grid-cols-3 gap-2.5">
+                          <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                             {(
                               [
                                 {
@@ -667,19 +750,20 @@ export function TollboothApp() {
                                   key={item.id}
                                   type="button"
                                   onClick={() => handleSchemeChange(item.id)}
-                                  className={`text-left rounded-[12px] px-3 sm:px-3.5 py-3 border transition-colors cursor-pointer min-w-0 ${
+                                  disabled={busyStep !== null}
+                                  className={`text-left rounded-[12px] px-2.5 sm:px-3.5 py-2.5 sm:py-3 border transition-colors cursor-pointer disabled:opacity-60 min-w-0 ${
                                     active
                                       ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0B0E]"
                                       : "bg-[#F5F5F7] border-[#E5E5E7] hover:border-[#D2D2D7] text-[#0A0B0E]"
                                   }`}
                                 >
                                   <Icon
-                                    className={`w-4 h-4 mb-2 ${
+                                    className={`w-4 h-4 mb-1.5 sm:mb-2 ${
                                       active ? "text-[#0B5290]" : "text-[#71717A]"
                                     }`}
                                     strokeWidth={2}
                                   />
-                                  <p className="text-[12.5px] sm:text-[13.5px] font-bold whitespace-nowrap">
+                                  <p className="text-[12px] sm:text-[13.5px] font-bold whitespace-nowrap">
                                     {item.title}
                                   </p>
                                   <p className="text-[10.5px] sm:text-[11.5px] text-[#71717A] mt-0.5 whitespace-nowrap">
@@ -691,49 +775,51 @@ export function TollboothApp() {
                           </div>
                         </div>
 
-                        <div className="space-y-2.5">
-                          <span className="text-[12.5px] font-semibold text-[#52525B]">
+                        <div className="space-y-2">
+                          <span className="text-[12px] sm:text-[12.5px] font-semibold text-[#52525B]">
                             Fee asset
                           </span>
                           <div className="grid grid-cols-2 gap-2.5">
                             <button
                               type="button"
                               onClick={() => setAssetTab("USDC")}
-                              className={`text-left rounded-[12px] px-4 py-3 border transition-colors cursor-pointer ${
+                              disabled={busyStep !== null}
+                              className={`text-left rounded-[12px] px-3.5 sm:px-4 py-2.5 sm:py-3 border transition-colors cursor-pointer disabled:opacity-60 ${
                                 assetTab === "USDC"
                                   ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0B0E]"
                                   : "bg-[#F5F5F7] border-[#E5E5E7] hover:border-[#D2D2D7] text-[#0A0B0E]"
                               }`}
                             >
-                              <p className="text-[13.5px] font-bold">USDC</p>
-                              <p className="text-[11.5px] text-[#71717A] mt-0.5">
-                                Real Circle Testnet
+                              <p className="text-[13px] sm:text-[13.5px] font-bold">USDC</p>
+                              <p className="text-[11px] sm:text-[11.5px] text-[#71717A] mt-0.5">
+                                Circle Testnet
                               </p>
                             </button>
                             <button
                               type="button"
                               onClick={() => setAssetTab("EURC")}
-                              className={`text-left rounded-[12px] px-4 py-3 border transition-colors cursor-pointer ${
+                              disabled={busyStep !== null}
+                              className={`text-left rounded-[12px] px-3.5 sm:px-4 py-2.5 sm:py-3 border transition-colors cursor-pointer disabled:opacity-60 ${
                                 assetTab === "EURC"
                                   ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0B0E]"
                                   : "bg-[#F5F5F7] border-[#E5E5E7] hover:border-[#D2D2D7] text-[#0A0B0E]"
                               }`}
                             >
-                              <p className="text-[13.5px] font-bold">EURC</p>
-                              <p className="text-[11.5px] text-[#71717A] mt-0.5">
-                                Live oracle quote
+                              <p className="text-[13px] sm:text-[13.5px] font-bold">EURC</p>
+                              <p className="text-[11px] sm:text-[11.5px] text-[#71717A] mt-0.5">
+                                Live quote
                               </p>
                             </button>
                           </div>
                         </div>
 
                         {assetTab === "EURC" ? (
-                          <p className="text-[12.5px] font-mono-code text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-[11px] px-3.5 py-2.5">
+                          <p className="text-[12px] sm:text-[12.5px] font-mono-code text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-[11px] px-3.5 py-2.5">
                             Live quote ~
                             {status?.quote.eurcEstimatedRawUnits
                               ? formatUnits(status.quote.eurcEstimatedRawUnits)
                               : "-"}{" "}
-                            EURC. Demo settles in Circle USDC.
+                            EURC · settles in USDC.
                           </p>
                         ) : null}
 
@@ -744,18 +830,28 @@ export function TollboothApp() {
                           maxLength={9}
                           value={note}
                           onChange={(e) => setNote(e.target.value.replace(/[^a-zA-Z0-9_]/g, ""))}
-                          placeholder="Optional on-chain memo (max 9 chars)"
-                          className="liquid-subcard w-full min-h-[46px] px-4 rounded-[11px] text-[14px] text-[#0A0B0E] placeholder:text-[#71717A] outline-none"
+                          placeholder="Optional memo (max 9 chars)"
+                          className="liquid-subcard w-full min-h-[44px] sm:min-h-[46px] px-4 rounded-[11px] text-[14px] text-[#0A0B0E] placeholder:text-[#71717A] outline-none"
                         />
 
                         {/* Clean minimal 2-step progress rail */}
-                        <div className="space-y-2 pt-0.5">
-                          <div className="flex items-center justify-between text-[12px] font-medium">
-                            <span className={!provisioned ? "text-[#0B5290] font-semibold" : "text-[#15803D] font-semibold"}>
-                              1. {scheme === "passkey" ? "Create Passkey + 0.02 USDC" : "Create key + 0.02 USDC"}
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between text-[11.5px] sm:text-[12px] font-medium">
+                            <span
+                              className={
+                                !provisioned
+                                  ? "text-[#0B5290] font-semibold"
+                                  : "text-[#15803D] font-semibold"
+                              }
+                            >
+                              1. {scheme === "passkey" ? "Passkey + 0.02 USDC" : "Key + 0.02 USDC"}
                             </span>
-                            <span className={provisioned ? "text-[#0B5290] font-semibold" : "text-[#71717A]"}>
-                              2. Sign &amp; settle
+                            <span
+                              className={
+                                provisioned ? "text-[#0B5290] font-semibold" : "text-[#71717A]"
+                              }
+                            >
+                              2. Sign &amp; pay
                             </span>
                           </div>
                           <div className="h-[3px] w-full rounded-full bg-[#ECECEF] overflow-hidden">
@@ -767,7 +863,7 @@ export function TollboothApp() {
                           </div>
                         </div>
 
-                        <div className="space-y-2.5 pt-1">
+                        <div className="space-y-2.5 pt-0.5">
                           <div className="flex flex-wrap items-center gap-2.5">
                             {!provisioned ? (
                               <JellyButton
@@ -776,11 +872,21 @@ export function TollboothApp() {
                                 disabled={busyStep !== null}
                                 className="w-full py-3.5"
                               >
-                                {busyStep ? busyStep : "Create free demo account"}
-                                {busyStep ? null : (
-                                  <span className="w-6 h-6 rounded-[6px] bg-[#F4CE49] text-[#0A0B0E] inline-flex items-center justify-center ml-0.5">
-                                    <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.4} />
-                                  </span>
+                                {busyStep ? (
+                                  <>
+                                    <Loader2
+                                      className="w-4 h-4 text-[#F4CE49] animate-spin shrink-0"
+                                      strokeWidth={2.3}
+                                    />
+                                    <span>{busyStep}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <span>Create free demo account</span>
+                                    <span className="w-6 h-6 rounded-[6px] bg-[#F4CE49] text-[#0A0B0E] inline-flex items-center justify-center ml-0.5">
+                                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.4} />
+                                    </span>
+                                  </>
                                 )}
                               </JellyButton>
                             ) : (
@@ -791,11 +897,26 @@ export function TollboothApp() {
                                   disabled={busyStep !== null}
                                   className="flex-1 py-3.5"
                                 >
-                                  {busyStep
-                                    ? busyStep
-                                    : `Pay ${formatUnits(status?.quote.finalFeeUnits ?? String(PROTOCOL_PARAMS.minFeeUsdcUnits))} USDC`}
-                                  {busyStep ? null : (
-                                    <ArrowRight className="w-4 h-4" strokeWidth={2.2} />
+                                  {busyStep ? (
+                                    <>
+                                      <Loader2
+                                        className="w-4 h-4 animate-spin shrink-0"
+                                        strokeWidth={2.3}
+                                      />
+                                      <span>{busyStep}</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <span>
+                                        Pay{" "}
+                                        {formatUnits(
+                                          status?.quote.finalFeeUnits ??
+                                            String(PROTOCOL_PARAMS.minFeeUsdcUnits),
+                                        )}{" "}
+                                        USDC
+                                      </span>
+                                      <ArrowRight className="w-4 h-4" strokeWidth={2.2} />
+                                    </>
                                   )}
                                 </JellyButton>
                                 <JellyButton
@@ -809,27 +930,49 @@ export function TollboothApp() {
                               </>
                             )}
                           </div>
-                          <p className="text-[11.5px] text-[#71717A] text-center">
-                            Keys stay in your browser or device enclave — zero server custody.
-                          </p>
+
+                          {/* Rich real-time multi-stage loading telemetry */}
+                          <LiveProgressPanel progress={liveProgress} tone="light" />
+
+                          {!liveProgress ? (
+                            <p className="text-[11.5px] text-[#71717A] text-center">
+                              Local keys · Zero server custody.
+                            </p>
+                          ) : null}
                         </div>
                       </div>
                     ) : (
                       <div className="space-y-4">
-                        <div className="liquid-subcard p-4 flex items-center gap-3">
+                        <div className="liquid-subcard p-3.5 sm:p-4 flex items-center gap-3">
                           <Wallet className="w-4 h-4 text-[#0B5290] shrink-0" strokeWidth={1.85} />
-                          <p className="text-[13.5px] text-[#52525B]">
-                            Connect an existing Stellar Varial extension account (classic G... accounts keep Stellar&apos;s 1.5 XLM reserve).
+                          <p className="text-[13px] sm:text-[13.5px] text-[#52525B]">
+                            <span className="sm:hidden">Varial extension · 1.5 XLM G...</span>
+                            <span className="hidden sm:inline">
+                              Connect an existing Stellar Varial extension account (classic G... accounts keep Stellar&apos;s 1.5 XLM reserve).
+                            </span>
                           </p>
                         </div>
                         {!walletAddr ? (
                           <JellyButton
                             variant="primary"
                             onClick={connectVarialWallet}
+                            disabled={busyStep !== null}
                             className="w-full py-3.5"
                           >
-                            Connect Varial wallet
-                            <ArrowRight className="w-4 h-4" strokeWidth={2} />
+                            {busyStep ? (
+                              <>
+                                <Loader2
+                                  className="w-4 h-4 text-[#F4CE49] animate-spin shrink-0"
+                                  strokeWidth={2.3}
+                                />
+                                <span>{busyStep}</span>
+                              </>
+                            ) : (
+                              <>
+                                <span>Connect Varial wallet</span>
+                                <ArrowRight className="w-4 h-4" strokeWidth={2} />
+                              </>
+                            )}
                           </JellyButton>
                         ) : (
                           <div className="flex gap-2.5">
@@ -839,13 +982,24 @@ export function TollboothApp() {
                               disabled={busyStep !== null}
                               className="flex-1 py-3.5"
                             >
-                              {busyStep ? busyStep : "Sign and pay in USDC"}
+                              {busyStep ? (
+                                <>
+                                  <Loader2
+                                    className="w-4 h-4 animate-spin shrink-0"
+                                    strokeWidth={2.3}
+                                  />
+                                  <span>{busyStep}</span>
+                                </>
+                              ) : (
+                                "Sign and pay in USDC"
+                              )}
                             </JellyButton>
                             <JellyButton variant="glass" onClick={() => setWalletAddr(null)}>
                               Disconnect
                             </JellyButton>
                           </div>
                         )}
+                        <LiveProgressPanel progress={liveProgress} tone="light" />
                       </div>
                     )}
 
@@ -930,6 +1084,7 @@ export function TollboothApp() {
 
                   <ReceiptCard
                     receipt={receipt}
+                    busyProgress={liveProgress}
                     provisionedAccount={provisioned}
                     xlmUsd={status?.oracle.xlm?.usd ?? null}
                     eurcUsd={status?.oracle.eurc?.usd ?? null}

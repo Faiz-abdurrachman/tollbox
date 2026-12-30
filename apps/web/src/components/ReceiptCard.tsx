@@ -2,8 +2,16 @@
 
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, CheckCircle2, ChevronDown, Clock3, ShieldCheck } from "lucide-react";
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  ChevronDown,
+  Clock3,
+  Loader2,
+  ShieldCheck,
+} from "lucide-react";
 import { STACK_BENCHMARK, formatUnits } from "@/lib/constants";
+import { type LiveProgressState } from "./LiveProgressPanel";
 import { ObsidianGlassCard } from "./glass/LiquidPrimitives";
 import { JELLY_GENTLE } from "./glass/jelly";
 import { TollboxMark } from "./TollboxMark";
@@ -30,6 +38,7 @@ export interface LiveReceipt {
 
 interface ReceiptCardProps {
   receipt: LiveReceipt | null;
+  busyProgress?: LiveProgressState | null;
   provisionedAccount: {
     accountId: string;
     scheme: "ed25519" | "mldsa65" | "passkey";
@@ -73,12 +82,18 @@ function Row({
 
 export function ReceiptCard({
   receipt,
+  busyProgress = null,
   provisionedAccount,
   xlmUsd,
   eurcUsd,
   activeQuoteUnits,
 }: ReceiptCardProps) {
   const [detailsOpen, setDetailsOpen] = useState(false);
+
+  const activeStep =
+    busyProgress && busyProgress.steps[busyProgress.activeIndex]
+      ? busyProgress.steps[busyProgress.activeIndex]
+      : null;
 
   return (
     <ObsidianGlassCard className="p-6 sm:p-7" aria-label="Live toll ticket receipt">
@@ -91,29 +106,49 @@ export function ReceiptCard({
               Tollbox ticket · Protocol 30
             </p>
             <h2 className="display-tight text-[23px] font-bold text-white mt-0.5 leading-tight">
-              {receipt ? "Payment cleared" : "Live fee preview"}
+              {busyProgress
+                ? activeStep?.label ?? busyProgress.title
+                : receipt
+                  ? "Payment cleared"
+                  : "Live fee preview"}
             </h2>
           </div>
         </div>
 
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] text-[11.5px] font-semibold shrink-0 ${
-            receipt ? "jelly-badge-mint-dark" : "jelly-badge-sky-dark"
+            busyProgress
+              ? "jelly-badge-sky-dark"
+              : receipt
+                ? "jelly-badge-mint-dark"
+                : "jelly-badge-sky-dark"
           }`}
         >
-          {receipt ? (
+          {busyProgress ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={2.2} />
+          ) : receipt ? (
             <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2.2} />
           ) : (
             <Clock3 className="w-3.5 h-3.5" strokeWidth={2.1} />
           )}
-          {receipt ? "Cleared" : "Ready"}
+          {busyProgress
+            ? `${Math.min(busyProgress.activeIndex + 1, busyProgress.steps.length)}/${busyProgress.steps.length}`
+            : receipt
+              ? "Cleared"
+              : "Ready"}
         </span>
       </div>
 
-      {/* Signature Perforated Ticket Cut Divider (matches Porcelain #F5F5F7 canvas cleanly) */}
+      {/* Signature Perforated Ticket Cut Divider (pulses live while processing) */}
       <div className="relative my-5 flex items-center" aria-hidden="true">
         <span className="absolute -left-[35px] sm:-left-[39px] w-5 h-5 rounded-full bg-[#F5F5F7]" />
-        <div className="w-full border-t border-dashed border-white/20" />
+        {busyProgress ? (
+          <div className="relative w-full h-[2px] rounded-full bg-white/15 overflow-hidden">
+            <span className="progress-shimmer absolute inset-y-0 left-0 w-[42%] rounded-full bg-gradient-to-r from-transparent via-[#F4CE49] to-transparent" />
+          </div>
+        ) : (
+          <div className="w-full border-t border-dashed border-white/20" />
+        )}
         <span className="absolute -right-[35px] sm:-right-[39px] w-5 h-5 rounded-full bg-[#F5F5F7]" />
       </div>
 

@@ -306,3 +306,24 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(10, 11, 14, 0.38);
 }
+
+@keyframes progress-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.progress-shimmer {
+  animation: progress-slide 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-shimmer {
+    animation: none;
+    transform: translateX(0);
+    width: 100%;
+  }
+}
