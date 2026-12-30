@@ -14,7 +14,9 @@ import {
   X,
 } from "lucide-react";
 import { CONTRACTS } from "@/lib/constants";
+import { TollboxMark } from "../TollboxMark";
 import { LedgerHeroStage } from "./LedgerHeroStage";
+import { ProblemDataStrip } from "./ProblemDataStrip";
 
 const CORE_FEATURES = [
   {
@@ -143,6 +145,8 @@ export function LandingPage() {
               </p>
             </div>
           </div>
+
+          <ProblemDataStrip />
         </section>
 
         {/* Core Capabilities */}
@@ -273,14 +277,17 @@ export function LandingPage() {
         {/* Jet-Black Final CTA Band */}
         <section className="max-w-[1120px] mx-auto px-4 sm:px-6 pb-14">
           <div className="rounded-[22px] bg-[#0B0B0D] text-white px-6 sm:px-10 py-10 sm:py-12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-            <div>
-              <p className="text-[12px] font-semibold text-[#F4CE49] inline-flex items-center gap-1.5">
-                <KeyRound className="w-3.5 h-3.5" strokeWidth={2} />
-                No wallet required
-              </p>
-              <h2 className="text-[28px] sm:text-[34px] font-bold tracking-[-0.04em] mt-1.5">
-                Send your first zero-XLM tx.
-              </h2>
+            <div className="flex items-start gap-4">
+              <TollboxMark variant="paper" size={44} className="hidden sm:block mt-0.5" />
+              <div>
+                <p className="text-[12px] font-semibold text-[#F4CE49] inline-flex items-center gap-1.5">
+                  <KeyRound className="w-3.5 h-3.5" strokeWidth={2} />
+                  No wallet required
+                </p>
+                <h2 className="text-[28px] sm:text-[34px] font-bold tracking-[-0.04em] mt-1.5">
+                  Send your first zero-XLM tx.
+                </h2>
+              </div>
             </div>
             <div className="flex flex-wrap gap-2.5 shrink-0">
               <Link
@@ -300,8 +307,11 @@ export function LandingPage() {
           </div>
         </section>
 
-        <footer className="max-w-[1120px] mx-auto px-4 sm:px-6 pb-10 pt-2 text-[12px] text-[#737373] flex flex-wrap justify-between gap-2">
-          <span>Tollbox · MIT / Apache-2.0 · Stellar Testnet Protocol 30</span>
+        <footer className="max-w-[1120px] mx-auto px-4 sm:px-6 pb-10 pt-2 text-[12px] text-[#737373] flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-2">
+            <TollboxMark variant="obsidian" size={18} />
+            Tollbox · MIT / Apache-2.0 · Stellar Testnet Protocol 30
+          </span>
           <a
             href="https://github.com/Faiz-abdurrachman/tollbox"
             target="_blank"
