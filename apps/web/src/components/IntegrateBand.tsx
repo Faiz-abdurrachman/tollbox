@@ -53,14 +53,11 @@ export function IntegrateBand() {
     <section aria-label="Audit evidence and integration" className="space-y-6 pt-2 min-w-0">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B5290]">
-            / Audit
-          </p>
-          <h1 className="text-[34px] sm:text-[46px] font-bold tracking-[-0.048em] leading-[1.03] text-[#0A0A0A] mt-2">
-            Proof &amp; audit.
+          <h1 className="text-[36px] sm:text-[48px] font-bold tracking-[-0.048em] leading-[1.03] text-[#0A0A0A]">
+            Verify every claim.
           </h1>
-          <p className="text-[15px] text-[#525252] mt-2">
-            Verify transactions, compare prior art, or copy the call pattern.
+          <p className="text-[15.5px] text-[#525252] mt-2">
+            Explorer links, prior-art comparison, contract call snippet, and honest scope disclosures.
           </p>
         </div>
 

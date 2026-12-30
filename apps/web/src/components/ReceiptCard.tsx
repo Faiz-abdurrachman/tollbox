@@ -41,12 +41,12 @@ interface ReceiptCardProps {
   activeQuoteUnits: string;
 }
 
-function Row({ label, value, highlight }: { label: string; value: string; highlight?: "mint" | "sky" }) {
+function Row({ label, value, highlight }: { label: string; value: string; highlight?: "mint" | "gold" }) {
   const color =
-    highlight === "mint" ? "text-[#6EE7B7]" : highlight === "sky" ? "text-[#7DD3FC]" : "text-[#F1F5F9]";
+    highlight === "mint" ? "text-[#4ADE80]" : highlight === "gold" ? "text-[#F4CE49]" : "text-[#F5F5F5]";
   return (
     <div className="flex items-baseline justify-between gap-4 py-2.5 border-b border-white/[0.08] last:border-b-0">
-      <dt className="text-[13px] text-[#94A3B8]">{label}</dt>
+      <dt className="text-[13px] text-[#A3A3A3]">{label}</dt>
       <dd className={`font-mono-num text-[13px] font-semibold text-right ${color}`}>{value}</dd>
     </div>
   );
@@ -62,14 +62,15 @@ export function ReceiptCard({
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   return (
-    <ObsidianGlassCard className="p-5 sm:p-6" aria-label="Live receipt">
-      <div className="flex items-center justify-between gap-3">
+    <ObsidianGlassCard className="p-5 sm:p-6" aria-label="Live toll ticket receipt">
+      {/* Physical Toll-Ticket Header */}
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#F4CE49]">
-            Testnet receipt
+          <p className="text-[12px] font-medium text-[#A3A3A3]">
+            Tollbox ticket · Protocol 30
           </p>
-          <h2 className="text-[22px] font-bold tracking-[-0.03em] text-white mt-0.5">
-            {receipt ? "Payment cleared" : "Fee preview"}
+          <h2 className="text-[24px] font-bold tracking-[-0.035em] text-white mt-0.5 leading-tight">
+            {receipt ? "Payment cleared" : "Live fee preview"}
           </h2>
         </div>
 
@@ -79,15 +80,20 @@ export function ReceiptCard({
           }`}
         >
           {receipt ? (
-            <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2} />
+            <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2.2} />
           ) : (
-            <Clock3 className="w-3.5 h-3.5" strokeWidth={2} />
+            <Clock3 className="w-3.5 h-3.5" strokeWidth={2.1} />
           )}
           {receipt ? "Cleared" : "Ready"}
         </span>
       </div>
 
-      <div className="my-4 h-px bg-white/10" />
+      {/* Signature Perforated Ticket Cut Divider */}
+      <div className="relative my-5 flex items-center" aria-hidden="true">
+        <span className="absolute -left-[31px] sm:-left-[35px] w-5 h-5 rounded-full bg-[#F3F3F3]" />
+        <div className="w-full border-t border-dashed border-white/20" />
+        <span className="absolute -right-[31px] sm:-right-[35px] w-5 h-5 rounded-full bg-[#F3F3F3]" />
+      </div>
 
       <AnimatePresence mode="wait">
         {receipt ? (
@@ -115,9 +121,9 @@ export function ReceiptCard({
             </div>
 
             <dl>
-              <Row label="USDC left" value={`${formatUnits(receipt.usdcAfterUnits)} USDC`} />
-              <Row label="Allowance left" value={receipt.residualAllowanceOz875} highlight="mint" />
-              <Row label="Signer" value={receipt.scheme} highlight="sky" />
+              <Row label="USDC balance left" value={`${formatUnits(receipt.usdcAfterUnits)} USDC`} />
+              <Row label="Residual allowance" value={receipt.residualAllowanceOz875} highlight="mint" />
+              <Row label="Account signer" value={receipt.scheme} highlight="gold" />
             </dl>
 
             <button
@@ -142,7 +148,7 @@ export function ReceiptCard({
                   className="overflow-hidden"
                 >
                   <dl className="pt-1">
-                    <Row label="Relayer fee" value={`${receipt.feeChargedXlm} XLM`} />
+                    <Row label="Relayer envelope fee" value={`${receipt.feeChargedXlm} XLM`} />
                     <Row
                       label="CPU / size"
                       value={`${receipt.cpuInsns ? receipt.cpuInsns.toLocaleString("en-US") : "n/a"} / ${receipt.txBytes.toLocaleString("en-US")} B`}
@@ -178,17 +184,17 @@ export function ReceiptCard({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={JELLY_GENTLE}
+            transition={{ duration: 0.14, ease: "easeOut" }}
             className="space-y-4"
           >
-            <div className="rounded-[20px] bg-white/[0.06] border border-white/[0.12] px-4 py-4">
-              <p className="text-[12px] text-[#94A3B8]">Minimum fee</p>
+            <div className="rounded-[12px] bg-white/[0.06] border border-white/[0.12] px-4 py-4">
+              <p className="text-[12px] text-[#A3A3A3]">Atomic fee floor</p>
               <div className="flex items-baseline justify-between gap-2 mt-1">
-                <p className="font-mono-num text-[30px] font-bold tracking-[-0.03em] text-white">
+                <p className="font-mono-num text-[32px] font-bold tracking-[-0.04em] text-white">
                   {formatUnits(activeQuoteUnits)}{" "}
-                  <span className="text-[15px] font-semibold text-[#7DD3FC]">USDC</span>
+                  <span className="text-[15px] font-semibold text-[#F4CE49]">USDC</span>
                 </p>
-                <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#6EE7B7]">
+                <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#4ADE80]">
                   <ShieldCheck className="w-3.5 h-3.5" strokeWidth={2} />
                   0.00 XLM
                 </span>
@@ -196,30 +202,34 @@ export function ReceiptCard({
             </div>
 
             <dl>
-              <Row label="XLM price" value={xlmUsd !== null ? `$${xlmUsd.toFixed(4)}` : "Loading"} />
-              <Row label="EURC price" value={eurcUsd !== null ? `$${eurcUsd.toFixed(4)}` : "Loading"} />
+              <Row label="Reflector XLM / USD" value={xlmUsd !== null ? `$${xlmUsd.toFixed(4)}` : "Loading"} />
+              <Row label="Reflector EURC / USD" value={eurcUsd !== null ? `$${eurcUsd.toFixed(4)}` : "Loading"} />
               <Row
-                label="RAM saved"
+                label="Stack RAM saved"
                 value={`-${STACK_BENCHMARK.ramSavedPct} (1.0 MiB)`}
-                highlight="sky"
+                highlight="gold"
               />
             </dl>
 
             {provisionedAccount ? (
-              <div className="rounded-[18px] bg-white/[0.06] border border-white/[0.12] p-3.5 flex items-center justify-between gap-3">
+              <div className="rounded-[12px] bg-[#0B5290]/35 border border-[#60A5FA]/30 p-3.5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-[12px] font-semibold text-[#BAE6FD]">
-                    {provisionedAccount.scheme === "mldsa65" ? "ML-DSA-65" : "Ed25519"} ready
+                  <p className="text-[12px] font-semibold text-white">
+                    {provisionedAccount.scheme === "mldsa65" ? "ML-DSA-65" : "Ed25519"} account funded
                   </p>
-                  <p className="font-mono-num text-[11px] text-[#94A3B8] truncate">
+                  <p className="font-mono-num text-[11px] text-[#BFDBFE] truncate">
                     {provisionedAccount.accountId}
                   </p>
                 </div>
-                <span className="font-mono-num text-[13px] font-semibold text-[#6EE7B7] shrink-0">
+                <span className="font-mono-num text-[13px] font-semibold text-[#4ADE80] shrink-0">
                   {formatUnits(provisionedAccount.usdcUnits)} USDC
                 </span>
               </div>
-            ) : null}
+            ) : (
+              <p className="text-[12px] text-[#737373] pt-0.5">
+                Live quote pulled from Reflector CEX. Create a demo account on the left to execute on Testnet.
+              </p>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

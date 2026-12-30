@@ -494,14 +494,11 @@ export function TollboothApp() {
                 className="space-y-7 pt-2 sm:pt-4"
               >
                 <div className="max-w-2xl">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0B5290]">
-                    / Counter
-                  </p>
-                  <h1 className="text-[36px] sm:text-[50px] font-bold tracking-[-0.048em] leading-[1.03] text-[#0A0A0A] mt-2">
+                  <h1 className="text-[36px] sm:text-[50px] font-bold tracking-[-0.048em] leading-[1.03] text-[#0A0A0A]">
                     Pay Stellar fees in USDC.
                   </h1>
                   <p className="text-[15.5px] sm:text-[17px] text-[#525252] mt-2.5">
-                    Zero XLM needed. Live on Stellar Testnet.
+                    Test paying a real Stellar Testnet transaction fee in Circle USDC with zero XLM.
                   </p>
                 </div>
 
@@ -515,14 +512,14 @@ export function TollboothApp() {
                   </div>
                 ) : null}
 
-                {/* Primary 2-card calm workspace */}
+                {/* Primary 2-card workspace */}
                 <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] items-start">
                   <LiquidCard className="p-5 sm:p-6" innerClassName="space-y-5">
                     <div className="flex items-center justify-between gap-3">
                       <LiquidTabBar
                         tabs={[
-                          { id: "cold", label: "Demo" },
-                          { id: "wallet", label: "Wallet" },
+                          { id: "cold", label: "Demo account" },
+                          { id: "wallet", label: "Connect wallet" },
                         ]}
                         activeId={mode}
                         onChange={(next) => {
@@ -531,49 +528,91 @@ export function TollboothApp() {
                         }}
                         layoutId="entryModeBubble"
                       />
-                      <span className="font-mono-num text-[12px] font-medium text-[#64748B]">
+                      <span className="font-mono-num text-[12px] font-semibold text-[#525252]">
                         0.00 XLM
                       </span>
                     </div>
 
                     {mode === "cold" ? (
                       <div className="space-y-4">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div className="space-y-1.5">
-                            <span className="text-[12px] font-medium text-[#64748B] pl-1">
-                              Security
-                            </span>
-                            <LiquidTabBar
-                              tabs={[
-                                { id: "ed25519", label: "Standard" },
-                                { id: "mldsa65", label: "Quantum" },
-                              ]}
-                              activeId={scheme}
-                              onChange={handleSchemeChange}
-                              layoutId="signerBubble"
-                              fullWidth
-                            />
+                        <div className="space-y-2">
+                          <span className="text-[12px] font-semibold text-[#525252]">
+                            Account signer
+                          </span>
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => handleSchemeChange("ed25519")}
+                              className={`text-left rounded-[11px] px-3.5 py-3 border transition-colors cursor-pointer ${
+                                scheme === "ed25519"
+                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0A0A]"
+                                  : "bg-[#F7F7F7] border-[#E5E5E5] hover:border-[#D4D4D4] text-[#0A0A0A]"
+                              }`}
+                            >
+                              <p className="text-[13.5px] font-bold tracking-[-0.015em]">
+                                Ed25519
+                              </p>
+                              <p className="text-[11.5px] text-[#525252] mt-0.5">
+                                Fast · Standard key
+                              </p>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleSchemeChange("mldsa65")}
+                              className={`text-left rounded-[11px] px-3.5 py-3 border transition-colors cursor-pointer ${
+                                scheme === "mldsa65"
+                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0A0A]"
+                                  : "bg-[#F7F7F7] border-[#E5E5E5] hover:border-[#D4D4D4] text-[#0A0A0A]"
+                              }`}
+                            >
+                              <p className="text-[13.5px] font-bold tracking-[-0.015em]">
+                                ML-DSA-65
+                              </p>
+                              <p className="text-[11.5px] text-[#525252] mt-0.5">
+                                Quantum-safe · CAP-87
+                              </p>
+                            </button>
                           </div>
+                        </div>
 
-                          <div className="space-y-1.5">
-                            <span className="text-[12px] font-medium text-[#64748B] pl-1">
-                              Fee asset
-                            </span>
-                            <LiquidTabBar
-                              tabs={[
-                                { id: "USDC", label: "USDC" },
-                                { id: "EURC", label: "EURC" },
-                              ]}
-                              activeId={assetTab}
-                              onChange={setAssetTab}
-                              layoutId="assetBubble"
-                              fullWidth
-                            />
+                        <div className="space-y-2">
+                          <span className="text-[12px] font-semibold text-[#525252]">
+                            Fee asset
+                          </span>
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => setAssetTab("USDC")}
+                              className={`text-left rounded-[11px] px-3.5 py-3 border transition-colors cursor-pointer ${
+                                assetTab === "USDC"
+                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0A0A]"
+                                  : "bg-[#F7F7F7] border-[#E5E5E5] hover:border-[#D4D4D4] text-[#0A0A0A]"
+                              }`}
+                            >
+                              <p className="text-[13.5px] font-bold tracking-[-0.015em]">USDC</p>
+                              <p className="text-[11.5px] text-[#525252] mt-0.5">
+                                Real Circle Testnet
+                              </p>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setAssetTab("EURC")}
+                              className={`text-left rounded-[11px] px-3.5 py-3 border transition-colors cursor-pointer ${
+                                assetTab === "EURC"
+                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0A0A]"
+                                  : "bg-[#F7F7F7] border-[#E5E5E5] hover:border-[#D4D4D4] text-[#0A0A0A]"
+                              }`}
+                            >
+                              <p className="text-[13.5px] font-bold tracking-[-0.015em]">EURC</p>
+                              <p className="text-[11.5px] text-[#525252] mt-0.5">
+                                Live oracle quote
+                              </p>
+                            </button>
                           </div>
                         </div>
 
                         {assetTab === "EURC" ? (
-                          <p className="text-[12.5px] font-mono-num text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl px-3.5 py-2">
+                          <p className="text-[12.5px] font-mono-num text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-[10px] px-3.5 py-2">
                             Live quote ~
                             {status?.quote.eurcEstimatedRawUnits
                               ? formatUnits(status.quote.eurcEstimatedRawUnits)
@@ -589,11 +628,17 @@ export function TollboothApp() {
                           maxLength={9}
                           value={note}
                           onChange={(e) => setNote(e.target.value.replace(/[^a-zA-Z0-9_]/g, ""))}
-                          placeholder="Optional note (max 9 chars)"
+                          placeholder="Optional on-chain memo (max 9 chars)"
                           className="liquid-subcard w-full min-h-[44px] px-4 rounded-[10px] text-[14px] text-[#0A0A0A] placeholder:text-[#737373] outline-none"
                         />
 
-                        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                        <p className="text-[12px] text-[#525252]">
+                          {!provisioned
+                            ? "Step 1 of 2: Generate a local key, deploy a 0.00 XLM account, and drip 0.02 USDC."
+                            : `Step 2 of 2: Sign locally and pay ${formatUnits(status?.quote.finalFeeUnits ?? String(PROTOCOL_PARAMS.minFeeUsdcUnits))} USDC gas atomically.`}
+                        </p>
+
+                        <div className="flex flex-wrap items-center gap-2.5">
                           {!provisioned ? (
                             <JellyButton
                               variant="primary"
