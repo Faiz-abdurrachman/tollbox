@@ -115,7 +115,7 @@ export function LedgerHeroStage() {
           }
 
           // Initial rested plane-breaking phone peek state
-          gsap.set(".phone-shell-wrap", { y: -116, scale: 0.94 });
+          gsap.set(".phone-shell-wrap", { y: -136, scale: 0.94 });
           gsap.set(".phone-scroll-track", { y: 0 });
           gsap.set(".stage-toast-left", { autoAlpha: 0, x: -24, scale: 0.94 });
           gsap.set(".stage-toast-dark", { autoAlpha: 0, x: 24, scale: 0.94 });
@@ -162,7 +162,7 @@ export function LedgerHeroStage() {
             )
             .to(
               ".phone-scroll-track",
-              { y: -335, duration: 1.15, ease: "power2.inOut" },
+              { y: -320, duration: 1.15, ease: "power2.inOut" },
               1.05,
             )
             .to(
@@ -183,7 +183,7 @@ export function LedgerHeroStage() {
               1.75,
             )
 
-            // 2.35 -> 3.45: Inner phone glides continuously down to Obsidian Receipt + gold button
+            // 2.35 -> 3.45: Inner phone glides continuously to bottom of chart + Obsidian Receipt + gold CTA
             .to(
               ".stage-toast-dark",
               { autoAlpha: 0, x: 20, duration: 0.32, ease: "power2.in" },
@@ -191,7 +191,7 @@ export function LedgerHeroStage() {
             )
             .to(
               ".phone-scroll-track",
-              { y: -618, duration: 0.95, ease: "power2.inOut" },
+              { y: -478, duration: 0.95, ease: "power2.inOut" },
               2.35,
             )
             .to(
@@ -218,7 +218,7 @@ export function LedgerHeroStage() {
   return (
     <div ref={rootRef} className="relative">
       {/* Matte off-white editorial hero (matching Ledger #F3F3F3 canvas) */}
-      <section className="relative z-10 bg-[#F3F3F3] pt-5 sm:pt-7 pb-[136px] sm:pb-[160px] lg:pb-[152px] px-4">
+      <section className="relative z-10 bg-[#F3F3F3] pt-5 sm:pt-7 pb-[136px] sm:pb-[160px] lg:pb-[108px] px-4">
         {/* Flat centered white bar navbar (exact Ledger geometry) */}
         <header className="ledger-hero-in mx-auto max-w-[680px] rounded-[14px] bg-white border border-[#E5E5E5] h-[52px] px-3 sm:px-4 flex items-center justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           <Link href="/" className="flex items-center gap-2 shrink-0">
@@ -343,7 +343,7 @@ export function LedgerHeroStage() {
             </div>
 
             {/* Toast 3 (Right white payoff toast over silver/gold coins) */}
-            <div className="stage-toast-final hidden lg:flex items-center gap-2.5 absolute -right-[202px] bottom-[20%] z-40 rounded-[12px] bg-white border border-[#E5E5E5] px-3.5 py-2.5 shadow-[0_18px_38px_-10px_rgba(0,18,40,0.48)] w-[252px]">
+            <div className="stage-toast-final hidden lg:flex items-center gap-2.5 absolute -right-[202px] bottom-[27%] z-40 rounded-[12px] bg-white border border-[#E5E5E5] px-3.5 py-2.5 shadow-[0_18px_38px_-10px_rgba(0,18,40,0.48)] w-[252px]">
               <span className="w-7 h-7 rounded-[7px] bg-[#E8F8EE] text-[#15803D] inline-flex items-center justify-center shrink-0">
                 <Check className="w-4 h-4" strokeWidth={2.5} />
               </span>
