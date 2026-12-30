@@ -42,13 +42,31 @@ interface ReceiptCardProps {
   activeQuoteUnits: string;
 }
 
-function Row({ label, value, highlight }: { label: string; value: string; highlight?: "mint" | "gold" }) {
+function Row({
+  label,
+  value,
+  highlight,
+  code = false,
+}: {
+  label: string;
+  value: string;
+  highlight?: "mint" | "gold";
+  code?: boolean;
+}) {
   const color =
-    highlight === "mint" ? "text-[#4ADE80]" : highlight === "gold" ? "text-[#F4CE49]" : "text-[#F5F5F5]";
+    highlight === "mint"
+      ? "text-[#4ADE80]"
+      : highlight === "gold"
+        ? "text-[#F4CE49]"
+        : "text-[#F4F4F5]";
   return (
     <div className="flex items-baseline justify-between gap-4 py-2.5 border-b border-white/[0.08] last:border-b-0">
-      <dt className="text-[13px] text-[#A3A3A3]">{label}</dt>
-      <dd className={`font-mono-num text-[13px] font-semibold text-right ${color}`}>{value}</dd>
+      <dt className="text-[13px] text-[#A1A1AA]">{label}</dt>
+      <dd
+        className={`${code ? "font-mono-code text-[12.5px]" : "font-mono-num text-[13px]"} font-semibold text-right ${color}`}
+      >
+        {value}
+      </dd>
     </div>
   );
 }
@@ -63,16 +81,16 @@ export function ReceiptCard({
   const [detailsOpen, setDetailsOpen] = useState(false);
 
   return (
-    <ObsidianGlassCard className="p-5 sm:p-6" aria-label="Live toll ticket receipt">
+    <ObsidianGlassCard className="p-6 sm:p-7" aria-label="Live toll ticket receipt">
       {/* Physical Toll-Ticket Header */}
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <TollboxMark variant={receipt ? "emerald" : "cobalt"} size={30} />
+        <div className="flex items-center gap-3 min-w-0">
+          <TollboxMark variant={receipt ? "emerald" : "cobalt"} size={32} />
           <div className="min-w-0">
-            <p className="text-[12px] font-medium text-[#A3A3A3]">
+            <p className="font-mono-code text-[11px] text-[#A1A1AA]">
               Tollbox ticket · Protocol 30
             </p>
-            <h2 className="text-[24px] font-bold tracking-[-0.035em] text-white mt-0.5 leading-tight">
+            <h2 className="display-tight text-[23px] font-bold text-white mt-0.5 leading-tight">
               {receipt ? "Payment cleared" : "Live fee preview"}
             </h2>
           </div>
@@ -92,11 +110,11 @@ export function ReceiptCard({
         </span>
       </div>
 
-      {/* Signature Perforated Ticket Cut Divider */}
+      {/* Signature Perforated Ticket Cut Divider (matches Porcelain #F5F5F7 canvas cleanly) */}
       <div className="relative my-5 flex items-center" aria-hidden="true">
-        <span className="absolute -left-[31px] sm:-left-[35px] w-5 h-5 rounded-full bg-[#F3F3F3]" />
+        <span className="absolute -left-[35px] sm:-left-[39px] w-5 h-5 rounded-full bg-[#F5F5F7]" />
         <div className="w-full border-t border-dashed border-white/20" />
-        <span className="absolute -right-[31px] sm:-right-[35px] w-5 h-5 rounded-full bg-[#F3F3F3]" />
+        <span className="absolute -right-[35px] sm:-right-[39px] w-5 h-5 rounded-full bg-[#F5F5F7]" />
       </div>
 
       <AnimatePresence mode="wait">
@@ -109,15 +127,15 @@ export function ReceiptCard({
             transition={{ duration: 0.14, ease: "easeOut" }}
             className="space-y-4"
           >
-            <div className="rounded-[12px] bg-white/[0.06] border border-white/[0.12] px-4 py-4 flex items-center justify-between gap-3">
+            <div className="rounded-[14px] bg-white/[0.06] border border-white/[0.11] px-4 py-4 flex items-center justify-between gap-3">
               <div>
-                <p className="text-[12px] text-[#A3A3A3]">User XLM</p>
-                <p className="font-mono-num text-[26px] font-bold tracking-[-0.03em] text-[#4ADE80]">
+                <p className="text-[12px] text-[#A1A1AA]">User XLM</p>
+                <p className="font-mono-num text-[26px] font-bold tracking-[-0.025em] text-[#4ADE80]">
                   {receipt.userXlmBalance}
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-[12px] text-[#A3A3A3]">Fee paid</p>
+                <p className="text-[12px] text-[#A1A1AA]">Fee paid</p>
                 <p className="font-mono-num text-[20px] font-semibold text-white">
                   {formatUnits(receipt.usdcChargedUnits)} USDC
                 </p>
@@ -134,7 +152,7 @@ export function ReceiptCard({
               type="button"
               onClick={() => setDetailsOpen((v) => !v)}
               aria-expanded={detailsOpen}
-              className="w-full flex items-center justify-between text-[12.5px] font-medium text-[#A3A3A3] hover:text-white transition-colors pt-1 cursor-pointer"
+              className="w-full flex items-center justify-between text-[12.5px] font-medium text-[#A1A1AA] hover:text-white transition-colors pt-1 cursor-pointer"
             >
               <span>Technical receipt</span>
               <ChevronDown
@@ -152,20 +170,22 @@ export function ReceiptCard({
                   className="overflow-hidden"
                 >
                   <dl className="pt-1">
-                    <Row label="Relayer envelope fee" value={`${receipt.feeChargedXlm} XLM`} />
+                    <Row label="Relayer envelope fee" value={`${receipt.feeChargedXlm} XLM`} code />
                     <Row
                       label="CPU / size"
                       value={`${receipt.cpuInsns ? receipt.cpuInsns.toLocaleString("en-US") : "n/a"} / ${receipt.txBytes.toLocaleString("en-US")} B`}
+                      code
                     />
                     {receipt.mldsaContext ? (
-                      <Row label="FIPS 204 ctx" value={receipt.mldsaContext} />
+                      <Row label="FIPS 204 ctx" value={receipt.mldsaContext} code />
                     ) : null}
                     <Row
                       label="Nonce / ledger"
                       value={`#${receipt.nonceUsed} / ${receipt.ledger.toLocaleString("en-US")}`}
+                      code
                     />
                   </dl>
-                  <p className="font-mono-num text-[11px] text-[#A3A3A3] break-key mt-2">
+                  <p className="font-mono-code text-[11px] text-[#A1A1AA] break-key mt-2">
                     {receipt.accountId}
                   </p>
                 </motion.div>
@@ -176,7 +196,7 @@ export function ReceiptCard({
               href={receipt.explorerUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 w-full min-h-[46px] rounded-[10px] bg-[#F4CE49] hover:bg-[#ECC436] border-[1.5px] border-[#0A0A0A] text-[#0A0A0A] text-[13px] font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 w-full min-h-[46px] rounded-[11px] bg-[#F4CE49] hover:bg-[#ECC436] text-[#0A0B0E] text-[13.5px] font-semibold transition-colors"
             >
               View on Stellar Expert
               <ArrowUpRight className="w-4 h-4" strokeWidth={2.2} />
@@ -191,14 +211,14 @@ export function ReceiptCard({
             transition={{ duration: 0.14, ease: "easeOut" }}
             className="space-y-4"
           >
-            <div className="rounded-[12px] bg-white/[0.06] border border-white/[0.12] px-4 py-4">
-              <p className="text-[12px] text-[#A3A3A3]">Atomic fee floor</p>
+            <div className="rounded-[14px] bg-white/[0.06] border border-white/[0.11] px-4 py-4">
+              <p className="text-[12px] text-[#A1A1AA]">Atomic fee floor</p>
               <div className="flex items-baseline justify-between gap-2 mt-1">
-                <p className="font-mono-num text-[32px] font-bold tracking-[-0.04em] text-white">
+                <p className="font-mono-num text-[32px] font-bold tracking-[-0.03em] text-white">
                   {formatUnits(activeQuoteUnits)}{" "}
                   <span className="text-[15px] font-semibold text-[#F4CE49]">USDC</span>
                 </p>
-                <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#4ADE80]">
+                <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#4ADE80]">
                   <ShieldCheck className="w-3.5 h-3.5" strokeWidth={2} />
                   0.00 XLM
                 </span>
@@ -216,7 +236,7 @@ export function ReceiptCard({
             </dl>
 
             {provisionedAccount ? (
-              <div className="rounded-[12px] bg-[#0B5290]/35 border border-[#60A5FA]/30 p-3.5 flex items-center justify-between gap-3">
+              <div className="rounded-[12px] bg-[#0B5290]/40 border border-[#60A5FA]/30 p-3.5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[12px] font-semibold text-white">
                     {provisionedAccount.scheme === "mldsa65"
@@ -226,7 +246,7 @@ export function ReceiptCard({
                         : "Ed25519"}{" "}
                     account funded
                   </p>
-                  <p className="font-mono-num text-[11px] text-[#BFDBFE] truncate">
+                  <p className="font-mono-code text-[11px] text-[#BFDBFE] truncate mt-0.5">
                     {provisionedAccount.accountId}
                   </p>
                 </div>

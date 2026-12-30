@@ -9,6 +9,8 @@ import {
   AlertTriangle,
   ArrowRight,
   ChevronDown,
+  Fingerprint,
+  KeyRound,
   ShieldCheck,
   Trash2,
   Wallet,
@@ -25,6 +27,7 @@ import {
   isPasskeySupported,
   signWithPasskey,
 } from "@/lib/webauthn";
+import { ConnectModal, type ConnectChoice } from "./ConnectModal";
 import { FlowDiagram } from "./FlowDiagram";
 import { IntegrateBand } from "./IntegrateBand";
 import { ProofLab } from "./ProofLab";
@@ -110,6 +113,7 @@ export function TollboothApp() {
   const [assetTab, setAssetTab] = useState<AssetTab>("USDC");
   const [note, setNote] = useState("");
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [connectOpen, setConnectOpen] = useState(false);
   const [busyStep, setBusyStep] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -176,22 +180,16 @@ export function TollboothApp() {
     setScheme(next);
   }
 
-  function handleQuickConnect(choice: "demo" | "passkey" | "wallet") {
+  function handleConnectChoice(choice: ConnectChoice) {
     setView("counter");
     setErrorMsg(null);
     if (choice === "wallet") {
       setMode("wallet");
-    } else if (choice === "passkey") {
-      setMode("cold");
-      if (scheme !== "passkey") {
-        wipeKey();
-        setScheme("passkey");
-      }
     } else {
       setMode("cold");
-      if (scheme === "passkey") {
+      if (scheme !== choice) {
         wipeKey();
-        setScheme("ed25519");
+        setScheme(choice);
       }
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -568,7 +566,7 @@ export function TollboothApp() {
           onTabChange={handleViewChange}
           onBrandClick={() => router.push("/")}
           statusLabel={status ? `Live · P${status.protocolVersion}` : "Testnet"}
-          statusDotColor={status?.treasury.lowBalance ? "#D97706" : "#0D9488"}
+          statusDotColor={status?.treasury.lowBalance ? "#D97706" : "#15803D"}
           statusPopoverContent={statusPopover}
           connectedLabel={
             provisioned
@@ -577,12 +575,12 @@ export function TollboothApp() {
                 ? `${walletAddr.slice(0, 4)}...${walletAddr.slice(-4)}`
                 : null
           }
-          onQuickConnect={handleQuickConnect}
+          onOpenConnect={() => setConnectOpen(true)}
         />
 
-        <div className="h-[78px] sm:h-[88px] shrink-0" aria-hidden="true" />
+        <div className="h-[80px] sm:h-[90px] shrink-0" aria-hidden="true" />
 
-        <main className="max-w-[1080px] mx-auto px-4 sm:px-6 flex-1 w-full pb-28 md:pb-12">
+        <main className="max-w-[1080px] mx-auto px-4 sm:px-6 flex-1 w-full pb-28 md:pb-14">
           <AnimatePresence mode="wait">
             {view === "counter" ? (
               <motion.section
@@ -591,14 +589,14 @@ export function TollboothApp() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.14, ease: "easeOut" }}
-                className="space-y-7 pt-2 sm:pt-4"
+                className="space-y-8 pt-2 sm:pt-4"
               >
                 <div className="max-w-2xl">
-                  <h1 className="text-[36px] sm:text-[50px] font-bold tracking-[-0.048em] leading-[1.03] text-[#0A0A0A]">
+                  <h1 className="display-tight text-[36px] sm:text-[48px] font-bold leading-[1.06] text-[#0A0B0E]">
                     Pay Stellar fees in USDC.
                   </h1>
-                  <p className="text-[15.5px] sm:text-[17px] text-[#525252] mt-2 font-medium">
-                    Real Testnet. Zero XLM.
+                  <p className="text-[15.5px] sm:text-[17px] text-[#52525B] mt-2.5 leading-[1.55]">
+                    Create a zero-XLM smart account in your browser and settle a live Testnet transaction in Circle USDC.
                   </p>
                 </div>
 
@@ -612,14 +610,14 @@ export function TollboothApp() {
                   </div>
                 ) : null}
 
-                {/* Primary 2-card workspace */}
+                {/* Primary 2-column Counter + Live Perforated Receipt */}
                 <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] items-start">
-                  <LiquidCard className="p-5 sm:p-6" innerClassName="space-y-5">
+                  <LiquidCard className="p-6 sm:p-7" innerClassName="space-y-5">
                     <div className="flex items-center justify-between gap-3">
                       <LiquidTabBar
                         tabs={[
                           { id: "cold", label: "Demo account" },
-                          { id: "wallet", label: "Connect wallet" },
+                          { id: "wallet", label: "Varial wallet" },
                         ]}
                         activeId={mode}
                         onChange={(next) => {
@@ -628,99 +626,101 @@ export function TollboothApp() {
                         }}
                         layoutId="entryModeBubble"
                       />
-                      <span className="font-mono-num text-[12px] font-semibold text-[#525252]">
-                        0.00 XLM
+                      <span className="font-mono-code text-[12px] font-semibold text-[#15803D] bg-[#E8F8EE] px-2.5 py-1 rounded-full">
+                        {mode === "cold" ? "0.00 XLM" : "1.5 XLM G..."}
                       </span>
                     </div>
 
                     {mode === "cold" ? (
-                      <div className="space-y-4">
-                        <div className="space-y-2">
-                          <span className="text-[12px] font-semibold text-[#525252]">
+                      <div className="space-y-5">
+                        <div className="space-y-2.5">
+                          <span className="text-[12.5px] font-semibold text-[#52525B]">
                             Account signer
                           </span>
-                          <div className="grid grid-cols-3 gap-2">
-                            <button
-                              type="button"
-                              onClick={() => handleSchemeChange("ed25519")}
-                              className={`text-left rounded-[11px] px-2.5 sm:px-3.5 py-2.5 sm:py-3 border transition-colors cursor-pointer min-w-0 ${
-                                scheme === "ed25519"
-                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0A0A]"
-                                  : "bg-[#F7F7F7] border-[#E5E5E5] hover:border-[#D4D4D4] text-[#0A0A0A]"
-                              }`}
-                            >
-                              <p className="text-[12.5px] sm:text-[13.5px] font-bold tracking-[-0.015em] whitespace-nowrap">
-                                Ed25519
-                              </p>
-                              <p className="text-[10.5px] sm:text-[11.5px] text-[#525252] mt-0.5 whitespace-nowrap">
-                                Standard
-                              </p>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleSchemeChange("mldsa65")}
-                              className={`text-left rounded-[11px] px-2.5 sm:px-3.5 py-2.5 sm:py-3 border transition-colors cursor-pointer min-w-0 ${
-                                scheme === "mldsa65"
-                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0A0A]"
-                                  : "bg-[#F7F7F7] border-[#E5E5E5] hover:border-[#D4D4D4] text-[#0A0A0A]"
-                              }`}
-                            >
-                              <p className="text-[12.5px] sm:text-[13.5px] font-bold tracking-[-0.015em] whitespace-nowrap">
-                                ML-DSA-65
-                              </p>
-                              <p className="text-[10.5px] sm:text-[11.5px] text-[#525252] mt-0.5 whitespace-nowrap">
-                                CAP-87 PQ
-                              </p>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleSchemeChange("passkey")}
-                              className={`text-left rounded-[11px] px-2.5 sm:px-3.5 py-2.5 sm:py-3 border transition-colors cursor-pointer min-w-0 ${
-                                scheme === "passkey"
-                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0A0A]"
-                                  : "bg-[#F7F7F7] border-[#E5E5E5] hover:border-[#D4D4D4] text-[#0A0A0A]"
-                              }`}
-                            >
-                              <p className="text-[12.5px] sm:text-[13.5px] font-bold tracking-[-0.015em] whitespace-nowrap">
-                                Passkey
-                              </p>
-                              <p className="text-[10.5px] sm:text-[11.5px] text-[#525252] mt-0.5 whitespace-nowrap">
-                                P-256 device
-                              </p>
-                            </button>
+                          <div className="grid grid-cols-3 gap-2.5">
+                            {(
+                              [
+                                {
+                                  id: "ed25519" as const,
+                                  title: "Ed25519",
+                                  sub: "Standard",
+                                  icon: KeyRound,
+                                },
+                                {
+                                  id: "passkey" as const,
+                                  title: "Passkey",
+                                  sub: "P-256 device",
+                                  icon: Fingerprint,
+                                },
+                                {
+                                  id: "mldsa65" as const,
+                                  title: "ML-DSA-65",
+                                  sub: "CAP-87 PQ",
+                                  icon: ShieldCheck,
+                                },
+                              ] as const
+                            ).map((item) => {
+                              const Icon = item.icon;
+                              const active = scheme === item.id;
+                              return (
+                                <button
+                                  key={item.id}
+                                  type="button"
+                                  onClick={() => handleSchemeChange(item.id)}
+                                  className={`text-left rounded-[12px] px-3 sm:px-3.5 py-3 border transition-colors cursor-pointer min-w-0 ${
+                                    active
+                                      ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0B0E]"
+                                      : "bg-[#F5F5F7] border-[#E5E5E7] hover:border-[#D2D2D7] text-[#0A0B0E]"
+                                  }`}
+                                >
+                                  <Icon
+                                    className={`w-4 h-4 mb-2 ${
+                                      active ? "text-[#0B5290]" : "text-[#71717A]"
+                                    }`}
+                                    strokeWidth={2}
+                                  />
+                                  <p className="text-[12.5px] sm:text-[13.5px] font-bold whitespace-nowrap">
+                                    {item.title}
+                                  </p>
+                                  <p className="text-[10.5px] sm:text-[11.5px] text-[#71717A] mt-0.5 whitespace-nowrap">
+                                    {item.sub}
+                                  </p>
+                                </button>
+                              );
+                            })}
                           </div>
                         </div>
 
-                        <div className="space-y-2">
-                          <span className="text-[12px] font-semibold text-[#525252]">
+                        <div className="space-y-2.5">
+                          <span className="text-[12.5px] font-semibold text-[#52525B]">
                             Fee asset
                           </span>
                           <div className="grid grid-cols-2 gap-2.5">
                             <button
                               type="button"
                               onClick={() => setAssetTab("USDC")}
-                              className={`text-left rounded-[11px] px-3.5 py-3 border transition-colors cursor-pointer ${
+                              className={`text-left rounded-[12px] px-4 py-3 border transition-colors cursor-pointer ${
                                 assetTab === "USDC"
-                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0A0A]"
-                                  : "bg-[#F7F7F7] border-[#E5E5E5] hover:border-[#D4D4D4] text-[#0A0A0A]"
+                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0B0E]"
+                                  : "bg-[#F5F5F7] border-[#E5E5E7] hover:border-[#D2D2D7] text-[#0A0B0E]"
                               }`}
                             >
-                              <p className="text-[13.5px] font-bold tracking-[-0.015em]">USDC</p>
-                              <p className="text-[11.5px] text-[#525252] mt-0.5">
+                              <p className="text-[13.5px] font-bold">USDC</p>
+                              <p className="text-[11.5px] text-[#71717A] mt-0.5">
                                 Real Circle Testnet
                               </p>
                             </button>
                             <button
                               type="button"
                               onClick={() => setAssetTab("EURC")}
-                              className={`text-left rounded-[11px] px-3.5 py-3 border transition-colors cursor-pointer ${
+                              className={`text-left rounded-[12px] px-4 py-3 border transition-colors cursor-pointer ${
                                 assetTab === "EURC"
-                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0A0A]"
-                                  : "bg-[#F7F7F7] border-[#E5E5E5] hover:border-[#D4D4D4] text-[#0A0A0A]"
+                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0B0E]"
+                                  : "bg-[#F5F5F7] border-[#E5E5E7] hover:border-[#D2D2D7] text-[#0A0B0E]"
                               }`}
                             >
-                              <p className="text-[13.5px] font-bold tracking-[-0.015em]">EURC</p>
-                              <p className="text-[11.5px] text-[#525252] mt-0.5">
+                              <p className="text-[13.5px] font-bold">EURC</p>
+                              <p className="text-[11.5px] text-[#71717A] mt-0.5">
                                 Live oracle quote
                               </p>
                             </button>
@@ -728,7 +728,7 @@ export function TollboothApp() {
                         </div>
 
                         {assetTab === "EURC" ? (
-                          <p className="text-[12.5px] font-mono-num text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-[10px] px-3.5 py-2">
+                          <p className="text-[12.5px] font-mono-code text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-[11px] px-3.5 py-2.5">
                             Live quote ~
                             {status?.quote.eurcEstimatedRawUnits
                               ? formatUnits(status.quote.eurcEstimatedRawUnits)
@@ -745,45 +745,40 @@ export function TollboothApp() {
                           value={note}
                           onChange={(e) => setNote(e.target.value.replace(/[^a-zA-Z0-9_]/g, ""))}
                           placeholder="Optional on-chain memo (max 9 chars)"
-                          className="liquid-subcard w-full min-h-[44px] px-4 rounded-[10px] text-[14px] text-[#0A0A0A] placeholder:text-[#737373] outline-none"
+                          className="liquid-subcard w-full min-h-[46px] px-4 rounded-[11px] text-[14px] text-[#0A0B0E] placeholder:text-[#71717A] outline-none"
                         />
 
-                        <div className="flex items-center gap-2 text-[11.5px] font-semibold">
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 border ${
-                              !provisioned
-                                ? "bg-[#EFF6FF] border-[#0B5290] text-[#0B5290]"
-                                : "bg-[#E8F8EE] border-[#BBF7D0] text-[#15803D]"
-                            }`}
-                          >
-                            <span>1</span>
-                            <span>{scheme === "passkey" ? "Passkey + 0.02 USDC" : "Key + 0.02 USDC"}</span>
-                          </span>
-                          <span className="text-[#A3A3A3]" aria-hidden="true">→</span>
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 border ${
-                              provisioned
-                                ? "bg-[#EFF6FF] border-[#0B5290] text-[#0B5290]"
-                                : "bg-[#F7F7F7] border-[#E5E5E5] text-[#737373]"
-                            }`}
-                          >
-                            <span>2</span>
-                            <span>Sign + Pay</span>
-                          </span>
+                        {/* Clean minimal 2-step progress rail */}
+                        <div className="space-y-2 pt-0.5">
+                          <div className="flex items-center justify-between text-[12px] font-medium">
+                            <span className={!provisioned ? "text-[#0B5290] font-semibold" : "text-[#15803D] font-semibold"}>
+                              1. {scheme === "passkey" ? "Create Passkey + 0.02 USDC" : "Create key + 0.02 USDC"}
+                            </span>
+                            <span className={provisioned ? "text-[#0B5290] font-semibold" : "text-[#71717A]"}>
+                              2. Sign &amp; settle
+                            </span>
+                          </div>
+                          <div className="h-[3px] w-full rounded-full bg-[#ECECEF] overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ${
+                                provisioned ? "w-full bg-[#15803D]" : "w-1/2 bg-[#0B5290]"
+                              }`}
+                            />
+                          </div>
                         </div>
 
-                        <div className="space-y-2">
+                        <div className="space-y-2.5 pt-1">
                           <div className="flex flex-wrap items-center gap-2.5">
                             {!provisioned ? (
                               <JellyButton
                                 variant="primary"
                                 onClick={provisionAccount}
                                 disabled={busyStep !== null}
-                                className="w-full py-3"
+                                className="w-full py-3.5"
                               >
                                 {busyStep ? busyStep : "Create free demo account"}
                                 {busyStep ? null : (
-                                  <span className="w-6 h-6 rounded-[6px] bg-[#F4CE49] text-[#0A0A0A] inline-flex items-center justify-center ml-0.5">
+                                  <span className="w-6 h-6 rounded-[6px] bg-[#F4CE49] text-[#0A0B0E] inline-flex items-center justify-center ml-0.5">
                                     <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.4} />
                                   </span>
                                 )}
@@ -794,7 +789,7 @@ export function TollboothApp() {
                                   variant="dark"
                                   onClick={payFeeCold}
                                   disabled={busyStep !== null}
-                                  className="flex-1 py-3"
+                                  className="flex-1 py-3.5"
                                 >
                                   {busyStep
                                     ? busyStep
@@ -814,8 +809,8 @@ export function TollboothApp() {
                               </>
                             )}
                           </div>
-                          <p className="text-[11.5px] text-[#737373] text-center">
-                            No login. Local keys.
+                          <p className="text-[11.5px] text-[#71717A] text-center">
+                            Keys stay in your browser or device enclave — zero server custody.
                           </p>
                         </div>
                       </div>
@@ -823,15 +818,15 @@ export function TollboothApp() {
                       <div className="space-y-4">
                         <div className="liquid-subcard p-4 flex items-center gap-3">
                           <Wallet className="w-4 h-4 text-[#0B5290] shrink-0" strokeWidth={1.85} />
-                          <p className="text-[13.5px] font-medium text-[#525252]">
-                            Varial · 1.5 XLM G...
+                          <p className="text-[13.5px] text-[#52525B]">
+                            Connect an existing Stellar Varial extension account (classic G... accounts keep Stellar&apos;s 1.5 XLM reserve).
                           </p>
                         </div>
                         {!walletAddr ? (
                           <JellyButton
                             variant="primary"
                             onClick={connectVarialWallet}
-                            className="w-full py-3"
+                            className="w-full py-3.5"
                           >
                             Connect Varial wallet
                             <ArrowRight className="w-4 h-4" strokeWidth={2} />
@@ -842,7 +837,7 @@ export function TollboothApp() {
                               variant="dark"
                               onClick={payFeeWithWallet}
                               disabled={busyStep !== null}
-                              className="flex-1 py-3"
+                              className="flex-1 py-3.5"
                             >
                               {busyStep ? busyStep : "Sign and pay in USDC"}
                             </JellyButton>
@@ -862,7 +857,7 @@ export function TollboothApp() {
                           exit={{ opacity: 0, y: -4 }}
                           transition={JELLY_GENTLE}
                           role="alert"
-                          className="rounded-[10px] px-4 py-3 text-[13px] font-medium bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] break-key"
+                          className="rounded-[11px] px-4 py-3 text-[13px] font-medium bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] break-key"
                         >
                           {errorMsg}
                         </motion.div>
@@ -870,16 +865,16 @@ export function TollboothApp() {
                     </AnimatePresence>
 
                     {/* Progressive-disclosure drawer for technical & budget telemetry */}
-                    <div className="border-t border-[#E5E5E5] pt-3">
+                    <div className="border-t border-[#ECECEF] pt-3.5">
                       <button
                         type="button"
                         onClick={() => setDetailsOpen((v) => !v)}
                         aria-expanded={detailsOpen}
-                        className="w-full flex items-center justify-between text-[13px] font-medium text-[#525252] hover:text-[#0A0A0A] transition-colors cursor-pointer"
+                        className="w-full flex items-center justify-between text-[13px] font-medium text-[#52525B] hover:text-[#0A0B0E] transition-colors cursor-pointer"
                       >
                         <span className="inline-flex items-center gap-1.5">
                           <ShieldCheck className="w-4 h-4 text-[#15803D]" strokeWidth={1.85} />
-                          Session &amp; budget details
+                          Session &amp; tenant budget details
                         </span>
                         <ChevronDown
                           className={`w-4 h-4 transition-transform duration-200 ${
@@ -897,10 +892,10 @@ export function TollboothApp() {
                             transition={JELLY_GENTLE}
                             className="overflow-hidden"
                           >
-                            <div className="pt-3.5 space-y-2.5 text-[12.5px] text-[#525252]">
+                            <div className="pt-3.5 space-y-2.5 text-[12.5px] text-[#52525B]">
                               <div className="flex justify-between gap-2">
                                 <span>Signer mode</span>
-                                <span className="font-mono-num font-semibold text-[#0A0A0A]">
+                                <span className="font-mono-code font-semibold text-[#0A0B0E]">
                                   {scheme === "mldsa65"
                                     ? "ML-DSA-65 (CAP-87)"
                                     : scheme === "passkey"
@@ -910,20 +905,20 @@ export function TollboothApp() {
                               </div>
                               <div className="flex justify-between gap-2">
                                 <span>Tenant #1 daily cap</span>
-                                <span className="font-mono-num font-semibold text-[#0A0A0A]">
+                                <span className="font-mono-code font-semibold text-[#0A0B0E]">
                                   {status
                                     ? `${formatUnits(status.tenant.daySpentUnits)} / ${formatUnits(status.tenant.dailyCapUnits)} USDC`
                                     : "-"}
                                 </span>
                               </div>
-                              <div className="h-1.5 w-full rounded-full bg-[#E5E5E5] overflow-hidden">
+                              <div className="h-1.5 w-full rounded-full bg-[#ECECEF] overflow-hidden">
                                 <div
                                   className="h-full rounded-full bg-[#0B5290]"
                                   style={{ width: `${tenantSpentPct}%` }}
                                 />
                               </div>
-                              <p className="text-[12px] text-[#737373]">
-                                Browser or device-bound keys only. Drips 0.02 Circle USDC and
+                              <p className="text-[12px] text-[#71717A] leading-relaxed">
+                                Browser or device-bound keys only. Drips 0.02 real Circle USDC and
                                 recycles 0.005 USDC back to the Testnet treasury.
                               </p>
                             </div>
@@ -970,9 +965,15 @@ export function TollboothApp() {
           </AnimatePresence>
         </main>
 
-        <div className="bg-[#0A0A0A] pb-20 md:pb-0">
+        <div className="bg-[#0A0C10] pb-20 md:pb-0">
           <SiteFooter compact />
         </div>
+
+        <ConnectModal
+          open={connectOpen}
+          onClose={() => setConnectOpen(false)}
+          onSelect={handleConnectChoice}
+        />
       </div>
     </MotionConfig>
   );

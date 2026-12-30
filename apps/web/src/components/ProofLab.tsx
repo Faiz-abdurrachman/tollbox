@@ -31,10 +31,9 @@ interface ProofLabProps {
 const ATTACKS = [
   {
     id: "oz1080" as const,
-    num: "01",
+    tag: "OpenZeppelin #1080",
     featured: true,
     title: "Cross-account replay",
-    short: "Replays victim A's signature to charge victim B on OpenZeppelin #1080.",
     payload: "V1 preimage 9 with swapped payer address",
     guard: "Payer bound before invoking target",
     button: "Run OZ #1080 replay",
@@ -45,10 +44,9 @@ const ATTACKS = [
   },
   {
     id: "nonce" as const,
-    num: "02",
+    tag: "Replay guard",
     featured: false,
     title: "Spent nonce reuse",
-    short: "Resubmits nonce 0 after an account has already executed a transaction.",
     payload: "relay_with_fee(..., nonce = 0)",
     guard: "Monotonic Persistent NextNonce check",
     button: "Reuse spent nonce",
@@ -59,10 +57,9 @@ const ATTACKS = [
   },
   {
     id: "oracle" as const,
-    num: "03",
+    tag: "Reflector SEP-40",
     featured: false,
     title: "Stale price feed",
-    short: "Forces a 1s freshness limit against Reflector CEX's 300s cadence.",
     payload: "quote_fee(..., max_oracle_age_secs = 1)",
     guard: "Fail-closed timestamp guard (max 900s)",
     button: "Test stale oracle",
@@ -104,13 +101,13 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
   const ozBaseline = CANONICAL_RECEIPTS.find((r) => r.id === "oz1080-repro");
 
   return (
-    <section aria-label="Live Testnet Proof Lab" className="space-y-7 pt-2">
+    <section aria-label="Live Testnet Proof Lab" className="space-y-8 pt-2 sm:pt-4">
       <div className="max-w-2xl">
-        <h1 className="text-[36px] sm:text-[48px] font-bold tracking-[-0.048em] leading-[1.03] text-[#0A0A0A]">
+        <h1 className="display-tight text-[36px] sm:text-[48px] font-bold leading-[1.06] text-[#0A0B0E]">
           Try to break Tollbox.
         </h1>
-        <p className="text-[15.5px] sm:text-[16.5px] text-[#525252] mt-2 font-medium">
-          Live Testnet. Real exploit checks.
+        <p className="text-[15.5px] sm:text-[17px] text-[#52525B] mt-2.5 leading-[1.55]">
+          Fire three real adversarial payloads directly against our live Stellar Testnet contracts.
         </p>
       </div>
 
@@ -129,7 +126,7 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
         ) : null}
       </AnimatePresence>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-5 md:grid-cols-3">
         {ATTACKS.map((item) => {
           const Icon = item.icon;
           const res = results[item.id];
@@ -137,127 +134,123 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
           return (
             <LiquidCard
               key={item.id}
-              className="overflow-hidden h-full"
-              innerClassName="flex flex-col"
+              className={`overflow-hidden h-full ${
+                item.featured ? "!border-[#0B5290]/40" : ""
+              }`}
+              innerClassName="p-6 flex flex-col"
             >
-              {/* Subtle top signature rule: flagship cobalt-gold on OZ #1080, clean hairline on 02/03 */}
-              <div
-                className={`h-[3px] w-full ${
-                  item.featured
-                    ? "bg-gradient-to-r from-[#0B5290] via-[#0B5290] to-[#F4CE49]"
-                    : "bg-[#E5E5E5]"
-                }`}
-              />
-
-              <div className="p-5 sm:p-6 flex flex-col flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="w-10 h-10 rounded-[10px] bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] inline-flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5" strokeWidth={1.85} />
-                  </span>
-                  <span className="font-mono-num text-[12px] font-semibold text-[#A3A3A3]">
-                    {item.num}
-                  </span>
-                </div>
-
-                <h2 className="text-[20px] font-bold tracking-[-0.03em] text-[#0A0A0A] mt-4">
-                  {item.title}
-                </h2>
-
-                {/* Clear Payload -> Defense Spec Box */}
-                <div className="mt-4 rounded-[10px] bg-[#F7F7F7] border border-dashed border-[#D4D4D4] p-3 text-[12px] space-y-2 flex-1">
-                  <div>
-                    <p className="text-[11px] font-semibold text-[#737373]">Payload</p>
-                    <p className="font-mono-num text-[#0A0A0A] mt-0.5 leading-snug">
-                      {item.payload}
-                    </p>
-                  </div>
-                  <div className="border-t border-[#E5E5E5] pt-2">
-                    <p className="text-[11px] font-semibold text-[#737373]">Tollbox guard</p>
-                    <p className="font-medium text-[#0B5290] mt-0.5 flex items-center gap-1">
-                      <ArrowRight className="w-3 h-3 shrink-0" strokeWidth={2.5} />
-                      <span>{item.guard}</span>
-                    </p>
-                  </div>
-                </div>
-
-                <JellyButton
-                  variant="danger"
-                  onClick={() => runAttack(item.id)}
-                  disabled={busy !== null}
-                  className="mt-4 w-full"
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={`w-10 h-10 rounded-[11px] inline-flex items-center justify-center shrink-0 ${
+                    item.featured
+                      ? "bg-[#0B5290] text-[#F4CE49]"
+                      : "bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626]"
+                  }`}
                 >
-                  {busy === item.id ? item.busy : item.button}
-                </JellyButton>
-
-                <AnimatePresence>
-                  {res ? (
-                    <motion.div
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.14, ease: "easeOut" }}
-                      className="mt-4 rounded-[10px] bg-[#E8F8EE] border border-[#BBF7D0] p-3.5 text-[12px] space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 font-bold text-[#15803D]">
-                          <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2.2} />
-                          {res.tollboxBlocked ? "Blocked on-chain" : "Unexpected pass"}
-                        </span>
-                        {res.checkedLedger ? (
-                          <span className="font-mono-num text-[#166534]">
-                            #{res.checkedLedger.toLocaleString("en-US")}
-                          </span>
-                        ) : null}
-                      </div>
-                      {res.baselineDetail ? (
-                        <p className="font-semibold text-[#B91C1C]">{res.baselineDetail}</p>
-                      ) : null}
-                      <p className="font-mono-num text-[11.5px] text-[#14532D] break-key">
-                        {res.tollboxError.slice(0, 110)}
-                      </p>
-                      {item.id === "oz1080" && ozBaseline ? (
-                        <a
-                          href={ozBaseline.explorerUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-semibold text-[#0B5290] hover:underline underline-offset-4 pt-0.5"
-                        >
-                          Inspect baseline drain tx
-                          <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
-                        </a>
-                      ) : null}
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
-
-                <button
-                  type="button"
-                  onClick={() => setOpenDetail((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
-                  aria-expanded={expanded}
-                  className="mt-4 flex items-center justify-between text-[12.5px] font-medium text-[#737373] hover:text-[#0A0A0A] transition-colors cursor-pointer"
-                >
-                  <span>Technical note</span>
-                  <ChevronDown
-                    className={`w-4 h-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
-                  />
-                </button>
-
-                <AnimatePresence initial={false}>
-                  {expanded ? (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      transition={JELLY_GENTLE}
-                      className="overflow-hidden"
-                    >
-                      <p className="pt-2.5 text-[12.5px] text-[#525252] leading-relaxed">
-                        {item.detail}
-                      </p>
-                    </motion.div>
-                  ) : null}
-                </AnimatePresence>
+                  <Icon className="w-5 h-5" strokeWidth={1.9} />
+                </span>
+                <span className="font-mono-code text-[11px] font-medium text-[#71717A]">
+                  {item.tag}
+                </span>
               </div>
+
+              <h2 className="display-tight text-[21px] font-bold text-[#0A0B0E] mt-5">
+                {item.title}
+              </h2>
+
+              <div className="mt-4 rounded-[12px] bg-[#F5F5F7] border border-[#E5E5E7] p-3.5 text-[12px] space-y-2.5 flex-1">
+                <div>
+                  <p className="text-[11px] font-semibold text-[#71717A]">Payload</p>
+                  <p className="font-mono-code text-[11.5px] text-[#0A0B0E] mt-1 leading-relaxed">
+                    {item.payload}
+                  </p>
+                </div>
+                <div className="border-t border-[#E5E5E7] pt-2.5">
+                  <p className="text-[11px] font-semibold text-[#71717A]">Tollbox guard</p>
+                  <p className="font-medium text-[#0B5290] mt-1 flex items-center gap-1.5">
+                    <ArrowRight className="w-3 h-3 shrink-0" strokeWidth={2.5} />
+                    <span>{item.guard}</span>
+                  </p>
+                </div>
+              </div>
+
+              <JellyButton
+                variant="danger"
+                onClick={() => runAttack(item.id)}
+                disabled={busy !== null}
+                className="mt-5 w-full"
+              >
+                {busy === item.id ? item.busy : item.button}
+              </JellyButton>
+
+              <AnimatePresence>
+                {res ? (
+                  <motion.div
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.14, ease: "easeOut" }}
+                    className="mt-4 rounded-[12px] bg-[#E8F8EE] border border-[#BBF7D0] p-3.5 text-[12px] space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1 font-bold text-[#15803D]">
+                        <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={2.2} />
+                        {res.tollboxBlocked ? "Blocked on-chain" : "Unexpected pass"}
+                      </span>
+                      {res.checkedLedger ? (
+                        <span className="font-mono-code text-[11px] text-[#166534]">
+                          #{res.checkedLedger.toLocaleString("en-US")}
+                        </span>
+                      ) : null}
+                    </div>
+                    {res.baselineDetail ? (
+                      <p className="font-semibold text-[#B91C1C]">{res.baselineDetail}</p>
+                    ) : null}
+                    <p className="font-mono-code text-[11px] text-[#14532D] break-key">
+                      {res.tollboxError.slice(0, 110)}
+                    </p>
+                    {item.id === "oz1080" && ozBaseline ? (
+                      <a
+                        href={ozBaseline.explorerUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-[#0B5290] hover:underline underline-offset-4 pt-0.5"
+                      >
+                        Inspect baseline drain tx
+                        <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
+                      </a>
+                    ) : null}
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+
+              <button
+                type="button"
+                onClick={() => setOpenDetail((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
+                aria-expanded={expanded}
+                className="mt-4 flex items-center justify-between text-[12.5px] font-medium text-[#71717A] hover:text-[#0A0B0E] transition-colors cursor-pointer"
+              >
+                <span>Technical note</span>
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+                />
+              </button>
+
+              <AnimatePresence initial={false}>
+                {expanded ? (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={JELLY_GENTLE}
+                    className="overflow-hidden"
+                  >
+                    <p className="pt-2.5 text-[12.5px] text-[#52525B] leading-relaxed">
+                      {item.detail}
+                    </p>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
             </LiquidCard>
           );
         })}

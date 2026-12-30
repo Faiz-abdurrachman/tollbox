@@ -50,14 +50,14 @@ export function IntegrateBand() {
   }
 
   return (
-    <section aria-label="Audit evidence and integration" className="space-y-6 pt-2 min-w-0">
+    <section aria-label="Audit evidence and integration" className="space-y-7 pt-2 sm:pt-4 min-w-0">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-[36px] sm:text-[48px] font-bold tracking-[-0.048em] leading-[1.03] text-[#0A0A0A]">
+          <h1 className="display-tight text-[36px] sm:text-[48px] font-bold leading-[1.06] text-[#0A0B0E]">
             Verify every claim.
           </h1>
-          <p className="text-[15.5px] text-[#525252] mt-2 font-medium">
-            Proofs, code, honest scope.
+          <p className="text-[15.5px] sm:text-[17px] text-[#52525B] mt-2.5">
+            Explorer receipts, prior-art comparison, contract snippet, and honest scope disclosures.
           </p>
         </div>
 
@@ -87,19 +87,19 @@ export function IntegrateBand() {
             >
               <table className="w-full text-left text-[13px] border-collapse min-w-[620px]">
                 <thead>
-                  <tr className="border-b border-[#CBD5E1]/70 text-[12px] text-[#64748B]">
-                    <th className="py-2.5 pr-4 font-semibold">Proof</th>
-                    <th className="py-2.5 pr-4 font-semibold">Status</th>
-                    <th className="py-2.5 pr-4 font-semibold">Ledger</th>
-                    <th className="py-2.5 pr-4 font-semibold">Fee</th>
-                    <th className="py-2.5 font-semibold text-right">Explorer</th>
+                  <tr className="border-b border-[#E5E5E7] text-[12px] text-[#71717A]">
+                    <th className="py-3 pr-4 font-semibold">Proof</th>
+                    <th className="py-3 pr-4 font-semibold">Status</th>
+                    <th className="py-3 pr-4 font-semibold">Ledger</th>
+                    <th className="py-3 pr-4 font-semibold">Fee</th>
+                    <th className="py-3 font-semibold text-right">Explorer</th>
                   </tr>
                 </thead>
                 <tbody>
                   {CANONICAL_RECEIPTS.map((item) => (
-                    <tr key={item.id} className="border-b border-[#E2E8F0]/80 last:border-b-0">
-                      <td className="py-3.5 pr-4 font-semibold text-[#0F172A]">{item.label}</td>
-                      <td className="py-3.5 pr-4">
+                    <tr key={item.id} className="border-b border-[#F0F0F2] last:border-b-0">
+                      <td className="py-4 pr-4 font-semibold text-[#0A0B0E]">{item.label}</td>
+                      <td className="py-4 pr-4">
                         <span
                           className={`inline-flex px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold ${
                             item.status === "CLEARED" ? "jelly-badge-mint" : "jelly-badge-rose"
@@ -108,18 +108,18 @@ export function IntegrateBand() {
                           {item.status === "CLEARED" ? "Cleared" : "Exploited"}
                         </span>
                       </td>
-                      <td className="py-3.5 pr-4 font-mono-num text-[#334155]">
+                      <td className="py-4 pr-4 font-mono-code text-[12.5px] text-[#52525B]">
                         {item.ledger.toLocaleString("en-US")}
                       </td>
-                      <td className="py-3.5 pr-4 font-mono-num text-[#334155] whitespace-nowrap">
+                      <td className="py-4 pr-4 font-mono-code text-[12.5px] text-[#52525B] whitespace-nowrap">
                         {item.feeChargedXlm} XLM
                       </td>
-                      <td className="py-3.5 text-right whitespace-nowrap">
+                      <td className="py-4 text-right whitespace-nowrap">
                         <a
                           href={item.explorerUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono-num font-semibold text-[#1D4ED8] hover:underline underline-offset-4"
+                          className="inline-flex items-center gap-1 font-mono-code text-[12.5px] font-semibold text-[#0B5290] hover:underline underline-offset-4"
                         >
                           {item.hash.slice(0, 10)}...
                           <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
@@ -141,20 +141,20 @@ export function IntegrateBand() {
             >
               <table className="w-full text-left text-[13px] border-collapse min-w-[640px]">
                 <thead>
-                  <tr className="border-b border-[#CBD5E1]/70 text-[12px] text-[#64748B]">
-                    <th className="py-2.5 pr-4 font-semibold">Project</th>
-                    <th className="py-2.5 pr-4 font-semibold">Status</th>
-                    <th className="py-2.5 font-semibold">Tollbox delta</th>
+                  <tr className="border-b border-[#E5E5E7] text-[12px] text-[#71717A]">
+                    <th className="py-3 pr-4 font-semibold">Project</th>
+                    <th className="py-3 pr-4 font-semibold">Status</th>
+                    <th className="py-3 font-semibold">Tollbox delta</th>
                   </tr>
                 </thead>
                 <tbody>
                   {COMPETITIVE_MATRIX.map((row) => (
-                    <tr key={row.name} className="border-b border-[#E2E8F0]/80 last:border-b-0 align-top">
-                      <td className="py-3.5 pr-4 font-mono-num text-[12.5px] font-semibold text-[#0F172A]">
+                    <tr key={row.name} className="border-b border-[#F0F0F2] last:border-b-0 align-top">
+                      <td className="py-4 pr-4 font-mono-code text-[12px] font-semibold text-[#0A0B0E]">
                         {row.name}
                       </td>
-                      <td className="py-3.5 pr-4 text-[#64748B] whitespace-nowrap">{row.status}</td>
-                      <td className="py-3.5 text-[#0F172A] leading-relaxed">{row.delta}</td>
+                      <td className="py-4 pr-4 text-[#71717A] whitespace-nowrap">{row.status}</td>
+                      <td className="py-4 text-[#0A0B0E] leading-relaxed">{row.delta}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -170,13 +170,13 @@ export function IntegrateBand() {
               className="space-y-4"
             >
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[13.5px] text-[#475569]">
-                  Self-host MIT licensed with zero protocol fee.
+                <p className="text-[13.5px] text-[#52525B]">
+                  Self-host MIT / Apache-2.0 licensed with zero protocol fee.
                 </p>
                 <button
                   type="button"
                   onClick={copySnippet}
-                  className="jelly-btn-glass inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-[8px] text-[12px] font-semibold shrink-0 cursor-pointer"
+                  className="jelly-btn-glass inline-flex items-center gap-1.5 min-h-[36px] px-3.5 rounded-[9px] text-[12px] font-semibold shrink-0 cursor-pointer"
                 >
                   {copied ? (
                     <>
@@ -191,7 +191,7 @@ export function IntegrateBand() {
                   )}
                 </button>
               </div>
-              <pre className="p-4 rounded-[12px] text-[12.5px] leading-relaxed max-w-full overflow-x-auto bg-[#F5F5F5] border border-[#E5E5E5] text-[#0A0A0A]">
+              <pre className="p-5 rounded-[14px] text-[12.5px] leading-relaxed max-w-full overflow-x-auto bg-[#0A0C10] text-[#E4E4E7] border border-[#1E222D]">
                 <code>{SDK_SNIPPET}</code>
               </pre>
               <div className="flex flex-wrap gap-2">
@@ -199,7 +199,7 @@ export function IntegrateBand() {
                   href={`${EXPLORER_BASE}/contract/${CONTRACTS.tollboxPaymaster}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3.5 rounded-[8px] text-[12px] font-semibold text-[#0B5290]"
+                  className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3.5 rounded-[9px] text-[12px] font-semibold text-[#0B5290]"
                 >
                   Paymaster
                   <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
@@ -208,7 +208,7 @@ export function IntegrateBand() {
                   href={`${EXPLORER_BASE}/contract/${CONTRACTS.oz1080Repro}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3.5 rounded-[8px] text-[12px] font-semibold text-[#B45309]"
+                  className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3.5 rounded-[9px] text-[12px] font-semibold text-[#B45309]"
                 >
                   OZ #1080 baseline
                   <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
@@ -217,7 +217,7 @@ export function IntegrateBand() {
                   href={`${EXPLORER_BASE}/contract/${CONTRACTS.demoTarget}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3.5 rounded-[8px] text-[12px] font-semibold text-[#0A0A0A]"
+                  className="jelly-btn-glass inline-flex items-center gap-1 min-h-[36px] px-3.5 rounded-[9px] text-[12px] font-semibold text-[#0A0B0E]"
                 >
                   Demo target
                   <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
@@ -231,10 +231,10 @@ export function IntegrateBand() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.14, ease: "easeOut" }}
-              className="space-y-2.5 text-[13.5px] text-[#525252]"
+              className="space-y-2.5 text-[13.5px] text-[#52525B]"
             >
               {HONESTY_ROWS.map((row) => (
-                <li key={row.text} className="liquid-subcard px-4 py-3 flex items-start gap-3">
+                <li key={row.text} className="liquid-subcard px-4 py-3.5 flex items-start gap-3">
                   <span
                     className={`px-2 py-0.5 rounded-[6px] text-[11px] font-semibold shrink-0 mt-0.5 ${
                       row.tone === "mint" ? "jelly-badge-mint" : "jelly-badge-amber"
