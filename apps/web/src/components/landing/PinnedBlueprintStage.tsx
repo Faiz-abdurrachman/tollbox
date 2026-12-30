@@ -85,7 +85,7 @@ export function PinnedBlueprintStage() {
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: pinRef.current,
-              start: "top 68px",
+              start: "top 86px",
               end: "+=1900",
               pin: true,
               scrub: 0.65,
@@ -93,16 +93,16 @@ export function PinnedBlueprintStage() {
             },
           });
 
-          // Beat 0 -> 1: Zoom focal phone into center + parallax flank cards & coins outward
+          // Beat 0 -> 1: Zoom focal phone into center + subtle vertical/tilt parallax on flank cards & coins
           tl.to(".stage-phone", { y: 0, scale: 1.03, duration: 0.9, ease: "power2.out" }, 0)
-            .to(".flank-left-1", { x: -28, y: -14, rotation: -12, duration: 1.2, ease: "none" }, 0)
-            .to(".flank-left-2", { x: -18, y: 4, rotation: -7, duration: 1.2, ease: "none" }, 0)
-            .to(".flank-left-3", { x: -26, y: 18, rotation: -16, duration: 1.2, ease: "none" }, 0)
-            .to(".flank-left-4", { x: -14, y: 34, rotation: -20, duration: 1.2, ease: "none" }, 0)
-            .to(".flank-right-1", { x: 24, y: -22, rotation: 18, duration: 1.2, ease: "none" }, 0)
-            .to(".flank-right-2", { x: 18, y: 6, rotation: -12, duration: 1.2, ease: "none" }, 0)
-            .to(".flank-right-3", { x: 30, y: 26, rotation: 22, duration: 1.2, ease: "none" }, 0)
-            .to(".flank-right-4", { x: 12, y: 40, rotation: -8, duration: 1.2, ease: "none" }, 0)
+            .to(".flank-left-1", { x: -4, y: -18, rotation: -6, duration: 1.2, ease: "none" }, 0)
+            .to(".flank-left-2", { x: 6, y: -8, rotation: -3, duration: 1.2, ease: "none" }, 0)
+            .to(".flank-left-3", { x: -4, y: 12, rotation: -8, duration: 1.2, ease: "none" }, 0)
+            .to(".flank-left-4", { x: 4, y: 20, rotation: -10, duration: 1.2, ease: "none" }, 0)
+            .to(".flank-right-1", { x: 10, y: -20, rotation: 16, duration: 1.2, ease: "none" }, 0)
+            .to(".flank-right-2", { x: -4, y: 8, rotation: -10, duration: 1.2, ease: "none" }, 0)
+            .to(".flank-right-3", { x: 12, y: 20, rotation: 20, duration: 1.2, ease: "none" }, 0)
+            .to(".flank-right-4", { x: -2, y: 22, rotation: -6, duration: 1.2, ease: "none" }, 0)
             .to(
               ".stage-toast-1",
               { autoAlpha: 1, x: 0, scale: 1, duration: 0.45, ease: "back.out(1.4)" },
@@ -152,7 +152,7 @@ export function PinnedBlueprintStage() {
       >
         {/* Cobalt Architectural Blueprint Stage (matched to reference #0E4882 + crisp grid) */}
         <div
-          className="relative rounded-[28px] sm:rounded-[34px] overflow-hidden border border-[#1E60A8]/60 shadow-[0_28px_64px_-22px_rgba(14,72,130,0.52),inset_0_1px_0_rgba(255,255,255,0.22)] px-4 sm:px-8 py-10 lg:py-0 lg:h-[calc(100vh-110px)] lg:min-h-[600px] lg:max-h-[700px] flex items-center justify-center"
+          className="relative rounded-[28px] sm:rounded-[34px] overflow-hidden border border-[#1E60A8]/60 shadow-[0_28px_64px_-22px_rgba(14,72,130,0.52),inset_0_1px_0_rgba(255,255,255,0.22)] px-4 sm:px-8 py-10 lg:py-0 lg:h-[calc(100vh-124px)] lg:min-h-[590px] lg:max-h-[690px] flex items-center justify-center"
           style={{
             backgroundColor: "#0E4882",
             backgroundImage:
@@ -167,28 +167,28 @@ export function PinnedBlueprintStage() {
               title="Ed25519"
               accent="#38BDF8"
               surface="dark"
-              className="flank-left-1 absolute -left-8 top-[12%] -rotate-[9deg]"
+              className="flank-left-1 absolute left-6 xl:left-9 top-[12%] -rotate-[6deg]"
             />
             <FlankPassCard
               label="Post-Quantum"
               title="ML-DSA-65"
               accent="#34D399"
               surface="cobalt"
-              className="flank-left-2 absolute -left-4 top-[34%] -rotate-[5deg]"
+              className="flank-left-2 absolute left-12 xl:left-16 top-[34%] -rotate-[3deg]"
             />
             <FlankPassCard
               label="Multi-Tenant"
               title="CAP-84 W..."
               accent="#0D9488"
               surface="frost"
-              className="flank-left-3 absolute -left-10 top-[56%] -rotate-[13deg]"
+              className="flank-left-3 absolute left-5 xl:left-7 top-[56%] -rotate-[7deg]"
             />
             <FlankPassCard
               label="Replay Guard"
               title="OZ #1080"
               accent="#1C1917"
               surface="gold"
-              className="flank-left-4 absolute -left-6 bottom-[7%] -rotate-[16deg]"
+              className="flank-left-4 absolute left-10 xl:left-14 bottom-[9%] -rotate-[8deg]"
             />
           </div>
 
@@ -222,8 +222,8 @@ export function PinnedBlueprintStage() {
 
           {/* Center Focal Phone + Border-Crossing Toasts */}
           <div className="stage-phone relative z-10 w-full max-w-[330px] sm:max-w-[344px]">
-            {/* Toast #1 - Light White, Left Bezel Overlap */}
-            <div className="stage-toast-1 hidden lg:flex items-center gap-2.5 absolute -left-[126px] top-[34%] z-20 rounded-2xl bg-white/97 border border-white px-3.5 py-2.5 shadow-[0_18px_36px_-10px_rgba(2,18,38,0.45)] w-[212px]">
+            {/* Toast #1 - Solid White, Left Bezel Overlap */}
+            <div className="stage-toast-1 hidden lg:flex items-center gap-2.5 absolute -left-[182px] top-[31%] z-20 rounded-2xl bg-white border border-[#E2E8F0] px-3.5 py-2.5 shadow-[0_18px_36px_-10px_rgba(2,18,38,0.45)] w-[212px]">
               <span className="w-7 h-7 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] inline-flex items-center justify-center shrink-0">
                 <Check className="w-4 h-4" strokeWidth={2.5} />
               </span>
@@ -236,7 +236,7 @@ export function PinnedBlueprintStage() {
             </div>
 
             {/* Toast #2 - Dark Obsidian, Right Bezel Overlap */}
-            <div className="stage-toast-2 hidden lg:flex items-center gap-2.5 absolute -right-[132px] top-[56%] z-20 rounded-2xl bg-[#0F172A] border border-white/18 px-3.5 py-2.5 shadow-[0_20px_40px_-10px_rgba(2,10,28,0.65)] w-[218px]">
+            <div className="stage-toast-2 hidden lg:flex items-center gap-2.5 absolute -right-[166px] top-[56%] z-20 rounded-2xl bg-[#0F172A] border border-white/18 px-3.5 py-2.5 shadow-[0_20px_40px_-10px_rgba(2,10,28,0.65)] w-[218px]">
               <span className="w-7 h-7 rounded-xl bg-[#FACC15] text-[#0F172A] inline-flex items-center justify-center shrink-0">
                 <ShieldAlert className="w-4 h-4" strokeWidth={2.2} />
               </span>
@@ -248,8 +248,8 @@ export function PinnedBlueprintStage() {
               </div>
             </div>
 
-            {/* Toast #3 - Light White, Lower Right Overlap */}
-            <div className="stage-toast-3 hidden lg:flex items-center gap-2.5 absolute -right-[138px] bottom-[18%] z-20 rounded-2xl bg-white/97 border border-white px-3.5 py-2.5 shadow-[0_18px_36px_-10px_rgba(2,18,38,0.45)] w-[224px]">
+            {/* Toast #3 - Solid White, Lower Right Overlap */}
+            <div className="stage-toast-3 hidden lg:flex items-center gap-2.5 absolute -right-[170px] bottom-[20%] z-20 rounded-2xl bg-white border border-[#E2E8F0] px-3.5 py-2.5 shadow-[0_18px_36px_-10px_rgba(2,18,38,0.45)] w-[224px]">
               <span className="w-7 h-7 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] inline-flex items-center justify-center shrink-0">
                 <Check className="w-4 h-4" strokeWidth={2.5} />
               </span>
