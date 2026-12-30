@@ -252,14 +252,14 @@ export function LedgerHeroStage({
             <a href="#why" className="hover:text-[#0A0B0E] transition-colors">
               Why
             </a>
+            <a href="#flow" className="hover:text-[#0A0B0E] transition-colors">
+              How to use
+            </a>
             <a href="#economics" className="hover:text-[#0A0B0E] transition-colors">
               Economics
             </a>
             <a href="#security" className="hover:text-[#0A0B0E] transition-colors">
               Security
-            </a>
-            <a href="#faq" className="hover:text-[#0A0B0E] transition-colors">
-              FAQ
             </a>
           </nav>
 

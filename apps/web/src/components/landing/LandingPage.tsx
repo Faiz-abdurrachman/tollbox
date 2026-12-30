@@ -34,7 +34,7 @@ const FAQ_ITEMS = [
 ] as const;
 
 export function LandingPage() {
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [connectOpen, setConnectOpen] = useState(false);
 
   useEffect(() => {
