@@ -178,13 +178,13 @@ export function StoryActs() {
         gsap.utils.toArray<HTMLElement>(".story-reveal").forEach((el) => {
           gsap.fromTo(
             el,
-            { autoAlpha: 0, y: 20 },
+            { opacity: 0, y: 20 },
             {
-              autoAlpha: 1,
+              opacity: 1,
               y: 0,
               duration: 0.7,
               ease: "power3.out",
-              scrollTrigger: { trigger: el, start: "top 86%", once: true },
+              scrollTrigger: { trigger: el, start: "top 88%", once: true },
             },
           );
         });
@@ -379,177 +379,201 @@ export function StoryActs() {
             </div>
 
             {/* Right: Morphing Visual App Stage (Sculpted Blueprint/Obsidian Frame) */}
-            <div className="story-reveal relative rounded-[26px] blueprint-surface p-5 sm:p-8 min-h-[340px] sm:min-h-[372px] flex items-center justify-center overflow-hidden">
-              <AnimatePresence mode="wait">
-                {flowStep === 0 ? (
-                  <motion.div
-                    key="step-0"
-                    initial={{ opacity: 0, y: 16, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -12, scale: 0.97 }}
-                    transition={{ duration: 0.28, ease: EASE_OUT }}
-                    className="w-full max-w-[430px] rounded-[20px] bg-white p-5 sm:p-6 shadow-[0_28px_60px_-18px_rgba(2,18,40,0.52)] space-y-4"
-                  >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <TollboxMark variant="obsidian" size={24} />
-                        <span className="text-[13px] font-bold text-[#0A0B0E]">Counter</span>
-                      </div>
-                      <span className="font-mono-code text-[11px] font-semibold text-[#15803D] bg-[#E8F8EE] px-2.5 py-0.5 rounded-full">
-                        0.00 XLM
-                      </span>
+            <div className="story-reveal relative rounded-[26px] blueprint-surface px-5 py-7 sm:p-8 min-h-[360px] sm:min-h-[396px] flex flex-col items-center justify-center gap-5 overflow-hidden">
+              {flowStep === 0 ? (
+                <motion.div
+                  key="step-0"
+                  initial={{ opacity: 0.2, y: 12, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.24, ease: EASE_OUT }}
+                  className="w-full max-w-[430px] rounded-[20px] bg-white p-5 sm:p-6 shadow-[0_28px_60px_-18px_rgba(2,18,40,0.52)] space-y-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <TollboxMark variant="obsidian" size={24} />
+                      <span className="text-[13px] font-bold text-[#0A0B0E]">Counter</span>
                     </div>
+                    <span className="font-mono-code text-[11px] font-semibold text-[#15803D] bg-[#E8F8EE] px-2.5 py-0.5 rounded-full">
+                      0.00 XLM
+                    </span>
+                  </div>
 
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { label: "Ed25519", sub: "Fastest", icon: KeyRound, active: false },
-                        { label: "Passkey", sub: "Face ID", icon: Fingerprint, active: true },
-                        { label: "ML-DSA", sub: "CAP-87", icon: ShieldCheck, active: false },
-                      ].map((k) => {
-                        const KIcon = k.icon;
-                        return (
-                          <div
-                            key={k.label}
-                            className={`rounded-[12px] p-3 border ${
-                              k.active
-                                ? "bg-[#EFF6FF] border-[#0B5290]"
-                                : "bg-[#F5F5F7] border-[#E5E5E7]"
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { label: "Ed25519", sub: "Fastest", icon: KeyRound, active: false },
+                      { label: "Passkey", sub: "Face ID", icon: Fingerprint, active: true },
+                      { label: "ML-DSA", sub: "CAP-87", icon: ShieldCheck, active: false },
+                    ].map((k) => {
+                      const KIcon = k.icon;
+                      return (
+                        <div
+                          key={k.label}
+                          className={`rounded-[12px] p-3 border ${
+                            k.active
+                              ? "bg-[#EFF6FF] border-[#0B5290]"
+                              : "bg-[#F5F5F7] border-[#E5E5E7]"
+                          }`}
+                        >
+                          <KIcon
+                            className={`w-4 h-4 mb-2 ${
+                              k.active ? "text-[#0B5290]" : "text-[#71717A]"
                             }`}
-                          >
-                            <KIcon
-                              className={`w-4 h-4 mb-2 ${
-                                k.active ? "text-[#0B5290]" : "text-[#71717A]"
-                              }`}
-                              strokeWidth={2}
-                            />
-                            <p className="text-[12.5px] font-bold text-[#0A0B0E]">{k.label}</p>
-                            <p className="text-[10.5px] text-[#71717A]">{k.sub}</p>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    <div className="h-[42px] rounded-[11px] bg-[#0A0B0E] text-white text-[13px] font-semibold flex items-center justify-center gap-2">
-                      <span>Create free demo account</span>
-                      <span className="w-5 h-5 rounded-[5px] bg-[#F4CE49] text-[#0A0B0E] inline-flex items-center justify-center">
-                        <ArrowRight className="w-3 h-3" strokeWidth={2.5} />
-                      </span>
-                    </div>
-                  </motion.div>
-                ) : flowStep === 1 ? (
-                  <motion.div
-                    key="step-1"
-                    initial={{ opacity: 0, y: 16, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -12, scale: 0.97 }}
-                    transition={{ duration: 0.28, ease: EASE_OUT }}
-                    className="w-full max-w-[430px] rounded-[20px] bg-white p-5 sm:p-6 shadow-[0_28px_60px_-18px_rgba(2,18,40,0.52)] space-y-4"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2">
-                        <Loader2
-                          className="w-4 h-4 text-[#0B5290] animate-spin"
-                          strokeWidth={2.4}
-                        />
-                        <span className="text-[13.5px] font-bold text-[#0A0B0E]">
-                          Creating zero-XLM account
-                        </span>
-                      </div>
-                      <span className="font-mono-code text-[11px] font-semibold bg-[#EFF6FF] text-[#0B5290] px-2 py-0.5 rounded-full">
-                        3/3
-                      </span>
-                    </div>
-
-                    <div className="relative h-[5px] w-full rounded-full bg-[#E5E5EA] overflow-hidden">
-                      <div className="h-full w-[82%] rounded-full bg-[#0B5290]" />
-                      <span className="progress-shimmer absolute inset-y-0 left-0 w-[36%] rounded-full bg-gradient-to-r from-transparent via-white/80 to-transparent" />
-                    </div>
-
-                    <div className="space-y-2.5 text-[12.5px]">
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-2 text-[#71717A]">
-                          <span className="w-4 h-4 rounded-full bg-[#15803D] text-white inline-flex items-center justify-center">
-                            <Check className="w-2.5 h-2.5" strokeWidth={3} />
-                          </span>
-                          Device Passkey (P-256)
-                        </span>
-                        <span className="font-mono-code text-[11px] text-[#15803D]">Done</span>
-                      </div>
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex items-center gap-2 text-[#71717A]">
-                          <span className="w-4 h-4 rounded-full bg-[#15803D] text-white inline-flex items-center justify-center">
-                            <Check className="w-2.5 h-2.5" strokeWidth={3} />
-                          </span>
-                          Deploy C... smart account
-                        </span>
-                        <span className="font-mono-code text-[11px] text-[#15803D]">Done</span>
-                      </div>
-                      <div className="flex items-center justify-between font-semibold text-[#0A0B0E]">
-                        <span className="inline-flex items-center gap-2">
-                          <span className="w-4 h-4 rounded-full bg-[#0B5290] text-white inline-flex items-center justify-center">
-                            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                          </span>
-                          Drip 0.02 real Circle USDC
-                        </span>
-                        <span className="font-mono-code text-[11px] text-[#0B5290]">Testnet</span>
-                      </div>
-                    </div>
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="step-2"
-                    initial={{ opacity: 0, y: 16, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -12, scale: 0.97 }}
-                    transition={{ duration: 0.28, ease: EASE_OUT }}
-                    className="w-full max-w-[430px] obsidian-liquid-glass rounded-[20px] p-5 sm:p-6 shadow-[0_28px_60px_-18px_rgba(2,14,32,0.7)]"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <TollboxMark variant="emerald" size={28} />
-                        <div>
-                          <p className="font-mono-code text-[10.5px] text-[#A1A1AA]">Protocol 30</p>
-                          <p className="text-[16px] font-bold text-white leading-tight">
-                            Payment cleared
-                          </p>
+                            strokeWidth={2}
+                          />
+                          <p className="text-[12.5px] font-bold text-[#0A0B0E]">{k.label}</p>
+                          <p className="text-[10.5px] text-[#71717A]">{k.sub}</p>
                         </div>
-                      </div>
-                      <span className="jelly-badge-mint-dark px-2.5 py-1 rounded-[7px] text-[11px] font-semibold inline-flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3" />
-                        Cleared
+                      );
+                    })}
+                  </div>
+
+                  <div className="h-[42px] rounded-[11px] bg-[#0A0B0E] text-white text-[13px] font-semibold flex items-center justify-center gap-2">
+                    <span>Create free demo account</span>
+                    <span className="w-5 h-5 rounded-[5px] bg-[#F4CE49] text-[#0A0B0E] inline-flex items-center justify-center">
+                      <ArrowRight className="w-3 h-3" strokeWidth={2.5} />
+                    </span>
+                  </div>
+                </motion.div>
+              ) : flowStep === 1 ? (
+                <motion.div
+                  key="step-1"
+                  initial={{ opacity: 0.2, y: 12, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.24, ease: EASE_OUT }}
+                  className="w-full max-w-[430px] rounded-[20px] bg-white p-5 sm:p-6 shadow-[0_28px_60px_-18px_rgba(2,18,40,0.52)] space-y-4"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <Loader2
+                        className="w-4 h-4 text-[#0B5290] animate-spin"
+                        strokeWidth={2.4}
+                      />
+                      <span className="text-[13.5px] font-bold text-[#0A0B0E]">
+                        Creating zero-XLM account
                       </span>
                     </div>
+                    <span className="font-mono-code text-[11px] font-semibold bg-[#EFF6FF] text-[#0B5290] px-2 py-0.5 rounded-full">
+                      3/3
+                    </span>
+                  </div>
 
-                    <div className="my-4 border-t border-dashed border-white/20" />
+                  <div className="relative h-[5px] w-full rounded-full bg-[#E5E5EA] overflow-hidden">
+                    <div className="h-full w-[82%] rounded-full bg-[#0B5290]" />
+                    <span className="progress-shimmer absolute inset-y-0 left-0 w-[36%] rounded-full bg-gradient-to-r from-transparent via-white/80 to-transparent" />
+                  </div>
 
-                    <div className="grid grid-cols-2 gap-3 rounded-[12px] bg-white/[0.06] border border-white/10 p-3.5">
+                  <div className="space-y-2.5 text-[12.5px]">
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-2 text-[#71717A]">
+                        <span className="w-4 h-4 rounded-full bg-[#15803D] text-white inline-flex items-center justify-center">
+                          <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                        </span>
+                        Device Passkey (P-256)
+                      </span>
+                      <span className="font-mono-code text-[11px] text-[#15803D]">Done</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-2 text-[#71717A]">
+                        <span className="w-4 h-4 rounded-full bg-[#15803D] text-white inline-flex items-center justify-center">
+                          <Check className="w-2.5 h-2.5" strokeWidth={3} />
+                        </span>
+                        Deploy C... smart account
+                      </span>
+                      <span className="font-mono-code text-[11px] text-[#15803D]">Done</span>
+                    </div>
+                    <div className="flex items-center justify-between font-semibold text-[#0A0B0E]">
+                      <span className="inline-flex items-center gap-2">
+                        <span className="w-4 h-4 rounded-full bg-[#0B5290] text-white inline-flex items-center justify-center">
+                          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                        </span>
+                        Drip 0.02 real Circle USDC
+                      </span>
+                      <span className="font-mono-code text-[11px] text-[#0B5290]">Testnet</span>
+                    </div>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="step-2"
+                  initial={{ opacity: 0.2, y: 12, scale: 0.985 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.24, ease: EASE_OUT }}
+                  className="w-full max-w-[430px] obsidian-liquid-glass rounded-[20px] p-5 sm:p-6 shadow-[0_28px_60px_-18px_rgba(2,14,32,0.7)]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <TollboxMark variant="emerald" size={28} />
                       <div>
-                        <p className="text-[11px] text-[#A1A1AA]">User XLM</p>
-                        <p className="font-mono-num text-[22px] font-bold text-[#4ADE80]">
-                          0.0000000
-                        </p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-[11px] text-[#A1A1AA]">Fee paid</p>
-                        <p className="font-mono-num text-[19px] font-bold text-white">
-                          0.005 <span className="text-[#F4CE49] text-[13px]">USDC</span>
+                        <p className="font-mono-code text-[10.5px] text-[#A1A1AA]">Protocol 30</p>
+                        <p className="text-[16px] font-bold text-white leading-tight">
+                          Payment cleared
                         </p>
                       </div>
                     </div>
+                    <span className="jelly-badge-mint-dark px-2.5 py-1 rounded-[7px] text-[11px] font-semibold inline-flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" />
+                      Cleared
+                    </span>
+                  </div>
 
-                    <div className="mt-4 flex items-center justify-between text-[12px] font-mono-code">
-                      <span className="text-[#A1A1AA]">Allowance: 0 · Nonce + 1</span>
-                      <Link
-                        href="/app"
-                        className="inline-flex items-center gap-1 font-sans font-semibold text-[#F4CE49] hover:underline underline-offset-4"
-                      >
-                        Try now
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Link>
+                  <div className="my-4 border-t border-dashed border-white/20" />
+
+                  <div className="grid grid-cols-2 gap-3 rounded-[12px] bg-white/[0.06] border border-white/10 p-3.5">
+                    <div>
+                      <p className="text-[11px] text-[#A1A1AA]">User XLM</p>
+                      <p className="font-mono-num text-[22px] font-bold text-[#4ADE80]">
+                        0.0000000
+                      </p>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                    <div className="text-right">
+                      <p className="text-[11px] text-[#A1A1AA]">Fee paid</p>
+                      <p className="font-mono-num text-[19px] font-bold text-white">
+                        0.005 <span className="text-[#F4CE49] text-[13px]">USDC</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 flex items-center justify-between text-[12px] font-mono-code">
+                    <span className="text-[#A1A1AA]">Allowance: 0 · Nonce + 1</span>
+                    <Link
+                      href="/app"
+                      className="inline-flex items-center gap-1 font-sans font-semibold text-[#F4CE49] hover:underline underline-offset-4"
+                    >
+                      Try now
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* Direct interactive step pills on the cobalt stage */}
+              <div
+                className="flex items-center gap-2"
+                role="tablist"
+                aria-label="Walkthrough step preview"
+              >
+                {WALKTHROUGH_STEPS.map((item, idx) => {
+                  const isActive = flowStep === idx;
+                  return (
+                    <button
+                      key={`pill-${item.num}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-label={`Step ${item.num}: ${item.title}`}
+                      onClick={() => {
+                        setFlowPaused(true);
+                        setFlowStep(idx as 0 | 1 | 2);
+                      }}
+                      className={`h-[7px] rounded-full transition-all cursor-pointer ${
+                        isActive
+                          ? "w-7 bg-[#F4CE49]"
+                          : "w-2 bg-white/35 hover:bg-white/65"
+                      }`}
+                    />
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
