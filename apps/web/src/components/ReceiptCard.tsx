@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   ChevronDown,
@@ -11,7 +12,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { STACK_BENCHMARK, formatUnits } from "@/lib/constants";
-import { type LiveProgressState } from "./LiveProgressPanel";
+import type { ProvisionedAccount } from "@/lib/tollbox-client";
+import type { LiveProgressState } from "./LiveProgressPanel";
 import { ObsidianGlassCard } from "./glass/LiquidPrimitives";
 import { JELLY_GENTLE } from "./glass/jelly";
 import { TollboxMark } from "./TollboxMark";
@@ -39,16 +41,11 @@ export interface LiveReceipt {
 interface ReceiptCardProps {
   receipt: LiveReceipt | null;
   busyProgress?: LiveProgressState | null;
-  provisionedAccount: {
-    accountId: string;
-    scheme: "ed25519" | "mldsa65" | "passkey";
-    deployExplorerUrl?: string;
-    dripExplorerUrl?: string;
-    usdcUnits: string;
-  } | null;
+  provisionedAccount: ProvisionedAccount | null;
   xlmUsd: number | null;
   eurcUsd: number | null;
   activeQuoteUnits: string;
+  onOpenProofLab?: () => void;
 }
 
 function Row({
@@ -87,6 +84,7 @@ export function ReceiptCard({
   xlmUsd,
   eurcUsd,
   activeQuoteUnits,
+  onOpenProofLab,
 }: ReceiptCardProps) {
   const [detailsOpen, setDetailsOpen] = useState(false);
 
@@ -97,7 +95,7 @@ export function ReceiptCard({
 
   return (
     <ObsidianGlassCard className="p-6 sm:p-7" aria-label="Live toll ticket receipt">
-      {/* Physical Toll-Ticket Header */}
+      {/* Toll ticket header */}
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <TollboxMark variant={receipt ? "emerald" : "cobalt"} size={32} />
@@ -105,12 +103,14 @@ export function ReceiptCard({
             <p className="font-mono-code text-[11px] text-[#A1A1AA]">
               Tollbox ticket · Protocol 30
             </p>
-            <h2 className="display-tight text-[23px] font-bold text-white mt-0.5 leading-tight">
+            <h2 className="display-tight text-[22px] sm:text-[23px] font-bold text-white mt-0.5 leading-tight">
               {busyProgress
                 ? activeStep?.label ?? busyProgress.title
                 : receipt
                   ? "Payment cleared"
-                  : "Live fee preview"}
+                  : provisionedAccount
+                    ? "Ready to pay"
+                    : "Live fee preview"}
             </h2>
           </div>
         </div>
@@ -135,11 +135,13 @@ export function ReceiptCard({
             ? `${Math.min(busyProgress.activeIndex + 1, busyProgress.steps.length)}/${busyProgress.steps.length}`
             : receipt
               ? "Cleared"
-              : "Ready"}
+              : provisionedAccount
+                ? "Step 2"
+                : "Ready"}
         </span>
       </div>
 
-      {/* Signature Perforated Ticket Cut Divider (pulses live while processing) */}
+      {/* Perforated ticket divider that pulses while a live RPC call is running */}
       <div className="relative my-5 flex items-center" aria-hidden="true">
         <span className="absolute -left-[35px] sm:-left-[39px] w-5 h-5 rounded-full bg-[#F5F5F7]" />
         {busyProgress ? (
@@ -152,81 +154,80 @@ export function ReceiptCard({
         <span className="absolute -right-[35px] sm:-right-[39px] w-5 h-5 rounded-full bg-[#F5F5F7]" />
       </div>
 
-      <AnimatePresence mode="wait">
-        {receipt ? (
-          <motion.div
-            key={receipt.hash}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.14, ease: "easeOut" }}
-            className="space-y-4"
-          >
-            <div className="rounded-[14px] bg-white/[0.06] border border-white/[0.11] px-4 py-4 flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[12px] text-[#A1A1AA]">User XLM</p>
-                <p className="font-mono-num text-[26px] font-bold tracking-[-0.025em] text-[#4ADE80]">
-                  {receipt.userXlmBalance}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="text-[12px] text-[#A1A1AA]">Fee paid</p>
-                <p className="font-mono-num text-[20px] font-semibold text-white">
-                  {formatUnits(receipt.usdcChargedUnits)} USDC
-                </p>
-              </div>
+      {receipt ? (
+        <motion.div
+          key={receipt.hash}
+          initial={{ opacity: 0.25, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          className="space-y-4"
+        >
+          <div className="rounded-[14px] bg-white/[0.06] border border-white/[0.11] px-4 py-4 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-[12px] text-[#A1A1AA]">User XLM</p>
+              <p className="font-mono-num text-[26px] font-bold tracking-[-0.025em] text-[#4ADE80]">
+                {receipt.userXlmBalance}
+              </p>
             </div>
+            <div className="text-right">
+              <p className="text-[12px] text-[#A1A1AA]">Fee paid</p>
+              <p className="font-mono-num text-[20px] font-semibold text-white">
+                {formatUnits(receipt.usdcChargedUnits)} USDC
+              </p>
+            </div>
+          </div>
 
-            <dl>
-              <Row label="USDC balance left" value={`${formatUnits(receipt.usdcAfterUnits)} USDC`} />
-              <Row label="Residual allowance" value={receipt.residualAllowanceOz875} highlight="mint" />
-              <Row label="Account signer" value={receipt.scheme} highlight="gold" />
-            </dl>
+          <dl>
+            <Row label="USDC balance left" value={`${formatUnits(receipt.usdcAfterUnits)} USDC`} />
+            <Row label="Leftover allowance" value={receipt.residualAllowanceOz875} highlight="mint" />
+            <Row label="Account signer" value={receipt.scheme} highlight="gold" />
+          </dl>
 
-            <button
-              type="button"
-              onClick={() => setDetailsOpen((v) => !v)}
-              aria-expanded={detailsOpen}
-              className="w-full flex items-center justify-between text-[12.5px] font-medium text-[#A1A1AA] hover:text-white transition-colors pt-1 cursor-pointer"
-            >
-              <span>Technical receipt</span>
-              <ChevronDown
-                className={`w-4 h-4 transition-transform duration-200 ${detailsOpen ? "rotate-180" : ""}`}
-              />
-            </button>
+          <button
+            type="button"
+            onClick={() => setDetailsOpen((v) => !v)}
+            aria-expanded={detailsOpen}
+            className="w-full flex items-center justify-between text-[12.5px] font-medium text-[#A1A1AA] hover:text-white transition-colors pt-1 cursor-pointer"
+          >
+            <span>Technical receipt</span>
+            <ChevronDown
+              className={`w-4 h-4 transition-transform duration-200 ${detailsOpen ? "rotate-180" : ""}`}
+            />
+          </button>
 
-            <AnimatePresence initial={false}>
-              {detailsOpen ? (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={JELLY_GENTLE}
-                  className="overflow-hidden"
-                >
-                  <dl className="pt-1">
-                    <Row label="Relayer envelope fee" value={`${receipt.feeChargedXlm} XLM`} code />
-                    <Row
-                      label="CPU / size"
-                      value={`${receipt.cpuInsns ? receipt.cpuInsns.toLocaleString("en-US") : "n/a"} / ${receipt.txBytes.toLocaleString("en-US")} B`}
-                      code
-                    />
-                    {receipt.mldsaContext ? (
-                      <Row label="FIPS 204 ctx" value={receipt.mldsaContext} code />
-                    ) : null}
-                    <Row
-                      label="Nonce / ledger"
-                      value={`#${receipt.nonceUsed} / ${receipt.ledger.toLocaleString("en-US")}`}
-                      code
-                    />
-                  </dl>
-                  <p className="font-mono-code text-[11px] text-[#A1A1AA] break-key mt-2">
-                    {receipt.accountId}
-                  </p>
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
+          <AnimatePresence initial={false}>
+            {detailsOpen ? (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={JELLY_GENTLE}
+                className="overflow-hidden"
+              >
+                <dl className="pt-1">
+                  <Row label="Relayer envelope fee" value={`${receipt.feeChargedXlm} XLM`} code />
+                  <Row
+                    label="CPU / size"
+                    value={`${receipt.cpuInsns ? receipt.cpuInsns.toLocaleString("en-US") : "n/a"} / ${receipt.txBytes.toLocaleString("en-US")} B`}
+                    code
+                  />
+                  {receipt.mldsaContext ? (
+                    <Row label="FIPS 204 ctx" value={receipt.mldsaContext} code />
+                  ) : null}
+                  <Row
+                    label="Nonce / ledger"
+                    value={`#${receipt.nonceUsed} / ${receipt.ledger.toLocaleString("en-US")}`}
+                    code
+                  />
+                </dl>
+                <p className="font-mono-code text-[11px] text-[#A1A1AA] break-key mt-2">
+                  {receipt.accountId}
+                </p>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
 
+          <div className="space-y-2.5 pt-1">
             <a
               href={receipt.explorerUrl}
               target="_blank"
@@ -236,63 +237,79 @@ export function ReceiptCard({
               View on Stellar Expert
               <ArrowUpRight className="w-4 h-4" strokeWidth={2.2} />
             </a>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="preview"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.14, ease: "easeOut" }}
-            className="space-y-4"
-          >
-            <div className="rounded-[14px] bg-white/[0.06] border border-white/[0.11] px-4 py-4">
-              <p className="text-[12px] text-[#A1A1AA]">Atomic fee floor</p>
-              <div className="flex items-baseline justify-between gap-2 mt-1">
-                <p className="font-mono-num text-[32px] font-bold tracking-[-0.03em] text-white">
-                  {formatUnits(activeQuoteUnits)}{" "}
-                  <span className="text-[15px] font-semibold text-[#F4CE49]">USDC</span>
-                </p>
-                <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#4ADE80]">
-                  <ShieldCheck className="w-3.5 h-3.5" strokeWidth={2} />
-                  0.00 XLM
-                </span>
-              </div>
-            </div>
 
-            <dl>
-              <Row label="Reflector XLM / USD" value={xlmUsd !== null ? `$${xlmUsd.toFixed(4)}` : "Loading"} />
-              <Row label="Reflector EURC / USD" value={eurcUsd !== null ? `$${eurcUsd.toFixed(4)}` : "Loading"} />
-              <Row
-                label="Stack RAM saved"
-                value={`-${STACK_BENCHMARK.ramSavedPct} (1.0 MiB)`}
-                highlight="gold"
-              />
-            </dl>
-
-            {provisionedAccount ? (
-              <div className="rounded-[12px] bg-[#0B5290]/40 border border-[#60A5FA]/30 p-3.5 flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="text-[12px] font-semibold text-white">
-                    {provisionedAccount.scheme === "mldsa65"
-                      ? "ML-DSA-65"
-                      : provisionedAccount.scheme === "passkey"
-                        ? "Passkey (P-256)"
-                        : "Ed25519"}{" "}
-                    account funded
-                  </p>
-                  <p className="font-mono-code text-[11px] text-[#BFDBFE] truncate mt-0.5">
-                    {provisionedAccount.accountId}
-                  </p>
-                </div>
-                <span className="font-mono-num text-[13px] font-semibold text-[#4ADE80] shrink-0">
-                  {formatUnits(provisionedAccount.usdcUnits)} USDC
-                </span>
-              </div>
+            {onOpenProofLab ? (
+              <button
+                type="button"
+                onClick={onOpenProofLab}
+                className="inline-flex items-center justify-center gap-1.5 w-full min-h-[40px] rounded-[10px] bg-white/[0.06] hover:bg-white/[0.11] border border-white/10 text-[12.5px] font-semibold text-white/90 transition-colors cursor-pointer"
+              >
+                <span>Next: test live exploits in Proof Lab</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#F4CE49]" strokeWidth={2.2} />
+              </button>
             ) : null}
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </div>
+        </motion.div>
+      ) : (
+        <motion.div
+          key="preview"
+          initial={{ opacity: 0.25 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
+          className="space-y-4"
+        >
+          <div className="rounded-[14px] bg-white/[0.06] border border-white/[0.11] px-4 py-4">
+            <p className="text-[12px] text-[#A1A1AA]">Atomic fee floor</p>
+            <div className="flex items-baseline justify-between gap-2 mt-1">
+              <p className="font-mono-num text-[32px] font-bold tracking-[-0.03em] text-white">
+                {formatUnits(activeQuoteUnits)}{" "}
+                <span className="text-[15px] font-semibold text-[#F4CE49]">USDC</span>
+              </p>
+              <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#4ADE80]">
+                <ShieldCheck className="w-3.5 h-3.5" strokeWidth={2} />
+                0.00 XLM
+              </span>
+            </div>
+          </div>
+
+          <dl>
+            <Row
+              label="Reflector XLM / USD"
+              value={xlmUsd !== null ? `$${xlmUsd.toFixed(4)}` : "Loading"}
+            />
+            <Row
+              label="Reflector EURC / USD"
+              value={eurcUsd !== null ? `$${eurcUsd.toFixed(4)}` : "Loading"}
+            />
+            <Row
+              label="Stack RAM saved"
+              value={`-${STACK_BENCHMARK.ramSavedPct} (1.0 MiB)`}
+              highlight="gold"
+            />
+          </dl>
+
+          {provisionedAccount ? (
+            <div className="rounded-[12px] bg-[#0B5290]/40 border border-[#60A5FA]/30 p-3.5 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[12px] font-semibold text-white">
+                  {provisionedAccount.scheme === "mldsa65"
+                    ? "Quantum-Safe"
+                    : provisionedAccount.scheme === "passkey"
+                      ? "Passkey (P-256)"
+                      : "Quick Demo"}{" "}
+                  account ready
+                </p>
+                <p className="font-mono-code text-[11px] text-[#BFDBFE] truncate mt-0.5">
+                  {provisionedAccount.accountId}
+                </p>
+              </div>
+              <span className="font-mono-num text-[13px] font-semibold text-[#4ADE80] shrink-0">
+                {formatUnits(provisionedAccount.usdcUnits)} USDC
+              </span>
+            </div>
+          ) : null}
+        </motion.div>
+      )}
     </ObsidianGlassCard>
   );
 }

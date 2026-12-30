@@ -2,20 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { Keypair } from "@stellar/stellar-sdk";
-import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
-import {
-  AlertTriangle,
-  ArrowRight,
-  ChevronDown,
-  Fingerprint,
-  KeyRound,
-  Loader2,
-  ShieldCheck,
-  Trash2,
-  Wallet,
-} from "lucide-react";
+import { MotionConfig, motion } from "motion/react";
+import { AlertTriangle, Check } from "lucide-react";
 import {
   CONTRACTS,
   MLDSA_CONTEXT,
@@ -24,69 +12,24 @@ import {
   formatUnits,
 } from "@/lib/constants";
 import {
-  createPasskeySigner,
-  isPasskeySupported,
-  signWithPasskey,
-} from "@/lib/webauthn";
+  type AppMode,
+  type EphemeralSigner,
+  type FeeAsset,
+  type ProvisionedAccount,
+  type SignerScheme,
+  type StatusPayload,
+  generateLocalSigner,
+  signLocalAuthPayloads,
+} from "@/lib/tollbox-client";
 import { ConnectModal, type ConnectChoice } from "./ConnectModal";
-import { FlowDiagram } from "./FlowDiagram";
+import { CounterPanel } from "./CounterPanel";
 import { IntegrateBand } from "./IntegrateBand";
-import { LiveProgressPanel, type LiveProgressState } from "./LiveProgressPanel";
+import type { LiveProgressState } from "./LiveProgressPanel";
 import { ProofLab } from "./ProofLab";
-import { LiveReceipt, ReceiptCard } from "./ReceiptCard";
+import { type LiveReceipt, ReceiptCard } from "./ReceiptCard";
 import { SiteFooter } from "./SiteFooter";
 import { type AppView, FloatingDynamicDock } from "./glass/FloatingDockNavbar";
-import {
-  JellyButton,
-  LiquidBackdrop,
-  LiquidCard,
-  LiquidTabBar,
-} from "./glass/LiquidPrimitives";
-import { JELLY_GENTLE } from "./glass/jelly";
-
-type Mode = "cold" | "wallet";
-type Scheme = "ed25519" | "mldsa65" | "passkey";
-type AssetTab = "USDC" | "EURC";
-
-interface StatusPayload {
-  ledger: number;
-  protocolVersion: number;
-  oracle: {
-    xlm: { usd: number; timestamp: number } | null;
-    usdc: { usd: number; timestamp: number } | null;
-    eurc: { usd: number; timestamp: number } | null;
-    ageSecs: number | null;
-    maxAgeSecs: number;
-    fxBufferBps: number;
-  };
-  quote: {
-    rawFeeUnits: string;
-    bufferedFeeUnits: string;
-    finalFeeUnits: string;
-    minFloorApplied: boolean;
-    eurcEstimatedRawUnits: number | null;
-  };
-  treasury: {
-    circleUsdcUnits: string;
-    sessionsRemaining: number;
-    lowBalance: boolean;
-  };
-  tenant: {
-    id: number;
-    muxedDeposit: string;
-    balanceUnits: string;
-    daySpentUnits: string;
-    dailyCapUnits: string;
-  };
-}
-
-interface EphemeralSigner {
-  scheme: Scheme;
-  publicKeyHex: string;
-  edKp?: Keypair;
-  pqSecret?: Uint8Array;
-  credentialId?: Uint8Array;
-}
+import { LiquidBackdrop } from "./glass/LiquidPrimitives";
 
 const VIEW_TABS = [
   { id: "counter" as const, label: "Counter" },
@@ -94,27 +37,14 @@ const VIEW_TABS = [
   { id: "audit" as const, label: "Audit" },
 ];
 
-function bytesToHex(bytes: Uint8Array): string {
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function hexToBytes(hex: string): Uint8Array {
-  const out = new Uint8Array(hex.length / 2);
-  for (let i = 0; i < out.length; i++) {
-    out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
-  }
-  return out;
-}
-
 export function TollboothApp() {
   const router = useRouter();
   const [view, setView] = useState<AppView>("counter");
   const [status, setStatus] = useState<StatusPayload | null>(null);
-  const [mode, setMode] = useState<Mode>("cold");
-  const [scheme, setScheme] = useState<Scheme>("ed25519");
-  const [assetTab, setAssetTab] = useState<AssetTab>("USDC");
+  const [mode, setMode] = useState<AppMode>("cold");
+  const [scheme, setScheme] = useState<SignerScheme>("ed25519");
+  const [assetTab, setAssetTab] = useState<FeeAsset>("USDC");
   const [note, setNote] = useState("");
-  const [detailsOpen, setDetailsOpen] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
   const [busyStep, setBusyStep] = useState<string | null>(null);
   const [liveProgress, setLiveProgress] = useState<LiveProgressState | null>(null);
@@ -123,13 +53,7 @@ export function TollboothApp() {
   const signerRef = useRef<EphemeralSigner | null>(null);
   const reqIdRef = useRef(0);
 
-  const [provisioned, setProvisioned] = useState<{
-    accountId: string;
-    scheme: Scheme;
-    deployExplorerUrl?: string;
-    dripExplorerUrl?: string;
-    usdcUnits: string;
-  } | null>(null);
+  const [provisioned, setProvisioned] = useState<ProvisionedAccount | null>(null);
   const [walletAddr, setWalletAddr] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<LiveReceipt | null>(null);
 
@@ -140,7 +64,7 @@ export function TollboothApp() {
       const data = (await res.json()) as StatusPayload;
       setStatus(data);
     } catch {
-      // keep existing status readout if RPC briefly stalls
+      // Retain last verified status snapshot on transient RPC errors.
     }
   }, []);
 
@@ -168,16 +92,19 @@ export function TollboothApp() {
   }
 
   function wipeKey() {
+    reqIdRef.current += 1;
     if (signerRef.current?.pqSecret) {
       signerRef.current.pqSecret.fill(0);
     }
     signerRef.current = null;
     setProvisioned(null);
     setReceipt(null);
+    setBusyStep(null);
+    setLiveProgress(null);
     setErrorMsg(null);
   }
 
-  function handleSchemeChange(next: Scheme) {
+  function handleSchemeChange(next: SignerScheme) {
     if (next === scheme || busyStep !== null) return;
     wipeKey();
     setScheme(next);
@@ -230,35 +157,8 @@ export function TollboothApp() {
     setLiveProgress({ title: "Creating zero-XLM account", steps, activeIndex: 0 });
 
     try {
-      let signer: EphemeralSigner;
-      if (scheme === "mldsa65") {
-        const kp = ml_dsa65.keygen();
-        signer = {
-          scheme: "mldsa65",
-          publicKeyHex: bytesToHex(kp.publicKey),
-          pqSecret: kp.secretKey,
-        };
-      } else if (scheme === "passkey") {
-        if (!isPasskeySupported()) {
-          throw new Error(
-            "Passkeys are unavailable on this browser. Try Ed25519 or ML-DSA-65.",
-          );
-        }
-        const cred = await createPasskeySigner();
-        if (myReq !== reqIdRef.current) return;
-        signer = {
-          scheme: "passkey",
-          publicKeyHex: cred.publicKeyHex,
-          credentialId: cred.credentialId,
-        };
-      } else {
-        const kp = Keypair.random();
-        signer = {
-          scheme: "ed25519",
-          publicKeyHex: bytesToHex(new Uint8Array(kp.rawPublicKey())),
-          edKp: kp,
-        };
-      }
+      const signer = await generateLocalSigner(scheme);
+      if (myReq !== reqIdRef.current) return;
       signerRef.current = signer;
 
       setBusyStep("Deploying account (2/3)...");
@@ -314,7 +214,7 @@ export function TollboothApp() {
   async function payFeeCold() {
     const signer = signerRef.current;
     if (!provisioned || !signer) {
-      setErrorMsg("Create a demo account first.");
+      setErrorMsg("Create a free demo account first.");
       return;
     }
     const myReq = ++reqIdRef.current;
@@ -363,62 +263,13 @@ export function TollboothApp() {
         signer.scheme === "passkey" ? "Confirm passkey (2/3)..." : "Signing locally (2/3)...",
       );
       setLiveProgress({ title: "Settling zero-XLM payment", steps, activeIndex: 1 });
-      const ctxBytes = new TextEncoder().encode(MLDSA_CONTEXT);
-      const signedAuths: Array<
-        | {
-            entryBase64: string;
-            expirationLedger: number;
-            scheme: "mldsa65" | "ed25519";
-            signatureHex: string;
-          }
-        | {
-            entryBase64: string;
-            expirationLedger: number;
-            scheme: "passkey";
-            authenticatorDataHex: string;
-            clientDataJsonHex: string;
-            signatureHex: string;
-          }
-      > = [];
-
-      for (const item of prep.authPayloads as Array<{
-        entryBase64: string;
-        payloadHex: string;
-      }>) {
-        const payloadBytes = hexToBytes(item.payloadHex);
-        if (signer.scheme === "mldsa65" && signer.pqSecret) {
-          const sig = ml_dsa65.sign(payloadBytes, signer.pqSecret, { context: ctxBytes });
-          signedAuths.push({
-            entryBase64: item.entryBase64,
-            expirationLedger: prep.expirationLedger,
-            scheme: "mldsa65",
-            signatureHex: bytesToHex(sig),
-          });
-        } else if (signer.scheme === "passkey") {
-          if (!signer.credentialId) {
-            throw new Error("Passkey credential missing. Create a new passkey account.");
-          }
-          const assertion = await signWithPasskey(signer.credentialId, payloadBytes);
-          if (myReq !== reqIdRef.current) return;
-          signedAuths.push({
-            entryBase64: item.entryBase64,
-            expirationLedger: prep.expirationLedger,
-            scheme: "passkey",
-            authenticatorDataHex: assertion.authenticatorDataHex,
-            clientDataJsonHex: assertion.clientDataJsonHex,
-            signatureHex: assertion.signatureHex,
-          });
-        } else {
-          if (!signer.edKp) throw new Error("Ed25519 signer missing.");
-          const sig = signer.edKp.sign(Buffer.from(payloadBytes));
-          signedAuths.push({
-            entryBase64: item.entryBase64,
-            expirationLedger: prep.expirationLedger,
-            scheme: "ed25519",
-            signatureHex: bytesToHex(new Uint8Array(sig)),
-          });
-        }
-      }
+      const signedAuths = await signLocalAuthPayloads(
+        signer,
+        prep.authPayloads,
+        prep.expirationLedger,
+        () => myReq !== reqIdRef.current,
+      );
+      if (myReq !== reqIdRef.current) return;
 
       setBusyStep("Settling on Testnet (3/3)...");
       setLiveProgress({ title: "Settling zero-XLM payment", steps, activeIndex: 2 });
@@ -481,6 +332,7 @@ export function TollboothApp() {
   }
 
   async function connectVarialWallet() {
+    const myReq = ++reqIdRef.current;
     setErrorMsg(null);
     const steps = [
       { id: "ext", label: "Checking Varial extension", detail: "Browser wallet" },
@@ -491,25 +343,32 @@ export function TollboothApp() {
     try {
       const varial = await import("@stellar/varial-sdk");
       const conn = await varial.isConnected();
+      if (myReq !== reqIdRef.current) return;
       if (!conn.isConnected) {
-        throw new Error("Varial extension not found. Use Demo mode to try without a wallet.");
+        throw new Error("Varial extension not found. Switch to Free demo to try without a wallet.");
       }
       setLiveProgress({ title: "Connecting Varial wallet", steps, activeIndex: 1 });
       const access = await varial.requestAccess();
+      if (myReq !== reqIdRef.current) return;
       if (access.error) {
         throw new Error(access.error.message || "Wallet access denied.");
       }
       setWalletAddr(access.address);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Wallet connection failed.");
+      if (myReq === reqIdRef.current) {
+        setErrorMsg(err instanceof Error ? err.message : "Wallet connection failed.");
+      }
     } finally {
-      setBusyStep(null);
-      setLiveProgress(null);
+      if (myReq === reqIdRef.current) {
+        setBusyStep(null);
+        setLiveProgress(null);
+      }
     }
   }
 
   async function payFeeWithWallet() {
     if (!walletAddr) return;
+    const myReq = ++reqIdRef.current;
     setErrorMsg(null);
     const steps = [
       { id: "prep", label: "Preparing auth entry", detail: "Live Reflector quote" },
@@ -526,6 +385,7 @@ export function TollboothApp() {
         body: JSON.stringify({ accountId: walletAddr, note: note || "stamp1" }),
       });
       const prep = await prepRes.json();
+      if (myReq !== reqIdRef.current) return;
       if (!prepRes.ok) throw new Error(prep.error || "Prepare failed.");
 
       setBusyStep("Approve in Varial (2/3)...");
@@ -536,6 +396,7 @@ export function TollboothApp() {
           networkPassphrase: NETWORK_PASSPHRASE,
           address: walletAddr,
         });
+        if (myReq !== reqIdRef.current) return;
         if (res.error || !res.signedAuthEntry) {
           throw new Error(res.error?.message || "Signing cancelled.");
         }
@@ -562,6 +423,7 @@ export function TollboothApp() {
         }),
       });
       const relayJson = await relayRes.json();
+      if (myReq !== reqIdRef.current) return;
       if (!relayRes.ok) throw new Error(relayJson.error || "Relay failed.");
 
       setReceipt({
@@ -583,20 +445,41 @@ export function TollboothApp() {
       });
       void refreshStatus();
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : "Wallet relay failed.");
+      if (myReq === reqIdRef.current) {
+        setErrorMsg(err instanceof Error ? err.message : "Wallet relay failed.");
+      }
     } finally {
-      setBusyStep(null);
-      setLiveProgress(null);
+      if (myReq === reqIdRef.current) {
+        setBusyStep(null);
+        setLiveProgress(null);
+      }
     }
   }
 
-  const tenantSpentPct = status
-    ? Math.min(
-        100,
-        (Number(status.tenant.daySpentUnits) / Math.max(1, Number(status.tenant.dailyCapUnits))) *
-          100,
-      )
-    : 0;
+  const hasAccount = mode === "cold" ? Boolean(provisioned) : Boolean(walletAddr);
+  const journeySteps = [
+    {
+      num: "1",
+      title: mode === "cold" ? "Create 0-XLM account" : "Connect Varial",
+      sub: mode === "cold" ? "Free 0.02 USDC drip" : "Classic G... extension",
+      done: hasAccount,
+      active: !hasAccount,
+    },
+    {
+      num: "2",
+      title: "Pay 0.005 USDC",
+      sub: "Zero XLM spent",
+      done: Boolean(receipt),
+      active: hasAccount && !receipt,
+    },
+    {
+      num: "3",
+      title: "Verified on-chain",
+      sub: receipt ? `Ledger #${receipt.ledger.toLocaleString("en-US")}` : "Stellar Expert receipt",
+      done: Boolean(receipt),
+      active: false,
+    },
+  ] as const;
 
   const statusPopover = (
     <div className="space-y-3 text-[12.5px]">
@@ -661,457 +544,131 @@ export function TollboothApp() {
         <div className="h-[80px] sm:h-[90px] shrink-0" aria-hidden="true" />
 
         <main className="max-w-[1080px] mx-auto px-4 sm:px-6 flex-1 w-full pb-28 md:pb-14">
-          <AnimatePresence mode="wait">
-            {view === "counter" ? (
-              <motion.section
-                key="counter"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.14, ease: "easeOut" }}
-                className="space-y-8 pt-2 sm:pt-4"
-              >
-                <div className="max-w-2xl">
-                  <h1 className="display-tight text-[32px] sm:text-[48px] font-bold leading-[1.06] text-[#0A0B0E]">
-                    Pay Stellar fees in USDC.
-                  </h1>
-                  <p className="text-[14.5px] sm:text-[16.5px] text-[#52525B] mt-2 leading-[1.45]">
-                    Real Stellar Testnet · 0.00 XLM.
-                  </p>
-                </div>
+          {view === "counter" ? (
+            <motion.section
+              key="counter"
+              initial={{ opacity: 0.25, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className="space-y-6 sm:space-y-7 pt-2 sm:pt-4"
+            >
+              <div className="max-w-2xl">
+                <h1 className="display-tight text-[32px] sm:text-[46px] font-bold leading-[1.06] text-[#0A0B0E]">
+                  Pay Stellar fees in USDC.
+                </h1>
+                <p className="text-[14.5px] sm:text-[16px] text-[#52525B] mt-1.5 leading-[1.45]">
+                  Two taps on live Stellar Testnet · 0.00 XLM needed.
+                </p>
+              </div>
 
-                {status?.treasury.lowBalance ? (
-                  <div className="rounded-[12px] px-4 py-3 text-[13px] flex items-center gap-2 bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E]">
-                    <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={2} />
-                    <span>
-                      Demo USDC pool is low ({formatUnits(status.treasury.circleUsdcUnits)} left).
-                      Past proofs live in Audit.
+              {/* Live 3-step beginner progress rail (unboxed hairlines) */}
+              <ol
+                aria-label="Checkout progress"
+                className="grid grid-cols-3 gap-3 sm:gap-6 py-3.5 border-y border-[#E2E2E6]"
+              >
+                {journeySteps.map((step) => (
+                  <li key={step.num} className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <span
+                      className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full text-[11.5px] sm:text-[12px] font-bold inline-flex items-center justify-center shrink-0 transition-colors ${
+                        step.done
+                          ? "bg-[#15803D] text-white"
+                          : step.active
+                            ? "bg-[#0B5290] text-white"
+                            : "bg-[#E8E8EC] text-[#71717A]"
+                      }`}
+                    >
+                      {step.done ? <Check className="w-3.5 h-3.5" strokeWidth={2.8} /> : step.num}
                     </span>
-                  </div>
-                ) : null}
-
-                {/* Primary 2-column Counter + Live Perforated Receipt */}
-                <div className="grid gap-6 lg:grid-cols-[1.08fr_0.92fr] items-start">
-                  <LiquidCard className="p-5 sm:p-7" innerClassName="space-y-4 sm:space-y-5">
-                    <div className="flex items-center justify-between gap-3">
-                      <LiquidTabBar
-                        tabs={[
-                          { id: "cold", label: "Demo account" },
-                          { id: "wallet", label: "Varial wallet" },
-                        ]}
-                        activeId={mode}
-                        onChange={(next) => {
-                          setMode(next);
-                          setErrorMsg(null);
-                        }}
-                        layoutId="entryModeBubble"
-                      />
-                      <span className="font-mono-code text-[11.5px] sm:text-[12px] font-semibold text-[#15803D] bg-[#E8F8EE] px-2.5 py-1 rounded-full shrink-0">
-                        {mode === "cold" ? "0.00 XLM" : "1.5 XLM G..."}
-                      </span>
-                    </div>
-
-                    {mode === "cold" ? (
-                      <div className="space-y-4 sm:space-y-5">
-                        <div className="space-y-2">
-                          <span className="text-[12px] sm:text-[12.5px] font-semibold text-[#52525B]">
-                            Account signer
-                          </span>
-                          <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-                            {(
-                              [
-                                {
-                                  id: "ed25519" as const,
-                                  title: "Ed25519",
-                                  sub: "Standard",
-                                  icon: KeyRound,
-                                },
-                                {
-                                  id: "passkey" as const,
-                                  title: "Passkey",
-                                  sub: "P-256 device",
-                                  icon: Fingerprint,
-                                },
-                                {
-                                  id: "mldsa65" as const,
-                                  title: "ML-DSA-65",
-                                  sub: "CAP-87 PQ",
-                                  icon: ShieldCheck,
-                                },
-                              ] as const
-                            ).map((item) => {
-                              const Icon = item.icon;
-                              const active = scheme === item.id;
-                              return (
-                                <button
-                                  key={item.id}
-                                  type="button"
-                                  onClick={() => handleSchemeChange(item.id)}
-                                  disabled={busyStep !== null}
-                                  className={`text-left rounded-[12px] px-2.5 sm:px-3.5 py-2.5 sm:py-3 border transition-colors cursor-pointer disabled:opacity-60 min-w-0 ${
-                                    active
-                                      ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0B0E]"
-                                      : "bg-[#F5F5F7] border-[#E5E5E7] hover:border-[#D2D2D7] text-[#0A0B0E]"
-                                  }`}
-                                >
-                                  <Icon
-                                    className={`w-4 h-4 mb-1.5 sm:mb-2 ${
-                                      active ? "text-[#0B5290]" : "text-[#71717A]"
-                                    }`}
-                                    strokeWidth={2}
-                                  />
-                                  <p className="text-[12px] sm:text-[13.5px] font-bold whitespace-nowrap">
-                                    {item.title}
-                                  </p>
-                                  <p className="text-[10.5px] sm:text-[11.5px] text-[#71717A] mt-0.5 whitespace-nowrap">
-                                    {item.sub}
-                                  </p>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        <div className="space-y-2">
-                          <span className="text-[12px] sm:text-[12.5px] font-semibold text-[#52525B]">
-                            Fee asset
-                          </span>
-                          <div className="grid grid-cols-2 gap-2.5">
-                            <button
-                              type="button"
-                              onClick={() => setAssetTab("USDC")}
-                              disabled={busyStep !== null}
-                              className={`text-left rounded-[12px] px-3.5 sm:px-4 py-2.5 sm:py-3 border transition-colors cursor-pointer disabled:opacity-60 ${
-                                assetTab === "USDC"
-                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0B0E]"
-                                  : "bg-[#F5F5F7] border-[#E5E5E7] hover:border-[#D2D2D7] text-[#0A0B0E]"
-                              }`}
-                            >
-                              <p className="text-[13px] sm:text-[13.5px] font-bold">USDC</p>
-                              <p className="text-[11px] sm:text-[11.5px] text-[#71717A] mt-0.5">
-                                Circle Testnet
-                              </p>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setAssetTab("EURC")}
-                              disabled={busyStep !== null}
-                              className={`text-left rounded-[12px] px-3.5 sm:px-4 py-2.5 sm:py-3 border transition-colors cursor-pointer disabled:opacity-60 ${
-                                assetTab === "EURC"
-                                  ? "bg-[#EFF6FF] border-[#0B5290] text-[#0A0B0E]"
-                                  : "bg-[#F5F5F7] border-[#E5E5E7] hover:border-[#D2D2D7] text-[#0A0B0E]"
-                              }`}
-                            >
-                              <p className="text-[13px] sm:text-[13.5px] font-bold">EURC</p>
-                              <p className="text-[11px] sm:text-[11.5px] text-[#71717A] mt-0.5">
-                                Live quote
-                              </p>
-                            </button>
-                          </div>
-                        </div>
-
-                        {assetTab === "EURC" ? (
-                          <p className="text-[12px] sm:text-[12.5px] font-mono-code text-[#92400E] bg-[#FFFBEB] border border-[#FDE68A] rounded-[11px] px-3.5 py-2.5">
-                            Live quote ~
-                            {status?.quote.eurcEstimatedRawUnits
-                              ? formatUnits(status.quote.eurcEstimatedRawUnits)
-                              : "-"}{" "}
-                            EURC · settles in USDC.
-                          </p>
-                        ) : null}
-
-                        <input
-                          id="stamp-note"
-                          aria-label="Optional note"
-                          type="text"
-                          maxLength={9}
-                          value={note}
-                          onChange={(e) => setNote(e.target.value.replace(/[^a-zA-Z0-9_]/g, ""))}
-                          placeholder="Optional memo (max 9 chars)"
-                          className="liquid-subcard w-full min-h-[44px] sm:min-h-[46px] px-4 rounded-[11px] text-[14px] text-[#0A0B0E] placeholder:text-[#71717A] outline-none"
-                        />
-
-                        {/* Clean minimal 2-step progress rail */}
-                        <div className="space-y-1.5">
-                          <div className="flex items-center justify-between text-[11.5px] sm:text-[12px] font-medium">
-                            <span
-                              className={
-                                !provisioned
-                                  ? "text-[#0B5290] font-semibold"
-                                  : "text-[#15803D] font-semibold"
-                              }
-                            >
-                              1. {scheme === "passkey" ? "Passkey + 0.02 USDC" : "Key + 0.02 USDC"}
-                            </span>
-                            <span
-                              className={
-                                provisioned ? "text-[#0B5290] font-semibold" : "text-[#71717A]"
-                              }
-                            >
-                              2. Sign &amp; pay
-                            </span>
-                          </div>
-                          <div className="h-[3px] w-full rounded-full bg-[#ECECEF] overflow-hidden">
-                            <div
-                              className={`h-full rounded-full transition-all duration-300 ${
-                                provisioned ? "w-full bg-[#15803D]" : "w-1/2 bg-[#0B5290]"
-                              }`}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="space-y-2.5 pt-0.5">
-                          <div className="flex flex-wrap items-center gap-2.5">
-                            {!provisioned ? (
-                              <JellyButton
-                                variant="primary"
-                                onClick={provisionAccount}
-                                disabled={busyStep !== null}
-                                className="w-full py-3.5"
-                              >
-                                {busyStep ? (
-                                  <>
-                                    <Loader2
-                                      className="w-4 h-4 text-[#F4CE49] animate-spin shrink-0"
-                                      strokeWidth={2.3}
-                                    />
-                                    <span>{busyStep}</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <span>Create free demo account</span>
-                                    <span className="w-6 h-6 rounded-[6px] bg-[#F4CE49] text-[#0A0B0E] inline-flex items-center justify-center ml-0.5">
-                                      <ArrowRight className="w-3.5 h-3.5" strokeWidth={2.4} />
-                                    </span>
-                                  </>
-                                )}
-                              </JellyButton>
-                            ) : (
-                              <>
-                                <JellyButton
-                                  variant="dark"
-                                  onClick={payFeeCold}
-                                  disabled={busyStep !== null}
-                                  className="flex-1 py-3.5"
-                                >
-                                  {busyStep ? (
-                                    <>
-                                      <Loader2
-                                        className="w-4 h-4 animate-spin shrink-0"
-                                        strokeWidth={2.3}
-                                      />
-                                      <span>{busyStep}</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <span>
-                                        Pay{" "}
-                                        {formatUnits(
-                                          status?.quote.finalFeeUnits ??
-                                            String(PROTOCOL_PARAMS.minFeeUsdcUnits),
-                                        )}{" "}
-                                        USDC
-                                      </span>
-                                      <ArrowRight className="w-4 h-4" strokeWidth={2.2} />
-                                    </>
-                                  )}
-                                </JellyButton>
-                                <JellyButton
-                                  variant="glass"
-                                  onClick={wipeKey}
-                                  disabled={busyStep !== null}
-                                  aria-label="Wipe browser key"
-                                >
-                                  <Trash2 className="w-4 h-4" strokeWidth={1.75} />
-                                </JellyButton>
-                              </>
-                            )}
-                          </div>
-
-                          {/* Rich real-time multi-stage loading telemetry */}
-                          <LiveProgressPanel progress={liveProgress} tone="light" />
-
-                          {!liveProgress ? (
-                            <p className="text-[11.5px] text-[#71717A] text-center">
-                              Local keys only.
-                            </p>
-                          ) : null}
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="space-y-4">
-                        <div className="liquid-subcard p-3.5 sm:p-4 flex items-center gap-3">
-                          <Wallet className="w-4 h-4 text-[#0B5290] shrink-0" strokeWidth={1.85} />
-                          <p className="text-[13px] sm:text-[13.5px] text-[#52525B]">
-                            Varial extension · Classic G... (1.5 XLM)
-                          </p>
-                        </div>
-                        {!walletAddr ? (
-                          <JellyButton
-                            variant="primary"
-                            onClick={connectVarialWallet}
-                            disabled={busyStep !== null}
-                            className="w-full py-3.5"
-                          >
-                            {busyStep ? (
-                              <>
-                                <Loader2
-                                  className="w-4 h-4 text-[#F4CE49] animate-spin shrink-0"
-                                  strokeWidth={2.3}
-                                />
-                                <span>{busyStep}</span>
-                              </>
-                            ) : (
-                              <>
-                                <span>Connect Varial wallet</span>
-                                <ArrowRight className="w-4 h-4" strokeWidth={2} />
-                              </>
-                            )}
-                          </JellyButton>
-                        ) : (
-                          <div className="flex gap-2.5">
-                            <JellyButton
-                              variant="dark"
-                              onClick={payFeeWithWallet}
-                              disabled={busyStep !== null}
-                              className="flex-1 py-3.5"
-                            >
-                              {busyStep ? (
-                                <>
-                                  <Loader2
-                                    className="w-4 h-4 animate-spin shrink-0"
-                                    strokeWidth={2.3}
-                                  />
-                                  <span>{busyStep}</span>
-                                </>
-                              ) : (
-                                "Sign and pay in USDC"
-                              )}
-                            </JellyButton>
-                            <JellyButton variant="glass" onClick={() => setWalletAddr(null)}>
-                              Disconnect
-                            </JellyButton>
-                          </div>
-                        )}
-                        <LiveProgressPanel progress={liveProgress} tone="light" />
-                      </div>
-                    )}
-
-                    <AnimatePresence>
-                      {errorMsg ? (
-                        <motion.div
-                          initial={{ opacity: 0, y: -4 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -4 }}
-                          transition={JELLY_GENTLE}
-                          role="alert"
-                          className="rounded-[11px] px-4 py-3 text-[13px] font-medium bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] break-key"
-                        >
-                          {errorMsg}
-                        </motion.div>
-                      ) : null}
-                    </AnimatePresence>
-
-                    {/* Progressive-disclosure drawer for technical & budget telemetry */}
-                    <div className="border-t border-[#ECECEF] pt-3.5">
-                      <button
-                        type="button"
-                        onClick={() => setDetailsOpen((v) => !v)}
-                        aria-expanded={detailsOpen}
-                        className="w-full flex items-center justify-between text-[13px] font-medium text-[#52525B] hover:text-[#0A0B0E] transition-colors cursor-pointer"
+                    <div className="min-w-0">
+                      <p
+                        className={`text-[12px] sm:text-[13.5px] font-semibold truncate leading-tight ${
+                          step.done
+                            ? "text-[#15803D]"
+                            : step.active
+                              ? "text-[#0A0B0E]"
+                              : "text-[#71717A]"
+                        }`}
                       >
-                        <span className="inline-flex items-center gap-1.5">
-                          <ShieldCheck className="w-4 h-4 text-[#15803D]" strokeWidth={1.85} />
-                          Session &amp; tenant budget details
-                        </span>
-                        <ChevronDown
-                          className={`w-4 h-4 transition-transform duration-200 ${
-                            detailsOpen ? "rotate-180" : ""
-                          }`}
-                        />
-                      </button>
-
-                      <AnimatePresence initial={false}>
-                        {detailsOpen ? (
-                          <motion.div
-                            initial={{ opacity: 0, height: 0 }}
-                            animate={{ opacity: 1, height: "auto" }}
-                            exit={{ opacity: 0, height: 0 }}
-                            transition={JELLY_GENTLE}
-                            className="overflow-hidden"
-                          >
-                            <div className="pt-3.5 space-y-2.5 text-[12.5px] text-[#52525B]">
-                              <div className="flex justify-between gap-2">
-                                <span>Signer mode</span>
-                                <span className="font-mono-code font-semibold text-[#0A0B0E]">
-                                  {scheme === "mldsa65"
-                                    ? "ML-DSA-65 (CAP-87)"
-                                    : scheme === "passkey"
-                                      ? "Passkey (P-256)"
-                                      : "Ed25519"}
-                                </span>
-                              </div>
-                              <div className="flex justify-between gap-2">
-                                <span>Tenant #1 daily cap</span>
-                                <span className="font-mono-code font-semibold text-[#0A0B0E]">
-                                  {status
-                                    ? `${formatUnits(status.tenant.daySpentUnits)} / ${formatUnits(status.tenant.dailyCapUnits)} USDC`
-                                    : "-"}
-                                </span>
-                              </div>
-                              <div className="h-1.5 w-full rounded-full bg-[#ECECEF] overflow-hidden">
-                                <div
-                                  className="h-full rounded-full bg-[#0B5290]"
-                                  style={{ width: `${tenantSpentPct}%` }}
-                                />
-                              </div>
-                              <p className="text-[12px] text-[#71717A] leading-relaxed">
-                                Browser or device-bound keys only. Drips 0.02 real Circle USDC and
-                                recycles 0.005 USDC back to the Testnet treasury.
-                              </p>
-                            </div>
-                          </motion.div>
-                        ) : null}
-                      </AnimatePresence>
+                        {step.title}
+                      </p>
+                      <p className="text-[11px] text-[#71717A] truncate hidden sm:block mt-0.5">
+                        {step.sub}
+                      </p>
                     </div>
-                  </LiquidCard>
+                  </li>
+                ))}
+              </ol>
 
-                  <ReceiptCard
-                    receipt={receipt}
-                    busyProgress={liveProgress}
-                    provisionedAccount={provisioned}
-                    xlmUsd={status?.oracle.xlm?.usd ?? null}
-                    eurcUsd={status?.oracle.eurc?.usd ?? null}
-                    activeQuoteUnits={
-                      status?.quote.finalFeeUnits ?? String(PROTOCOL_PARAMS.minFeeUsdcUnits)
-                    }
-                  />
+              {status?.treasury.lowBalance ? (
+                <div className="rounded-[12px] px-4 py-3 text-[13px] flex items-center gap-2 bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E]">
+                  <AlertTriangle className="w-4 h-4 shrink-0" strokeWidth={2} />
+                  <span>
+                    Demo USDC pool is low ({formatUnits(status.treasury.circleUsdcUnits)} left).
+                    Past proofs live in Audit.
+                  </span>
                 </div>
+              ) : null}
 
-                <FlowDiagram />
-              </motion.section>
-            ) : view === "proof-lab" ? (
-              <motion.div
-                key="proof-lab"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.14, ease: "easeOut" }}
-              >
-                <ProofLab activeAccountId={provisioned?.accountId ?? walletAddr} />
-              </motion.div>
-            ) : (
-              <motion.div
-                key="audit"
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.14, ease: "easeOut" }}
-              >
-                <IntegrateBand />
-              </motion.div>
-            )}
-          </AnimatePresence>
+              <div className="grid gap-6 lg:grid-cols-[1.06fr_0.94fr] items-start">
+                <CounterPanel
+                  mode={mode}
+                  scheme={scheme}
+                  assetTab={assetTab}
+                  note={note}
+                  status={status}
+                  provisioned={provisioned}
+                  walletAddr={walletAddr}
+                  receipt={receipt}
+                  busyStep={busyStep}
+                  liveProgress={liveProgress}
+                  errorMsg={errorMsg}
+                  onModeChange={(next) => {
+                    setMode(next);
+                    setErrorMsg(null);
+                  }}
+                  onSchemeChange={handleSchemeChange}
+                  onAssetChange={setAssetTab}
+                  onNoteChange={setNote}
+                  onProvision={provisionAccount}
+                  onPayCold={payFeeCold}
+                  onWipeKey={wipeKey}
+                  onConnectWallet={connectVarialWallet}
+                  onPayWallet={payFeeWithWallet}
+                  onDisconnectWallet={() => setWalletAddr(null)}
+                />
+
+                <ReceiptCard
+                  receipt={receipt}
+                  busyProgress={liveProgress}
+                  provisionedAccount={provisioned}
+                  xlmUsd={status?.oracle.xlm?.usd ?? null}
+                  eurcUsd={status?.oracle.eurc?.usd ?? null}
+                  activeQuoteUnits={
+                    status?.quote.finalFeeUnits ?? String(PROTOCOL_PARAMS.minFeeUsdcUnits)
+                  }
+                  onOpenProofLab={() => handleViewChange("proof-lab")}
+                />
+              </div>
+            </motion.section>
+          ) : view === "proof-lab" ? (
+            <motion.div
+              key="proof-lab"
+              initial={{ opacity: 0.25, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+            >
+              <ProofLab activeAccountId={provisioned?.accountId ?? walletAddr} />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="audit"
+              initial={{ opacity: 0.25, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+            >
+              <IntegrateBand />
+            </motion.div>
+          )}
         </main>
 
         <div className="bg-[#0A0C10] pb-20 md:pb-0">
