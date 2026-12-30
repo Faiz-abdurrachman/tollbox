@@ -557,8 +557,8 @@ export function TollboothApp() {
                   <h1 className="text-[36px] sm:text-[50px] font-bold tracking-[-0.048em] leading-[1.03] text-[#0A0A0A]">
                     Pay Stellar fees in USDC.
                   </h1>
-                  <p className="text-[15.5px] sm:text-[17px] text-[#525252] mt-2.5">
-                    Test paying a real Stellar Testnet transaction fee in Circle USDC with zero XLM.
+                  <p className="text-[15.5px] sm:text-[17px] text-[#525252] mt-2 font-medium">
+                    Real Testnet. Zero XLM.
                   </p>
                 </div>
 
@@ -708,13 +708,29 @@ export function TollboothApp() {
                           className="liquid-subcard w-full min-h-[44px] px-4 rounded-[10px] text-[14px] text-[#0A0A0A] placeholder:text-[#737373] outline-none"
                         />
 
-                        <p className="text-[12px] text-[#525252]">
-                          {!provisioned
-                            ? scheme === "passkey"
-                              ? "Step 1 of 2: Create a device passkey (Face ID / Touch ID), deploy a 0.00 XLM account, and drip 0.02 USDC."
-                              : "Step 1 of 2: Generate a local key, deploy a 0.00 XLM account, and drip 0.02 USDC."
-                            : `Step 2 of 2: Sign ${scheme === "passkey" ? "with your passkey" : "locally"} and pay ${formatUnits(status?.quote.finalFeeUnits ?? String(PROTOCOL_PARAMS.minFeeUsdcUnits))} USDC gas atomically.`}
-                        </p>
+                        <div className="flex items-center gap-2 text-[11.5px] font-semibold">
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 border ${
+                              !provisioned
+                                ? "bg-[#EFF6FF] border-[#0B5290] text-[#0B5290]"
+                                : "bg-[#E8F8EE] border-[#BBF7D0] text-[#15803D]"
+                            }`}
+                          >
+                            <span>1</span>
+                            <span>{scheme === "passkey" ? "Passkey + 0.02 USDC" : "Key + 0.02 USDC"}</span>
+                          </span>
+                          <span className="text-[#A3A3A3]" aria-hidden="true">→</span>
+                          <span
+                            className={`inline-flex items-center gap-1.5 rounded-[7px] px-2.5 py-1 border ${
+                              provisioned
+                                ? "bg-[#EFF6FF] border-[#0B5290] text-[#0B5290]"
+                                : "bg-[#F7F7F7] border-[#E5E5E5] text-[#737373]"
+                            }`}
+                          >
+                            <span>2</span>
+                            <span>Sign + Pay</span>
+                          </span>
+                        </div>
 
                         <div className="space-y-2">
                           <div className="flex flex-wrap items-center gap-2.5">
@@ -759,7 +775,7 @@ export function TollboothApp() {
                             )}
                           </div>
                           <p className="text-[11.5px] text-[#737373] text-center">
-                            No login required. Keys stay in your browser or device.
+                            No login. Local keys.
                           </p>
                         </div>
                       </div>
@@ -767,8 +783,8 @@ export function TollboothApp() {
                       <div className="space-y-4">
                         <div className="liquid-subcard p-4 flex items-center gap-3">
                           <Wallet className="w-4 h-4 text-[#0B5290] shrink-0" strokeWidth={1.85} />
-                          <p className="text-[13.5px] text-[#525252]">
-                            Varial extension required. Classic G... accounts keep 1.5 XLM reserve.
+                          <p className="text-[13.5px] font-medium text-[#525252]">
+                            Varial · 1.5 XLM G...
                           </p>
                         </div>
                         {!walletAddr ? (

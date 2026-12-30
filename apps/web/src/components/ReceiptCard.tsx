@@ -234,11 +234,7 @@ export function ReceiptCard({
                   {formatUnits(provisionedAccount.usdcUnits)} USDC
                 </span>
               </div>
-            ) : (
-              <p className="text-[12px] text-[#737373] pt-0.5">
-                Live quote pulled from Reflector CEX. Create a demo account on the left to execute on Testnet.
-              </p>
-            )}
+            ) : null}
           </motion.div>
         )}
       </AnimatePresence>

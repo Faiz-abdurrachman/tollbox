@@ -109,9 +109,8 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
         <h1 className="text-[36px] sm:text-[48px] font-bold tracking-[-0.048em] leading-[1.03] text-[#0A0A0A]">
           Try to break Tollbox.
         </h1>
-        <p className="text-[15.5px] sm:text-[16.5px] text-[#525252] mt-2.5 leading-[1.5]">
-          Each button simulates a real exploit against the live Stellar Testnet paymaster
-          and returns the raw on-chain error.
+        <p className="text-[15.5px] sm:text-[16.5px] text-[#525252] mt-2 font-medium">
+          Live Testnet. Real exploit checks.
         </p>
       </div>
 
@@ -163,9 +162,6 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
                 <h2 className="text-[20px] font-bold tracking-[-0.03em] text-[#0A0A0A] mt-4">
                   {item.title}
                 </h2>
-                <p className="text-[13.5px] text-[#525252] mt-1.5 leading-[1.5]">
-                  {item.short}
-                </p>
 
                 {/* Clear Payload -> Defense Spec Box */}
                 <div className="mt-4 rounded-[10px] bg-[#F7F7F7] border border-dashed border-[#D4D4D4] p-3 text-[12px] space-y-2 flex-1">
