@@ -13,6 +13,7 @@ import {
   ChevronLeft,
   ChevronRight,
   MoreHorizontal,
+  Play,
   ShieldAlert,
   TrendingUp,
 } from "lucide-react";
@@ -28,8 +29,10 @@ const DAYS = ["M", "T", "W", "T", "F", "S", "S"] as const;
 
 export function LedgerHeroStage({
   onOpenConnect,
+  onOpenDemo,
 }: {
   onOpenConnect: () => void;
+  onOpenDemo: () => void;
 }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -292,6 +295,14 @@ export function LedgerHeroStage({
             >
               Proof Lab
             </Link>
+            <button
+              type="button"
+              onClick={onOpenDemo}
+              className="inline-flex items-center justify-center gap-2 h-[46px] px-4 rounded-[12px] text-[#0B5290] hover:bg-[#0B5290]/8 text-[13.5px] font-semibold cursor-pointer transition-colors"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" strokeWidth={1.8} />
+              <span>Watch 1:57</span>
+            </button>
           </div>
         </div>
       </section>

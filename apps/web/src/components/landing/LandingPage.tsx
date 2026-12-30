@@ -9,6 +9,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { ArrowRight, ChevronDown, Wallet } from "lucide-react";
 import { ConnectModal } from "../ConnectModal";
 import { SiteFooter } from "../SiteFooter";
+import { DemoFilmBand, DemoFilmModal } from "./DemoFilmModal";
 import { LedgerHeroStage } from "./LedgerHeroStage";
 import { StoryActs } from "./StoryActs";
 
@@ -36,6 +37,7 @@ const FAQ_ITEMS = [
 export function LandingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [connectOpen, setConnectOpen] = useState(false);
+  const [demoOpen, setDemoOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -61,9 +63,14 @@ export function LandingPage() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#F5F5F7] text-[#0A0B0E] overflow-x-clip flex flex-col">
-        <LedgerHeroStage onOpenConnect={() => setConnectOpen(true)} />
+        <LedgerHeroStage
+          onOpenConnect={() => setConnectOpen(true)}
+          onOpenDemo={() => setDemoOpen(true)}
+        />
 
         <StoryActs />
+
+        <DemoFilmBand onOpen={() => setDemoOpen(true)} />
 
         {/* Asymmetric Minimal FAQ */}
         <section id="faq" className="w-full bg-[#F5F5F7] scroll-mt-14">
@@ -158,6 +165,7 @@ export function LandingPage() {
         <SiteFooter />
 
         <ConnectModal open={connectOpen} onClose={() => setConnectOpen(false)} />
+        <DemoFilmModal open={demoOpen} onClose={() => setDemoOpen(false)} />
       </div>
     </MotionConfig>
   );

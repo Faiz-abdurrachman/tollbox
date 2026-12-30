@@ -14,6 +14,7 @@ const securityHeaders = [
       "font-src 'self' data:",
       "img-src 'self' data: https:",
       "connect-src 'self' https://soroban-testnet.stellar.org https://horizon-testnet.stellar.org https://friendbot.stellar.org",
+      "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
