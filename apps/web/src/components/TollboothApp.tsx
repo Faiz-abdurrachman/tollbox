@@ -139,9 +139,19 @@ export function TollboothApp() {
 
   useEffect(() => {
     void refreshStatus();
-    const tab = new URLSearchParams(window.location.search).get("tab");
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
     if (tab === "proof-lab" || tab === "audit" || tab === "counter") {
       setView(tab);
+    }
+    const modeParam = params.get("mode");
+    if (modeParam === "wallet" || modeParam === "cold") {
+      setMode(modeParam);
+    }
+    const signerParam = params.get("signer");
+    if (signerParam === "ed25519" || signerParam === "mldsa65" || signerParam === "passkey") {
+      setMode("cold");
+      setScheme(signerParam);
     }
   }, [refreshStatus]);
 
@@ -164,6 +174,27 @@ export function TollboothApp() {
     if (next === scheme || busyStep !== null) return;
     wipeKey();
     setScheme(next);
+  }
+
+  function handleQuickConnect(choice: "demo" | "passkey" | "wallet") {
+    setView("counter");
+    setErrorMsg(null);
+    if (choice === "wallet") {
+      setMode("wallet");
+    } else if (choice === "passkey") {
+      setMode("cold");
+      if (scheme !== "passkey") {
+        wipeKey();
+        setScheme("passkey");
+      }
+    } else {
+      setMode("cold");
+      if (scheme === "passkey") {
+        wipeKey();
+        setScheme("ed25519");
+      }
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   async function provisionAccount() {
@@ -539,6 +570,14 @@ export function TollboothApp() {
           statusLabel={status ? `Live · P${status.protocolVersion}` : "Testnet"}
           statusDotColor={status?.treasury.lowBalance ? "#D97706" : "#0D9488"}
           statusPopoverContent={statusPopover}
+          connectedLabel={
+            provisioned
+              ? `${provisioned.accountId.slice(0, 4)}...${provisioned.accountId.slice(-4)}`
+              : walletAddr
+                ? `${walletAddr.slice(0, 4)}...${walletAddr.slice(-4)}`
+                : null
+          }
+          onQuickConnect={handleQuickConnect}
         />
 
         <div className="h-[78px] sm:h-[88px] shrink-0" aria-hidden="true" />

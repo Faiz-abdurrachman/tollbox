@@ -20,6 +20,7 @@ import {
 import { ProtocolCardsCluster } from "./ProtocolCardsCluster";
 import { CoinsCluster } from "./CoinsCluster";
 import { TollboxMark } from "../TollboxMark";
+import { HeroConnectMenu } from "./HeroConnectMenu";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -283,7 +284,7 @@ export function LedgerHeroStage() {
         ref={heroRef}
         className="relative z-10 bg-[#F3F3F3] pt-5 sm:pt-7 pb-[128px] sm:pb-[148px] lg:pb-[104px] px-4"
       >
-        <header className="ledger-hero-in mx-auto max-w-[700px] rounded-[14px] bg-white border border-[#E5E5E5] h-[52px] px-3 sm:px-4 flex items-center justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <header className="ledger-hero-in relative z-40 mx-auto max-w-[700px] rounded-[14px] bg-white border border-[#E5E5E5] h-[52px] px-3 sm:px-4 flex items-center justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           <Link href="/" className="flex items-center gap-2 shrink-0">
             <TollboxMark variant="obsidian" size={28} />
             <span className="text-[16px] font-bold tracking-[-0.03em] text-[#0A0A0A]">
@@ -303,12 +304,7 @@ export function LedgerHeroStage() {
             </a>
           </nav>
 
-          <Link
-            href="/app"
-            className="inline-flex items-center justify-center h-[34px] px-4 rounded-[9px] bg-[#E5E5E5] hover:bg-[#D8D8D8] text-[#0A0A0A] text-[12.5px] font-semibold transition-colors"
-          >
-            Open App
-          </Link>
+          <HeroConnectMenu />
         </header>
 
         <div className="hero-copy-drift will-change-transform max-w-[780px] mx-auto text-center pt-10 sm:pt-14">
