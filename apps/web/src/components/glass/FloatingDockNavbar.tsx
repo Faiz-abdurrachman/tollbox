@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, ExternalLink } from "lucide-react";
+import { TollboxMark, type TollboxMarkVariant } from "../TollboxMark";
 
 export type AppView = "counter" | "proof-lab" | "audit";
 
@@ -10,6 +11,12 @@ export interface DockTab {
   id: AppView;
   label: string;
 }
+
+const TAB_MARK_VARIANT: Record<AppView, TollboxMarkVariant> = {
+  counter: "obsidian",
+  "proof-lab": "crimson",
+  audit: "cobalt",
+};
 
 export function FloatingDynamicDock({
   tabs,
@@ -59,12 +66,7 @@ export function FloatingDynamicDock({
               onClick={() => (onBrandClick ? onBrandClick() : onTabChange("counter"))}
               className="flex items-center gap-2 pl-0.5 shrink-0 cursor-pointer"
             >
-              <span className="w-8 h-8 rounded-[8px] bg-[#0A0A0A] inline-flex items-center justify-center shrink-0">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <rect x="3" y="6" width="18" height="12" rx="2.5" stroke="#FFFFFF" strokeWidth="2.2" />
-                  <line x1="9" y1="6.5" x2="9" y2="17.5" stroke="#F4CE49" strokeWidth="2.2" strokeDasharray="2.6 2" />
-                </svg>
-              </span>
+              <TollboxMark variant={TAB_MARK_VARIANT[activeTab]} size={32} />
               <span className="text-[16px] font-bold tracking-[-0.03em] text-[#0A0A0A]">
                 Tollbox
               </span>

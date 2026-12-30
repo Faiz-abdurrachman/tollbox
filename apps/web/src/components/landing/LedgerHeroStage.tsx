@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { ProtocolCardsCluster } from "./ProtocolCardsCluster";
 import { CoinsCluster } from "./CoinsCluster";
+import { TollboxMark } from "../TollboxMark";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -284,12 +285,7 @@ export function LedgerHeroStage() {
       >
         <header className="ledger-hero-in mx-auto max-w-[700px] rounded-[14px] bg-white border border-[#E5E5E5] h-[52px] px-3 sm:px-4 flex items-center justify-between shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
           <Link href="/" className="flex items-center gap-2 shrink-0">
-            <span className="w-7 h-7 rounded-[8px] bg-[#0A0A0A] inline-flex items-center justify-center">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <rect x="3" y="6" width="18" height="12" rx="2.5" stroke="#FFFFFF" strokeWidth="2.2" />
-                <line x1="9" y1="6.5" x2="9" y2="17.5" stroke="#F4CE49" strokeWidth="2.2" strokeDasharray="2.6 2" />
-              </svg>
-            </span>
+            <TollboxMark variant="obsidian" size={28} />
             <span className="text-[16px] font-bold tracking-[-0.03em] text-[#0A0A0A]">
               Tollbox
             </span>

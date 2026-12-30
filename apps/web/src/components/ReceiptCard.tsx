@@ -6,6 +6,7 @@ import { ArrowUpRight, CheckCircle2, ChevronDown, Clock3, ShieldCheck } from "lu
 import { STACK_BENCHMARK, formatUnits } from "@/lib/constants";
 import { ObsidianGlassCard } from "./glass/LiquidPrimitives";
 import { JELLY_GENTLE } from "./glass/jelly";
+import { TollboxMark } from "./TollboxMark";
 
 export interface LiveReceipt {
   status: "CLEARED" | "REJECTED";
@@ -65,13 +66,16 @@ export function ReceiptCard({
     <ObsidianGlassCard className="p-5 sm:p-6" aria-label="Live toll ticket receipt">
       {/* Physical Toll-Ticket Header */}
       <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[12px] font-medium text-[#A3A3A3]">
-            Tollbox ticket · Protocol 30
-          </p>
-          <h2 className="text-[24px] font-bold tracking-[-0.035em] text-white mt-0.5 leading-tight">
-            {receipt ? "Payment cleared" : "Live fee preview"}
-          </h2>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <TollboxMark variant={receipt ? "emerald" : "cobalt"} size={30} />
+          <div className="min-w-0">
+            <p className="text-[12px] font-medium text-[#A3A3A3]">
+              Tollbox ticket · Protocol 30
+            </p>
+            <h2 className="text-[24px] font-bold tracking-[-0.035em] text-white mt-0.5 leading-tight">
+              {receipt ? "Payment cleared" : "Live fee preview"}
+            </h2>
+          </div>
         </div>
 
         <span
