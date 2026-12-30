@@ -127,9 +127,7 @@ export function ConnectModal({ open, onClose, onSelect }: ConnectModalProps) {
                   >
                     Connect to Tollbox
                   </h2>
-                  <p className="text-[13px] text-[#71717A] mt-0.5">
-                    Pick a signer for Stellar Testnet
-                  </p>
+                  <p className="text-[12.5px] text-[#71717A] mt-0.5">Stellar Testnet</p>
                 </div>
               </div>
               <button
@@ -181,11 +179,9 @@ export function ConnectModal({ open, onClose, onSelect }: ConnectModalProps) {
               })}
             </div>
 
-            <div className="px-6 py-4 bg-[#F9F9FB] border-t border-[#EFEFF2] flex items-center gap-2.5 text-[11.5px] text-[#71717A]">
+            <div className="px-6 py-3.5 bg-[#F9F9FB] border-t border-[#EFEFF2] flex items-center gap-2 text-[11.5px] text-[#71717A]">
               <Lock className="w-3.5 h-3.5 text-[#0B5290] shrink-0" strokeWidth={2} />
-              <span>
-                Self-custodial keys only. Private keys stay on your device — no custodial OAuth.
-              </span>
+              <span>Self-custodial keys only · No OAuth.</span>
             </div>
           </motion.div>
         </div>

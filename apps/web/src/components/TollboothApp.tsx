@@ -675,11 +675,8 @@ export function TollboothApp() {
                   <h1 className="display-tight text-[32px] sm:text-[48px] font-bold leading-[1.06] text-[#0A0B0E]">
                     Pay Stellar fees in USDC.
                   </h1>
-                  <p className="text-[14.5px] sm:text-[17px] text-[#52525B] mt-2 leading-[1.5]">
-                    <span className="sm:hidden">Real Stellar Testnet · 0.00 XLM.</span>
-                    <span className="hidden sm:inline">
-                      Create a zero-XLM smart account in your browser and settle a live Testnet transaction in Circle USDC.
-                    </span>
+                  <p className="text-[14.5px] sm:text-[16.5px] text-[#52525B] mt-2 leading-[1.45]">
+                    Real Stellar Testnet · 0.00 XLM.
                   </p>
                 </div>
 
@@ -936,7 +933,7 @@ export function TollboothApp() {
 
                           {!liveProgress ? (
                             <p className="text-[11.5px] text-[#71717A] text-center">
-                              Local keys · Zero server custody.
+                              Local keys only.
                             </p>
                           ) : null}
                         </div>
@@ -946,10 +943,7 @@ export function TollboothApp() {
                         <div className="liquid-subcard p-3.5 sm:p-4 flex items-center gap-3">
                           <Wallet className="w-4 h-4 text-[#0B5290] shrink-0" strokeWidth={1.85} />
                           <p className="text-[13px] sm:text-[13.5px] text-[#52525B]">
-                            <span className="sm:hidden">Varial extension · 1.5 XLM G...</span>
-                            <span className="hidden sm:inline">
-                              Connect an existing Stellar Varial extension account (classic G... accounts keep Stellar&apos;s 1.5 XLM reserve).
-                            </span>
+                            Varial extension · Classic G... (1.5 XLM)
                           </p>
                         </div>
                         {!walletAddr ? (

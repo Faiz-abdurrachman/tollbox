@@ -56,11 +56,8 @@ export function IntegrateBand() {
           <h1 className="display-tight text-[32px] sm:text-[48px] font-bold leading-[1.06] text-[#0A0B0E]">
             Verify every claim.
           </h1>
-          <p className="text-[14.5px] sm:text-[17px] text-[#52525B] mt-2">
-            <span className="sm:hidden">Proofs, compare, SDK, honest scope.</span>
-            <span className="hidden sm:inline">
-              Explorer receipts, prior-art comparison, contract snippet, and honest scope disclosures.
-            </span>
+          <p className="text-[14.5px] sm:text-[16.5px] text-[#52525B] mt-2">
+            Explorer proofs, benchmarks, honest scope.
           </p>
         </div>
 

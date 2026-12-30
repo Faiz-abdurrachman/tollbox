@@ -110,11 +110,8 @@ export function ProofLab({ activeAccountId }: ProofLabProps) {
         <h1 className="display-tight text-[32px] sm:text-[48px] font-bold leading-[1.06] text-[#0A0B0E]">
           Try to break Tollbox.
         </h1>
-        <p className="text-[14.5px] sm:text-[17px] text-[#52525B] mt-2 leading-[1.5]">
-          <span className="sm:hidden">Live Stellar Testnet exploit checks.</span>
-          <span className="hidden sm:inline">
-            Fire three real adversarial payloads directly against our live Stellar Testnet contracts.
-          </span>
+        <p className="text-[14.5px] sm:text-[16.5px] text-[#52525B] mt-2 leading-[1.45]">
+          Live Testnet exploit checks.
         </p>
       </div>
 
