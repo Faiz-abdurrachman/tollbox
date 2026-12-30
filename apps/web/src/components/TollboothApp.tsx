@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Keypair } from "@stellar/stellar-sdk";
 import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
@@ -94,6 +95,7 @@ function hexToBytes(hex: string): Uint8Array {
 }
 
 export function TollboothApp() {
+  const router = useRouter();
   const [view, setView] = useState<AppView>("counter");
   const [status, setStatus] = useState<StatusPayload | null>(null);
   const [mode, setMode] = useState<Mode>("cold");
@@ -130,6 +132,10 @@ export function TollboothApp() {
 
   useEffect(() => {
     void refreshStatus();
+    const tab = new URLSearchParams(window.location.search).get("tab");
+    if (tab === "proof-lab" || tab === "audit" || tab === "counter") {
+      setView(tab);
+    }
   }, [refreshStatus]);
 
   function handleViewChange(next: AppView) {
@@ -468,6 +474,7 @@ export function TollboothApp() {
           tabs={VIEW_TABS}
           activeTab={view}
           onTabChange={handleViewChange}
+          onBrandClick={() => router.push("/")}
           statusLabel={status ? `Live · P${status.protocolVersion}` : "Testnet"}
           statusDotColor={status?.treasury.lowBalance ? "#D97706" : "#0D9488"}
           statusPopoverContent={statusPopover}

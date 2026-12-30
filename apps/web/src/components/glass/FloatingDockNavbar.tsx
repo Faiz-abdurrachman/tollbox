@@ -16,6 +16,7 @@ export function FloatingDynamicDock({
   tabs,
   activeTab,
   onTabChange,
+  onBrandClick,
   statusLabel,
   statusDotColor = "#0D9488",
   statusPopoverContent,
@@ -23,6 +24,7 @@ export function FloatingDynamicDock({
   tabs: ReadonlyArray<DockTab>;
   activeTab: AppView;
   onTabChange: (tab: AppView) => void;
+  onBrandClick?: () => void;
   statusLabel: string;
   statusDotColor?: string;
   statusPopoverContent?: React.ReactNode;
@@ -67,7 +69,7 @@ export function FloatingDynamicDock({
           <div className="relative z-10 h-[56px] sm:h-[60px] px-2.5 sm:px-4 flex items-center justify-between gap-2 min-w-0">
             <button
               type="button"
-              onClick={() => onTabChange("counter")}
+              onClick={() => (onBrandClick ? onBrandClick() : onTabChange("counter"))}
               className="flex items-center gap-2.5 pl-0.5 shrink-0 cursor-pointer"
             >
               <motion.span

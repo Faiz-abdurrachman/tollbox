@@ -1,5 +1,5 @@
-import { TollboothApp } from "@/components/TollboothApp";
+import { LandingPage } from "@/components/landing/LandingPage";
 
 export default function HomePage() {
-  return <TollboothApp />;
+  return <LandingPage />;
 }
