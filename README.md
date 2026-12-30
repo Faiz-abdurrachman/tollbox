@@ -48,17 +48,17 @@ External Testnet dependencies (verified live):
 
 ---
 
-## Live UI Preview (Dual-World: `/` Blueprint Landing → `/app` Liquid Glass Workspace)
+## Live UI Preview (Unified Matte Blueprint System: `/` → `/app`)
 
-### Editorial Landing (`/`, GSAP `ScrollTrigger` Pinned Stage)
+### Editorial Landing (`/`, GSAP `ScrollTrigger` Dolly-Zoom + `Lenis` + Blender 3D Coins)
 
-| Hero (`1440x900`) | Pinned Stage Beat 1 (Zero-XLM Ready) | Pinned Stage Beat 3 (Cleared Receipt) |
+| Hero (`1440x900`) | Act 1 (Dolly-Zoom + Accordion) | Act 3 (Receipt + Gold CTA Sweep) |
 |---|---|---|
-| ![Tollbox Landing Hero](./docs/screenshots/landing-hero.png) | ![Tollbox Blueprint Stage Beat 1](./docs/screenshots/landing-stage.png) | ![Tollbox Blueprint Stage Beat 3](./docs/screenshots/landing-receipt.png) |
+| ![Tollbox Landing Hero](./docs/screenshots/landing-hero.png) | ![Tollbox Blueprint Stage Act 1](./docs/screenshots/landing-stage.png) | ![Tollbox Blueprint Stage Act 3](./docs/screenshots/landing-receipt.png) |
 
-### Focused 3-Tab App (`/app`, Liquid Glass v2.0)
+### Focused 3-Tab App (`/app`, Unified Matte System · `0` Blur Tax)
 
-| Counter (`1440x900`, `88` words) | Proof Lab (`1440x900`) | Audit (`1440x900`, `83` words) | Mobile (`390x844`) |
+| Counter (`1440x900`) | Proof Lab (`1440x900`) | Audit (`1440x900`) | Mobile (`390x844`) |
 |---|---|---|---|
 | ![Tollbox Counter desktop view](./docs/screenshots/desktop.png) | ![Tollbox Proof Lab view](./docs/screenshots/prooflab.png) | ![Tollbox tabbed Audit view](./docs/screenshots/audit.png) | ![Tollbox mobile thumb dock view](./docs/screenshots/mobile.png) |
 
