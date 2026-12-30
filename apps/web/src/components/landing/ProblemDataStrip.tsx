@@ -69,7 +69,7 @@ export function ProblemDataStrip() {
               href={`${EXPLORER_BASE}/tx/80378fdd93b9c337f184d09dfea6944fd17e8db8a90b33c207e25f45a6ff3b93`}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-[#0A0A0A]"
+              className="underline underline-offset-2 hover:text-[#0A0A0A] whitespace-nowrap"
             >
               Ed25519 tx
             </a>{" "}
@@ -78,7 +78,7 @@ export function ProblemDataStrip() {
               href={`${EXPLORER_BASE}/tx/b1e63215d4dc88515fba77531add8daadf835a2ebc5f90e9a8c59c9c1a155f76`}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-[#0A0A0A]"
+              className="underline underline-offset-2 hover:text-[#0A0A0A] whitespace-nowrap"
             >
               Passkey tx
             </a>{" "}
@@ -87,7 +87,7 @@ export function ProblemDataStrip() {
               href={`${EXPLORER_BASE}/tx/f2ff8b7aecc2ad2e6c651253770eeee8b1fcc56d5fa89106e8c8ccb20bd3460c`}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline underline-offset-2 hover:text-[#0A0A0A]"
+              className="underline underline-offset-2 hover:text-[#0A0A0A] whitespace-nowrap"
             >
               ML-DSA-65 tx
             </a>
@@ -134,7 +134,10 @@ export function ProblemDataStrip() {
                 <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={2} />
               </a>
             </div>
-            <div className="flex items-center gap-1.5 flex-wrap" aria-label="13 of 20 mainnet ML-DSA Wasms pass empty context">
+            <div
+              className="grid grid-cols-10 sm:flex items-center gap-1.5 w-fit"
+              aria-label="13 of 20 mainnet ML-DSA Wasms pass empty context"
+            >
               {Array.from({ length: 20 }, (_, i) => (
                 <span
                   key={i}
